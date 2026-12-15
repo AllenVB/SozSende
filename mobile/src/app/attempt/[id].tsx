@@ -46,8 +46,9 @@ export default function AttemptScreen() {
 
   const detail = attempt.data;
   const retake = () => {
-    const textId = detail.attempt.readingTextId;
-    if (textId) router.replace({ pathname: '/reading/[id]', params: { id: textId } });
+    const { readingTextId, questionId } = detail.attempt;
+    if (readingTextId) router.replace({ pathname: '/reading/[id]', params: { id: readingTextId } });
+    else if (questionId) router.replace({ pathname: '/interview', params: { questionId } });
     else router.back();
   };
 
@@ -85,6 +86,18 @@ export default function AttemptScreen() {
       <ResultView result={detail.result} />
       {detail.audioUrl ? <Playback url={detail.audioUrl} /> : null}
       {detail.attempt.type === 'READING' ? <Button label={tr.result.again} onPress={retake} /> : null}
+      {detail.attempt.type === 'INTERVIEW' && detail.attempt.questionId ? (
+        <>
+          <Button label={tr.interview.rerecord} onPress={retake} />
+          <Button
+            label={tr.interview.compare}
+            variant="secondary"
+            onPress={() =>
+              router.push({ pathname: '/compare/[questionId]', params: { questionId: detail.attempt.questionId as string } })
+            }
+          />
+        </>
+      ) : null}
       <Button
         label={tr.result.delete}
         variant="secondary"

@@ -3,8 +3,13 @@ package com.prova.config;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import com.prova.auth.SecurityProperties;
 import com.prova.common.ProblemAuthenticationEntryPoint;
+import com.prova.ratelimit.FixedWindowLimiter;
+import com.prova.ratelimit.RateLimitProperties;
+import com.prova.ratelimit.RequestGuardFilter;
+import com.prova.user.UserRepository;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
+import java.time.Clock;
 import java.util.Base64;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
@@ -20,6 +25,7 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
@@ -29,7 +35,10 @@ public class SecurityConfig {
     private static final int MIN_SECRET_BYTES = 32;
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http, ProblemAuthenticationEntryPoint entryPoint) throws Exception {
+    SecurityFilterChain securityFilterChain(HttpSecurity http, ProblemAuthenticationEntryPoint entryPoint,
+            RateLimitProperties rateLimits, UserRepository users, Clock clock) throws Exception {
+        // Not a bean on purpose: as a bean Spring Boot would also register it as a plain servlet filter.
+        RequestGuardFilter guard = new RequestGuardFilter(new FixedWindowLimiter(clock), rateLimits, users);
         http
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -43,7 +52,8 @@ public class SecurityConfig {
                 .oauth2ResourceServer(o -> o
                         .jwt(Customizer.withDefaults())
                         .authenticationEntryPoint(entryPoint))
-                .exceptionHandling(e -> e.authenticationEntryPoint(entryPoint));
+                .exceptionHandling(e -> e.authenticationEntryPoint(entryPoint))
+                .addFilterAfter(guard, BearerTokenAuthenticationFilter.class);
         return http.build();
     }
 

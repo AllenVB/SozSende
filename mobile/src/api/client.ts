@@ -66,7 +66,8 @@ async function send(path: string, options: RequestOptions, token: string | null)
 
 async function parseProblem(res: Response): Promise<Problem | undefined> {
   try {
-    return (await res.json()) as Problem;
+    const text = await res.text();
+    return text.length === 0 ? undefined : (JSON.parse(text) as Problem);
   } catch {
     return undefined;
   }
@@ -84,6 +85,7 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
   if (!res.ok) {
     throw new ApiError(res.status, await parseProblem(res));
   }
-  if (res.status === 204) return undefined as T;
-  return (await res.json()) as T;
+  // 202/204 and other success replies may carry no body.
+  const text = await res.text();
+  return (text.length === 0 ? undefined : JSON.parse(text)) as T;
 }

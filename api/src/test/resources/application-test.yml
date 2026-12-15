@@ -8,3 +8,8 @@ prova:
   analysis:
     # Tests drive the worker explicitly with AnalysisWorker.drain().
     worker-enabled: false
+  attempts:
+    guest-scored-attempts: 2
+  rate-limit:
+    # Integration tests share one client IP; limits have their own unit tests.
+    enabled: false

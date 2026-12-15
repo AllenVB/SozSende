@@ -118,6 +118,18 @@ public class AttemptService {
         return new AttemptDetail(summary(attempt, result == null ? null : result.total()), stage, result, audioUrl);
     }
 
+    /** Feeds the "first try vs. now" view (SPEC 6, comparison). */
+    @Transactional(readOnly = true)
+    public AttemptDtos.Comparison comparison(UUID userId, String questionId) {
+        long count = attempts.countByUserIdAndQuestionIdAndStatus(userId, questionId, AttemptStatus.COMPLETED);
+        AttemptDetail first = attempts.findFirstByUserIdAndQuestionIdAndStatusOrderByCreatedAtAscIdAsc(userId,
+                questionId, AttemptStatus.COMPLETED).map(a -> get(userId, a.getId())).orElse(null);
+        AttemptDetail latest = count < 2 ? null
+                : attempts.findFirstByUserIdAndQuestionIdAndStatusOrderByCreatedAtDescIdDesc(userId, questionId,
+                        AttemptStatus.COMPLETED).map(a -> get(userId, a.getId())).orElse(null);
+        return new AttemptDtos.Comparison(questionId, count, first, latest);
+    }
+
     @Transactional(readOnly = true)
     public Page list(UUID userId, String cursor, int limit) {
         int size = Math.max(1, Math.min(limit, 50));

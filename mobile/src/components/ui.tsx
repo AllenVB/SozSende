@@ -77,6 +77,33 @@ export function Button({ label, onPress, variant = 'primary', disabled = false, 
   );
 }
 
+/** One choice of a single-select group (rendered as a radio for VoiceOver). */
+export function Choice({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
+  const theme = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityLabel={label}
+      accessibilityState={{ checked: selected }}
+      onPress={onPress}
+      style={[
+        styles.choice,
+        { borderColor: selected ? theme.primary : theme.border, backgroundColor: selected ? theme.primary : 'transparent' },
+      ]}
+    >
+      <Text style={[styles.choiceLabel, { color: selected ? theme.onPrimary : theme.text }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+export function ChoiceRow({ children }: { children: ReactNode }) {
+  return (
+    <View accessibilityRole="radiogroup" style={styles.choiceRow}>
+      {children}
+    </View>
+  );
+}
+
 export function Loading({ label = tr.common.loading }: { label?: string }) {
   const theme = useTheme();
   return (
@@ -109,6 +136,15 @@ const styles = StyleSheet.create({
   content: { padding: spacing.md, gap: spacing.md },
   title: { fontSize: 26, fontWeight: '700' },
   body: { fontSize: 16, lineHeight: 22 },
+  choiceRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  choice: {
+    minHeight: MIN_TOUCH,
+    borderRadius: 22,
+    borderWidth: 1.5,
+    paddingHorizontal: spacing.md,
+    justifyContent: 'center',
+  },
+  choiceLabel: { fontSize: 15, fontWeight: '600' },
   card: { borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, padding: spacing.md, gap: spacing.sm },
   button: {
     minHeight: MIN_TOUCH,

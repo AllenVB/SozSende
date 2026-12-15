@@ -32,12 +32,14 @@ Süreç notu: Şartname 0.2 "tek faz yap, onay bekle" diyor; kullanıcı sohbett
   sessiz kayıt puan almıyor ✔; ağ kesilince kayıt kaybolmuyor: kuyruk mantığı testli, cihazda doğrulanmadı
 
 ## Faz 2: Mülakat provası
-- [ ] Kurulum, seviye testi, soru bankası (6×15)
-- [ ] İçerik değerlendirme (mock + Claude), enjeksiyon testi
-- [ ] Sonuç, karşılaştırma, geçmiş
-- [ ] Sign in with Apple + e-posta kodu, misafir → hesap
-- [ ] Hesap silme (DB + depolama), dışa aktarma
+- [x] Kurulum, seviye testi, soru bankası (6×15)
+- [x] İçerik değerlendirme (mock + Claude), enjeksiyon testi
+- [x] Sonuç, karşılaştırma, geçmiş
+- [x] Sign in with Apple + e-posta kodu, misafir → hesap
+- [x] Hesap silme (DB + depolama), dışa aktarma
+- [x] Hız limiti (kullanıcı/IP), her uç için yetki testi, ham ses saklama işi
 - Kabul: 5 soruluk prova; enjeksiyon testi; hesap silinince veri ve ses siliniyor
+- Durum: API testleri yeşil (enjeksiyon: mock + kanıt filtresi; canlı Claude testi `PROVA_LIVE_CLAUDE=true` ile, çalıştırılmadı). Mobil tsc/eslint/jest yeşil; cihazda çalıştırılmadı. Gerçek e-posta gönderimi yok (karar bekliyor).
 
 ## Faz 3: Dersler
 - [ ] 6 ünite × 5 ders seed, ders yolu

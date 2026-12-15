@@ -44,4 +44,32 @@ describe('ResultView', () => {
 
     expect(screen.getByText(new RegExp(tr.result.tempoLabels.FAST ?? 'hızlı'))).toBeTruthy();
   });
+
+  it('shouldShowContentEvaluationWithEvidenceAndImprovedAnswer', async () => {
+    await render(
+      <ResultView
+        result={{
+          ...result,
+          metrics: null,
+          evaluation: {
+            scores: { relevance: 16, example: 8, structure: 12, roleFit: 14, concision: 15 },
+            strengths: [{ text: 'Soruya doğrudan girdin.', evidence: 'üç yıldır destek ekibindeyim' }],
+            improvements: [{ text: 'Sonucu rakamla söyle.', evidence: 'müşteri memnun kaldı' }],
+            improvedAnswer: 'Üç yıldır destek ekibindeyim; [sonucu rakamla ekle].',
+          },
+        }}
+      />,
+    );
+
+    expect(screen.getByText(tr.evaluation.title)).toBeTruthy();
+    expect(screen.getByText('8 / 20')).toBeTruthy();
+    expect(screen.getByText(tr.evaluation.evidence('müşteri memnun kaldı'))).toBeTruthy();
+    expect(screen.getByText(/\[sonucu rakamla ekle\]/)).toBeTruthy();
+  });
+
+  it('shouldOmitEvaluationForReadingAttempts', async () => {
+    await render(<ResultView result={result} />);
+
+    expect(screen.queryByText(tr.evaluation.title)).toBeNull();
+  });
 });

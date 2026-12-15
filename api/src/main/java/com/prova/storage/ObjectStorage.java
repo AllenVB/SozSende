@@ -19,4 +19,7 @@ public interface ObjectStorage {
     void download(String key, Path target) throws IOException;
 
     void delete(String key);
+
+    /** Deletes every object whose key starts with {@code prefix}; returns how many were deleted. */
+    int deletePrefix(String prefix);
 }

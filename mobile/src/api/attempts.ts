@@ -7,6 +7,7 @@ import {
   type AttemptPage,
   type AttemptSummary,
   type AttemptType,
+  type Comparison,
 } from './types';
 
 export type CreateAttemptInput = {
@@ -14,6 +15,7 @@ export type CreateAttemptInput = {
   readingTextId?: string;
   questionId?: string;
   lessonId?: string;
+  sessionId?: string;
   idempotencyKey: string;
   durationMs: number;
 };
@@ -64,5 +66,13 @@ export function useDeleteAttempt() {
       client.removeQueries({ queryKey: ['attempt', id] });
       return client.invalidateQueries({ queryKey: ['attempts'] });
     },
+  });
+}
+
+export function useComparison(questionId: string | undefined) {
+  return useQuery({
+    queryKey: ['comparison', questionId],
+    queryFn: () => apiFetch<Comparison>(`/v1/attempts/comparison?questionId=${encodeURIComponent(questionId as string)}`),
+    enabled: questionId !== undefined,
   });
 }

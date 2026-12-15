@@ -1,9 +1,10 @@
 package com.prova.content;
 
+import com.prova.content.ContentService.QuestionDto;
+import com.prova.content.ContentService.ReadingTextDto;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -13,21 +14,16 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "content")
 public class ContentController {
 
-    private final ReadingTextRepository readingTexts;
-
-    public record ReadingTextDto(String id, int level, String title, String text, int wordCount, String reviewStatus) {
-
-        static ReadingTextDto of(ReadingText t) {
-            return new ReadingTextDto(t.getId(), t.getLevel(), t.getTitle(), t.getText(), t.getWordCount(),
-                    t.getReviewStatus());
-        }
-    }
+    private final ContentService content;
 
     @GetMapping("/v1/reading-texts")
-    @Transactional(readOnly = true)
     public List<ReadingTextDto> readingTexts(@RequestParam(required = false) Integer level) {
-        List<ReadingText> list = level == null ? readingTexts.findAllByOrderByLevelAscIdAsc()
-                : readingTexts.findByLevelOrderByIdAsc(level.shortValue());
-        return list.stream().map(ReadingTextDto::of).toList();
+        return content.readingTexts(level);
+    }
+
+    @GetMapping("/v1/questions")
+    public List<QuestionDto> questions(@RequestParam(required = false) Role role,
+            @RequestParam(required = false) Integer difficulty) {
+        return content.questions(role, difficulty);
     }
 }

@@ -11,6 +11,6 @@ public record AttemptProperties(
         @DefaultValue("90000") int maxReadingMs,
         @DefaultValue("120000") int maxInterviewMs,
         @DefaultValue("30") int dailyAnalysisLimit,
-        @DefaultValue("2") int guestScoredAttempts,
+        @DefaultValue("7") int guestScoredAttempts,
         @DefaultValue("Europe/Istanbul") ZoneId zone) {
 }

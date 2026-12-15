@@ -47,6 +47,11 @@ public final class ApiClient {
         return read(req.exchange());
     }
 
+    public Response patch(String token, String uri, Object body) {
+        return read(withAuth(mvc.patch().uri(uri), token).contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(body)).exchange());
+    }
+
     public Response delete(String token, String uri) {
         return read(withAuth(mvc.delete().uri(uri), token).exchange());
     }

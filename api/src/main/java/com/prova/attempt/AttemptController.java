@@ -42,6 +42,11 @@ public class AttemptController {
         return service.submit(CurrentUser.id(), id, request == null ? null : request.camera());
     }
 
+    @GetMapping("/comparison")
+    public AttemptDtos.Comparison comparison(@RequestParam String questionId) {
+        return service.comparison(CurrentUser.id(), questionId);
+    }
+
     @GetMapping("/{id}")
     public AttemptDetail get(@PathVariable UUID id) {
         return service.get(CurrentUser.id(), id);

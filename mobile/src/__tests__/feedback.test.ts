@@ -1,4 +1,4 @@
-import { failureText, fixText, markedWords } from '../lib/feedback';
+import { failureText, fixText, markedWords, newSessionId, seededRandom } from '../lib/feedback';
 import { tr } from '../i18n/tr';
 
 describe('fixText', () => {
@@ -49,5 +49,19 @@ describe('failureText', () => {
   it('should explain known reasons and fall back otherwise', () => {
     expect(failureText('TOO_NOISY')).toBe(tr.attempt.failureReasons.TOO_NOISY);
     expect(failureText(null)).toBe(tr.attempt.failureReasons.ANALYSIS_FAILED);
+  });
+});
+
+describe('ids', () => {
+  it('shouldProduceUuidV4ShapedSessionIds', () => {
+    expect(newSessionId()).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+  });
+
+  it('shouldRepeatSequenceForSameSeed', () => {
+    const a = seededRandom(7);
+    const b = seededRandom(7);
+
+    expect([a(), a(), a()]).toEqual([b(), b(), b()]);
+    expect(a()).toBeGreaterThanOrEqual(0);
   });
 });

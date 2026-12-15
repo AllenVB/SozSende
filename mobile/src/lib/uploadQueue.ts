@@ -11,6 +11,8 @@ export type PendingUpload = {
   readingTextId?: string;
   questionId?: string;
   lessonId?: string;
+  /** Groups the answers of one interview prova. */
+  sessionId?: string;
   durationMs: number;
   fileUri: string;
   createdAt: string;

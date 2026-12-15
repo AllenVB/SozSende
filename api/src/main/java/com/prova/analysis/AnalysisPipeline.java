@@ -9,6 +9,7 @@ import com.prova.audio.WavReader;
 import com.prova.evaluation.AnswerEvaluator;
 import com.prova.evaluation.EvaluationRequest;
 import com.prova.evaluation.EvaluationResult;
+import com.prova.evaluation.EvidenceFilter;
 import com.prova.scoring.CameraMetrics;
 import com.prova.scoring.ClarityScorer;
 import com.prova.scoring.InsufficientReason;
@@ -100,8 +101,9 @@ public class AnalysisPipeline {
             EvaluationResult evaluation = null;
             if (plan.evaluateContent()) {
                 queue.stage(job.id(), "EVALUATING");
-                evaluation = evaluator.evaluate(new EvaluationRequest(plan.role(), plan.level(), plan.question(),
-                        transcript.text())).orElse(null);
+                evaluation = evaluator.evaluate(new EvaluationRequest(attempt.getId(), plan.role(), plan.level(),
+                        plan.question(), transcript.text())).map(e -> EvidenceFilter.apply(e, transcript.text()))
+                        .orElse(null);
             }
             CameraMetrics camera = loadCamera(attempt.getId());
             ScoreCard card = Scorer.score(new Scorer.Inputs(plan.mode(), metrics,

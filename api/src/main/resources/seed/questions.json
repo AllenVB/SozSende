@@ -1,0 +1,1172 @@
+[
+  {
+    "id": "q-hr-01",
+    "role": "GENERAL_HR",
+    "difficulty": 1,
+    "text": "Kendinden bahseder misin?",
+    "expectedPoints": [
+      "Kısa eğitim ve deneyim özeti",
+      "Bu işle ilgili güçlü yönü",
+      "Neden bu pozisyona başvurduğu"
+    ],
+    "prepSeconds": 20,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-hr-02",
+    "role": "GENERAL_HR",
+    "difficulty": 1,
+    "text": "Neden bu pozisyona başvurdun?",
+    "expectedPoints": [
+      "Pozisyonun gerektirdikleriyle bağlantı",
+      "Şirket hakkında bilgi",
+      "Kendi hedefleriyle uyum"
+    ],
+    "prepSeconds": 20,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-hr-03",
+    "role": "GENERAL_HR",
+    "difficulty": 1,
+    "text": "En güçlü yönün nedir?",
+    "expectedPoints": [
+      "Tek ve net bir güçlü yön",
+      "Somut bir örnek",
+      "İşe nasıl katkı sağlayacağı"
+    ],
+    "prepSeconds": 20,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-hr-04",
+    "role": "GENERAL_HR",
+    "difficulty": 1,
+    "text": "Geliştirmek istediğin bir yönün nedir?",
+    "expectedPoints": [
+      "Gerçek bir gelişim alanı",
+      "Bunun için attığı somut adımlar",
+      "Gelinen nokta"
+    ],
+    "prepSeconds": 25,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-hr-05",
+    "role": "GENERAL_HR",
+    "difficulty": 1,
+    "text": "Beş yıl sonra kendini nerede görüyorsun?",
+    "expectedPoints": [
+      "Gerçekçi bir mesleki hedef",
+      "Bu rolün hedefe katkısı",
+      "Öğrenme isteği"
+    ],
+    "prepSeconds": 20,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-hr-06",
+    "role": "GENERAL_HR",
+    "difficulty": 2,
+    "text": "Bir ekip arkadaşınla anlaşmazlık yaşadığın bir durumu anlatır mısın?",
+    "expectedPoints": [
+      "Durumun kısa tanımı",
+      "Sakin iletişim ve dinleme",
+      "Ortak çözüm ve sonuç"
+    ],
+    "prepSeconds": 30,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-hr-07",
+    "role": "GENERAL_HR",
+    "difficulty": 2,
+    "text": "Baskı altında çalıştığın bir dönemi anlatır mısın?",
+    "expectedPoints": [
+      "Baskının kaynağı",
+      "Önceliklendirme yöntemi",
+      "Sonuç ve çıkarılan ders"
+    ],
+    "prepSeconds": 30,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-hr-08",
+    "role": "GENERAL_HR",
+    "difficulty": 2,
+    "text": "Bir hata yaptığın ve bunu düzelttiğin bir örnek verir misin?",
+    "expectedPoints": [
+      "Hatayı sahiplenme",
+      "Düzeltmek için yapılanlar",
+      "Tekrarlanmaması için alınan önlem"
+    ],
+    "prepSeconds": 30,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-hr-09",
+    "role": "GENERAL_HR",
+    "difficulty": 2,
+    "text": "Önceki işinden neden ayrılmak istiyorsun?",
+    "expectedPoints": [
+      "Olumlu ve saygılı ifade",
+      "Gelişim ya da hedef odaklı sebep",
+      "Yeni rolle bağlantı"
+    ],
+    "prepSeconds": 25,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-hr-10",
+    "role": "GENERAL_HR",
+    "difficulty": 2,
+    "text": "Aynı anda birden fazla işi nasıl yönetirsin?",
+    "expectedPoints": [
+      "Önceliklendirme yöntemi",
+      "Kullanılan araç veya düzen",
+      "Somut bir örnek"
+    ],
+    "prepSeconds": 30,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-hr-11",
+    "role": "GENERAL_HR",
+    "difficulty": 2,
+    "text": "Seni bu işe neden seçmeliyiz?",
+    "expectedPoints": [
+      "İlan gereksinimleriyle eşleşen beceriler",
+      "Farklılaştırıcı bir özellik",
+      "Kısa ve kendinden emin özet"
+    ],
+    "prepSeconds": 25,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-hr-12",
+    "role": "GENERAL_HR",
+    "difficulty": 3,
+    "text": "Liderlik gösterdiğin bir durumu anlatır mısın?",
+    "expectedPoints": [
+      "Unvan olmadan da sorumluluk alma",
+      "Ekibi yönlendirme şekli",
+      "Ölçülebilir sonuç"
+    ],
+    "prepSeconds": 40,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-hr-13",
+    "role": "GENERAL_HR",
+    "difficulty": 3,
+    "text": "Kabul etmediğin bir karara rağmen nasıl çalıştığını anlatır mısın?",
+    "expectedPoints": [
+      "Görüşünü uygun şekilde iletme",
+      "Karara uyum ve profesyonellik",
+      "Sonuçtan öğrenilen"
+    ],
+    "prepSeconds": 40,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-hr-14",
+    "role": "GENERAL_HR",
+    "difficulty": 3,
+    "text": "Maaş beklentin nedir?",
+    "expectedPoints": [
+      "Araştırmaya dayalı bir aralık",
+      "Deneyim ve sorumluluğa bağlama",
+      "Esneklik ve toplam paket"
+    ],
+    "prepSeconds": 35,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-hr-15",
+    "role": "GENERAL_HR",
+    "difficulty": 3,
+    "text": "Başarısız olduğun bir projeyi ve bundan ne öğrendiğini anlatır mısın?",
+    "expectedPoints": [
+      "Başarısızlığı dürüstçe anlatma",
+      "Kendi payını sahiplenme",
+      "Sonraki işlerde uygulanan ders"
+    ],
+    "prepSeconds": 40,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-sw-01",
+    "role": "SOFTWARE",
+    "difficulty": 1,
+    "text": "Hangi programlama dilleriyle çalıştın, en rahat hangisindesin?",
+    "expectedPoints": [
+      "Diller ve kullanım süresi",
+      "En rahat olduğu dil ve nedeni",
+      "Örnek bir proje"
+    ],
+    "prepSeconds": 20,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-sw-02",
+    "role": "SOFTWARE",
+    "difficulty": 1,
+    "text": "Üzerinde çalıştığın bir projeyi anlatır mısın?",
+    "expectedPoints": [
+      "Projenin amacı",
+      "Kendi rolü ve katkısı",
+      "Kullanılan teknolojiler ve sonuç"
+    ],
+    "prepSeconds": 25,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-sw-03",
+    "role": "SOFTWARE",
+    "difficulty": 1,
+    "text": "Kod incelemesini nasıl yaparsın?",
+    "expectedPoints": [
+      "Okunabilirlik ve doğruluk kontrolü",
+      "Yapıcı ve saygılı geri bildirim",
+      "Testlerin kontrol edilmesi"
+    ],
+    "prepSeconds": 20,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-sw-04",
+    "role": "SOFTWARE",
+    "difficulty": 1,
+    "text": "Yeni bir teknolojiyi nasıl öğrenirsin?",
+    "expectedPoints": [
+      "Resmî dokümantasyon ve kaynaklar",
+      "Küçük bir deneme projesi",
+      "Öğrendiğini ekiple paylaşma"
+    ],
+    "prepSeconds": 20,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-sw-05",
+    "role": "SOFTWARE",
+    "difficulty": 1,
+    "text": "Test yazmanın önemi nedir?",
+    "expectedPoints": [
+      "Hataları erken yakalama",
+      "Değişiklik yaparken güven",
+      "Test türlerine örnek"
+    ],
+    "prepSeconds": 20,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-sw-06",
+    "role": "SOFTWARE",
+    "difficulty": 2,
+    "text": "Üretimde ortaya çıkan bir hatayı nasıl ele aldığını anlatır mısın?",
+    "expectedPoints": [
+      "Etkiyi sınırlama",
+      "Kök neden analizi",
+      "Kalıcı çözüm ve önlem"
+    ],
+    "prepSeconds": 30,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-sw-07",
+    "role": "SOFTWARE",
+    "difficulty": 2,
+    "text": "Yavaş çalışan bir uygulamayı hızlandırmak için ne yaparsın?",
+    "expectedPoints": [
+      "Önce ölçme ve profil çıkarma",
+      "Darboğazı bulma",
+      "Değişikliğin etkisini doğrulama"
+    ],
+    "prepSeconds": 30,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-sw-08",
+    "role": "SOFTWARE",
+    "difficulty": 2,
+    "text": "Teknik borç ile yeni özellik geliştirme arasında nasıl denge kurarsın?",
+    "expectedPoints": [
+      "Teknik borcun etkisini görünür kılma",
+      "İş hedefleriyle önceliklendirme",
+      "Kademeli iyileştirme"
+    ],
+    "prepSeconds": 30,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-sw-09",
+    "role": "SOFTWARE",
+    "difficulty": 2,
+    "text": "Teknik olmayan birine karmaşık bir konuyu nasıl anlatırsın?",
+    "expectedPoints": [
+      "Benzetme veya basit dil",
+      "Karşı tarafın ihtiyacına odaklanma",
+      "Anlaşıldığını kontrol etme"
+    ],
+    "prepSeconds": 30,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-sw-10",
+    "role": "SOFTWARE",
+    "difficulty": 2,
+    "text": "Bir API tasarlarken nelere dikkat edersin?",
+    "expectedPoints": [
+      "Tutarlı adlandırma ve sürümleme",
+      "Hata yönetimi",
+      "Güvenlik ve yetkilendirme"
+    ],
+    "prepSeconds": 30,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-sw-11",
+    "role": "SOFTWARE",
+    "difficulty": 2,
+    "text": "Yazdığın kodun güvenli olduğundan nasıl emin olursun?",
+    "expectedPoints": [
+      "Girdi doğrulama",
+      "Gizli bilgilerin korunması",
+      "Bağımlılık ve kod taraması"
+    ],
+    "prepSeconds": 25,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-sw-12",
+    "role": "SOFTWARE",
+    "difficulty": 3,
+    "text": "Ölçeklenmesi gereken bir sistemi nasıl tasarlarsın?",
+    "expectedPoints": [
+      "Gereksinim ve yük tahmini",
+      "Darboğazlar ve önbellek",
+      "İzleme ve hata toleransı"
+    ],
+    "prepSeconds": 40,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-sw-13",
+    "role": "SOFTWARE",
+    "difficulty": 3,
+    "text": "Ekipte kod kalitesini artırmak için yaptığın bir girişimi anlatır mısın?",
+    "expectedPoints": [
+      "Sorunun tespiti",
+      "Ekibi ikna etme",
+      "Ölçülebilir iyileşme"
+    ],
+    "prepSeconds": 40,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-sw-14",
+    "role": "SOFTWARE",
+    "difficulty": 3,
+    "text": "Bir teknik kararda yanıldığın bir durumu anlatır mısın?",
+    "expectedPoints": [
+      "Kararın bağlamı",
+      "Hatanın nasıl fark edildiği",
+      "Düzeltme ve öğrenilen"
+    ],
+    "prepSeconds": 40,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-sw-15",
+    "role": "SOFTWARE",
+    "difficulty": 3,
+    "text": "Sıkı bir teslim tarihinde kapsamı nasıl yönetirsin?",
+    "expectedPoints": [
+      "Önceliklendirme ve kapsam daraltma",
+      "Paydaşlarla açık iletişim",
+      "Kaliteyi koruma"
+    ],
+    "prepSeconds": 35,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-sales-01",
+    "role": "SALES",
+    "difficulty": 1,
+    "text": "Satış alanında neden çalışmak istiyorsun?",
+    "expectedPoints": [
+      "İnsanlarla iletişim isteği",
+      "Hedef odaklılık",
+      "Önceki ilgili deneyim"
+    ],
+    "prepSeconds": 20,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-sales-02",
+    "role": "SALES",
+    "difficulty": 1,
+    "text": "Bize bu kalemi satar mısın?",
+    "expectedPoints": [
+      "Önce ihtiyacı sorma",
+      "Faydaya odaklanma",
+      "Kapanış cümlesi"
+    ],
+    "prepSeconds": 25,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-sales-03",
+    "role": "SALES",
+    "difficulty": 1,
+    "text": "Hayır cevabıyla nasıl başa çıkarsın?",
+    "expectedPoints": [
+      "Olumsuzluğu kişisel algılamama",
+      "Sebebi anlamaya çalışma",
+      "Takip planı"
+    ],
+    "prepSeconds": 20,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-sales-04",
+    "role": "SALES",
+    "difficulty": 1,
+    "text": "Müşteriyle nasıl güven ilişkisi kurarsın?",
+    "expectedPoints": [
+      "Dinleme ve doğru sorular",
+      "Sözünü tutma",
+      "Uzun vadeli bakış"
+    ],
+    "prepSeconds": 20,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-sales-05",
+    "role": "SALES",
+    "difficulty": 1,
+    "text": "Bir ürünü öğrenmek için ne yaparsın?",
+    "expectedPoints": [
+      "Ürünü kullanma",
+      "Rakiplerle karşılaştırma",
+      "Müşteri sorularını toplama"
+    ],
+    "prepSeconds": 20,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-sales-06",
+    "role": "SALES",
+    "difficulty": 2,
+    "text": "Hedefini aştığın bir dönemi anlatır mısın?",
+    "expectedPoints": [
+      "Hedefin büyüklüğü",
+      "Uygulanan yöntem",
+      "Rakamla sonuç"
+    ],
+    "prepSeconds": 30,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-sales-07",
+    "role": "SALES",
+    "difficulty": 2,
+    "text": "Fiyatı pahalı bulan müşteriye ne söylersin?",
+    "expectedPoints": [
+      "İtirazı anlama",
+      "Değer ve getiriyi anlatma",
+      "Uygun seçenek sunma"
+    ],
+    "prepSeconds": 30,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-sales-08",
+    "role": "SALES",
+    "difficulty": 2,
+    "text": "Yeni müşteri adaylarını nasıl bulursun?",
+    "expectedPoints": [
+      "Hedef kitle tanımı",
+      "Kullanılan kanallar",
+      "Takip ve kayıt düzeni"
+    ],
+    "prepSeconds": 30,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-sales-09",
+    "role": "SALES",
+    "difficulty": 2,
+    "text": "Kaybettiğin bir satışı ve sebebini anlatır mısın?",
+    "expectedPoints": [
+      "Durumun dürüst analizi",
+      "Kendi payı",
+      "Sonraki satışlara etkisi"
+    ],
+    "prepSeconds": 30,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-sales-10",
+    "role": "SALES",
+    "difficulty": 2,
+    "text": "Satış görüşmesine nasıl hazırlanırsın?",
+    "expectedPoints": [
+      "Müşteri araştırması",
+      "Hedef ve sorular",
+      "Olası itirazlara hazırlık"
+    ],
+    "prepSeconds": 25,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-sales-11",
+    "role": "SALES",
+    "difficulty": 2,
+    "text": "Zor bir müşteriyle yaşadığın bir deneyimi anlatır mısın?",
+    "expectedPoints": [
+      "Sakin kalma",
+      "Sorunu çözme yaklaşımı",
+      "İlişkinin sonucu"
+    ],
+    "prepSeconds": 30,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-sales-12",
+    "role": "SALES",
+    "difficulty": 3,
+    "text": "Uzun soluklu bir kurumsal satışı nasıl yönetirsin?",
+    "expectedPoints": [
+      "Karar vericileri belirleme",
+      "Aşamaları planlama",
+      "İlişkiyi sürdürme"
+    ],
+    "prepSeconds": 40,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-sales-13",
+    "role": "SALES",
+    "difficulty": 3,
+    "text": "Satış verilerini kararlarında nasıl kullanırsın?",
+    "expectedPoints": [
+      "Takip edilen göstergeler",
+      "Veriden çıkarılan sonuç",
+      "Örnek bir değişiklik"
+    ],
+    "prepSeconds": 40,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-sales-14",
+    "role": "SALES",
+    "difficulty": 3,
+    "text": "Müşteriye söz verilen tarihi tutamayacağını öğrendiğinde ne yaparsın?",
+    "expectedPoints": [
+      "Erken ve dürüst bilgilendirme",
+      "Alternatif çözüm",
+      "Güveni yeniden kazanma"
+    ],
+    "prepSeconds": 35,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-sales-15",
+    "role": "SALES",
+    "difficulty": 3,
+    "text": "Bir ekip arkadaşının müşterisini kaybetmemek için nasıl iş birliği yaptın?",
+    "expectedPoints": [
+      "Durumun tanımı",
+      "Ortak hareket planı",
+      "Sonuç"
+    ],
+    "prepSeconds": 40,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-cs-01",
+    "role": "CUSTOMER_SERVICE",
+    "difficulty": 1,
+    "text": "Müşteri hizmetlerinde iyi bir temsilcinin özellikleri nelerdir?",
+    "expectedPoints": [
+      "Sabır ve empati",
+      "Net iletişim",
+      "Sorunu sahiplenme"
+    ],
+    "prepSeconds": 20,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-cs-02",
+    "role": "CUSTOMER_SERVICE",
+    "difficulty": 1,
+    "text": "Öfkeli bir müşteriyi nasıl sakinleştirirsin?",
+    "expectedPoints": [
+      "Dinleme ve anlamaya çalışma",
+      "Özür ve empati",
+      "Somut çözüm adımı"
+    ],
+    "prepSeconds": 20,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-cs-03",
+    "role": "CUSTOMER_SERVICE",
+    "difficulty": 1,
+    "text": "Cevabını bilmediğin bir soru geldiğinde ne yaparsın?",
+    "expectedPoints": [
+      "Dürüst olma",
+      "Doğru kaynağa danışma",
+      "Müşteriye geri dönüş sözü"
+    ],
+    "prepSeconds": 20,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-cs-04",
+    "role": "CUSTOMER_SERVICE",
+    "difficulty": 1,
+    "text": "Aynı anda gelen birçok talebi nasıl karşılarsın?",
+    "expectedPoints": [
+      "Önceliklendirme",
+      "Bekleme süresini bildirme",
+      "Düzenli takip"
+    ],
+    "prepSeconds": 20,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-cs-05",
+    "role": "CUSTOMER_SERVICE",
+    "difficulty": 1,
+    "text": "Neden müşteri hizmetlerinde çalışmak istiyorsun?",
+    "expectedPoints": [
+      "İnsanlara yardım etme isteği",
+      "İletişim becerisi",
+      "İlgili deneyim"
+    ],
+    "prepSeconds": 20,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-cs-06",
+    "role": "CUSTOMER_SERVICE",
+    "difficulty": 2,
+    "text": "Bir müşterinin sorununu beklentisinin ötesinde çözdüğün bir örnek verir misin?",
+    "expectedPoints": [
+      "Sorunun tanımı",
+      "Fazladan yapılan",
+      "Müşterinin tepkisi"
+    ],
+    "prepSeconds": 30,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-cs-07",
+    "role": "CUSTOMER_SERVICE",
+    "difficulty": 2,
+    "text": "Şirket politikası müşterinin isteğine izin vermiyorsa ne yaparsın?",
+    "expectedPoints": [
+      "Politikayı açıkça anlatma",
+      "Alternatif sunma",
+      "Gerekirse yetkiliye aktarma"
+    ],
+    "prepSeconds": 30,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-cs-08",
+    "role": "CUSTOMER_SERVICE",
+    "difficulty": 2,
+    "text": "Telefonla ve yazılı destekte iletişimin nasıl farklılaşır?",
+    "expectedPoints": [
+      "Ses tonu ve hız",
+      "Yazılı netlik ve düzen",
+      "Her kanalda takip"
+    ],
+    "prepSeconds": 25,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-cs-09",
+    "role": "CUSTOMER_SERVICE",
+    "difficulty": 2,
+    "text": "Bir hata yaptığında müşteriye nasıl açıklarsın?",
+    "expectedPoints": [
+      "Hatayı kabul etme",
+      "Çözüm ve süre",
+      "Tekrarlanmaması için önlem"
+    ],
+    "prepSeconds": 30,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-cs-10",
+    "role": "CUSTOMER_SERVICE",
+    "difficulty": 2,
+    "text": "Tekrar eden bir şikâyeti nasıl ele alırsın?",
+    "expectedPoints": [
+      "Kök nedeni bulma",
+      "İlgili ekibe iletme",
+      "Müşteriyi bilgilendirme"
+    ],
+    "prepSeconds": 30,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-cs-11",
+    "role": "CUSTOMER_SERVICE",
+    "difficulty": 2,
+    "text": "Müşteri memnuniyetini nasıl ölçersin?",
+    "expectedPoints": [
+      "Anket ve geri bildirim",
+      "Çözüm süresi gibi göstergeler",
+      "Sonuçlara göre iyileştirme"
+    ],
+    "prepSeconds": 25,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-cs-12",
+    "role": "CUSTOMER_SERVICE",
+    "difficulty": 3,
+    "text": "Kızgın bir müşteri sana hakaret ederse nasıl davranırsın?",
+    "expectedPoints": [
+      "Sakin ve profesyonel kalma",
+      "Sınırı nazikçe belirtme",
+      "Gerekirse süreci yükseltme"
+    ],
+    "prepSeconds": 40,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-cs-13",
+    "role": "CUSTOMER_SERVICE",
+    "difficulty": 3,
+    "text": "Destek süreçlerinde iyileştirme önerdiğin bir örnek anlatır mısın?",
+    "expectedPoints": [
+      "Fark edilen sorun",
+      "Önerinin içeriği",
+      "Ölçülebilir sonuç"
+    ],
+    "prepSeconds": 40,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-cs-14",
+    "role": "CUSTOMER_SERVICE",
+    "difficulty": 3,
+    "text": "Çok yoğun bir günde motivasyonunu nasıl korursun?",
+    "expectedPoints": [
+      "Kısa molalar ve düzen",
+      "Ekiple dayanışma",
+      "Olumlu bakış"
+    ],
+    "prepSeconds": 35,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-cs-15",
+    "role": "CUSTOMER_SERVICE",
+    "difficulty": 3,
+    "text": "Yeni başlayan bir ekip arkadaşına nasıl destek olursun?",
+    "expectedPoints": [
+      "Süreçleri anlatma",
+      "Birlikte çalışma",
+      "Düzenli geri bildirim"
+    ],
+    "prepSeconds": 40,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-teach-01",
+    "role": "TEACHING",
+    "difficulty": 1,
+    "text": "Neden öğretmen olmak istedin?",
+    "expectedPoints": [
+      "Kişisel motivasyon",
+      "Öğrenciye katkı isteği",
+      "İlgili deneyim"
+    ],
+    "prepSeconds": 20,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-teach-02",
+    "role": "TEACHING",
+    "difficulty": 1,
+    "text": "Bir dersi nasıl planlarsın?",
+    "expectedPoints": [
+      "Kazanımlar",
+      "Etkinlik ve materyaller",
+      "Değerlendirme"
+    ],
+    "prepSeconds": 25,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-teach-03",
+    "role": "TEACHING",
+    "difficulty": 1,
+    "text": "Sınıf kurallarını nasıl belirlersin?",
+    "expectedPoints": [
+      "Öğrencilerle birlikte belirleme",
+      "Az ve net kural",
+      "Tutarlı uygulama"
+    ],
+    "prepSeconds": 20,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-teach-04",
+    "role": "TEACHING",
+    "difficulty": 1,
+    "text": "Velilerle nasıl iletişim kurarsın?",
+    "expectedPoints": [
+      "Düzenli bilgilendirme",
+      "Olumlu ve yapıcı dil",
+      "Sorunlarda iş birliği"
+    ],
+    "prepSeconds": 20,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-teach-05",
+    "role": "TEACHING",
+    "difficulty": 1,
+    "text": "Teknolojiyi derslerinde nasıl kullanırsın?",
+    "expectedPoints": [
+      "Amaca uygun araç seçimi",
+      "Etkileşimli örnek",
+      "Ölçülü kullanım"
+    ],
+    "prepSeconds": 20,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-teach-06",
+    "role": "TEACHING",
+    "difficulty": 2,
+    "text": "Derse katılmayan bir öğrenciyle nasıl ilgilenirsin?",
+    "expectedPoints": [
+      "Sebebi anlama",
+      "Bireysel görüşme",
+      "İlgisini çekecek görev"
+    ],
+    "prepSeconds": 30,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-teach-07",
+    "role": "TEACHING",
+    "difficulty": 2,
+    "text": "Farklı öğrenme hızlarındaki öğrencileri aynı derste nasıl desteklersin?",
+    "expectedPoints": [
+      "Farklılaştırılmış etkinlikler",
+      "Grup çalışması",
+      "Bireysel takip"
+    ],
+    "prepSeconds": 30,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-teach-08",
+    "role": "TEACHING",
+    "difficulty": 2,
+    "text": "Öğrencinin öğrendiğini nasıl ölçersin?",
+    "expectedPoints": [
+      "Biçimlendirici değerlendirme",
+      "Çeşitli ölçme yolları",
+      "Sonuca göre planı değiştirme"
+    ],
+    "prepSeconds": 30,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-teach-09",
+    "role": "TEACHING",
+    "difficulty": 2,
+    "text": "Sınıfta yaşanan bir disiplin sorununu nasıl çözdün?",
+    "expectedPoints": [
+      "Sakin müdahale",
+      "Öğrenciyle konuşma",
+      "Sonuç ve takip"
+    ],
+    "prepSeconds": 30,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-teach-10",
+    "role": "TEACHING",
+    "difficulty": 2,
+    "text": "Başarısız olduğunu düşündüğün bir dersten ne öğrendin?",
+    "expectedPoints": [
+      "Dersin dürüst değerlendirmesi",
+      "Değiştirilen yöntem",
+      "Sonraki derste fark"
+    ],
+    "prepSeconds": 25,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-teach-11",
+    "role": "TEACHING",
+    "difficulty": 2,
+    "text": "Meslektaşlarınla nasıl iş birliği yaparsın?",
+    "expectedPoints": [
+      "Materyal ve fikir paylaşımı",
+      "Ortak proje",
+      "Geri bildirime açıklık"
+    ],
+    "prepSeconds": 30,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-teach-12",
+    "role": "TEACHING",
+    "difficulty": 3,
+    "text": "Özel gereksinimli bir öğrenciyi sınıfa nasıl dahil edersin?",
+    "expectedPoints": [
+      "Uzmanlarla iş birliği",
+      "Uyarlanmış etkinlik",
+      "Sınıf ortamının hazırlanması"
+    ],
+    "prepSeconds": 40,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-teach-13",
+    "role": "TEACHING",
+    "difficulty": 3,
+    "text": "Bir veliyle yaşadığın anlaşmazlığı nasıl çözdün?",
+    "expectedPoints": [
+      "Dinleme ve anlama",
+      "Öğrencinin yararına odaklanma",
+      "Ortak plan"
+    ],
+    "prepSeconds": 40,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-teach-14",
+    "role": "TEACHING",
+    "difficulty": 3,
+    "text": "Mesleki gelişimin için neler yapıyorsun?",
+    "expectedPoints": [
+      "Eğitimler ve okumalar",
+      "Sınıfta denenen yenilik",
+      "Sonuçların değerlendirilmesi"
+    ],
+    "prepSeconds": 35,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-teach-15",
+    "role": "TEACHING",
+    "difficulty": 3,
+    "text": "Zor bir konuyu öğrencilere sevdirmek için ne yaptın?",
+    "expectedPoints": [
+      "Konuyu günlük hayata bağlama",
+      "Etkinlik örneği",
+      "Öğrencilerin tepkisi"
+    ],
+    "prepSeconds": 40,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-grad-01",
+    "role": "INTERN_GRAD",
+    "difficulty": 1,
+    "text": "Okulda en çok hangi dersi sevdin ve neden?",
+    "expectedPoints": [
+      "Dersin adı",
+      "Sevme nedeni",
+      "Bu işle bağlantısı"
+    ],
+    "prepSeconds": 20,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-grad-02",
+    "role": "INTERN_GRAD",
+    "difficulty": 1,
+    "text": "Bu stajdan ne öğrenmeyi bekliyorsun?",
+    "expectedPoints": [
+      "Somut öğrenme hedefleri",
+      "Şirkete katkı isteği",
+      "Kariyer planıyla bağlantı"
+    ],
+    "prepSeconds": 20,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-grad-03",
+    "role": "INTERN_GRAD",
+    "difficulty": 1,
+    "text": "Boş zamanlarında neler yaparsın?",
+    "expectedPoints": [
+      "Bir veya iki ilgi alanı",
+      "Kazandırdığı beceri",
+      "Kısa ve samimi anlatım"
+    ],
+    "prepSeconds": 20,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-grad-04",
+    "role": "INTERN_GRAD",
+    "difficulty": 1,
+    "text": "Okulda yaptığın bir grup projesini anlatır mısın?",
+    "expectedPoints": [
+      "Projenin konusu",
+      "Kendi rolü",
+      "Sonuç ve öğrenilen"
+    ],
+    "prepSeconds": 25,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-grad-05",
+    "role": "INTERN_GRAD",
+    "difficulty": 1,
+    "text": "İş deneyimin yoksa bu işi nasıl yapacaksın?",
+    "expectedPoints": [
+      "Aktarılabilir beceriler",
+      "Öğrenme hızına örnek",
+      "İstek ve sorumluluk"
+    ],
+    "prepSeconds": 20,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-grad-06",
+    "role": "INTERN_GRAD",
+    "difficulty": 2,
+    "text": "Sorumluluk aldığın bir kulüp veya gönüllü çalışmayı anlatır mısın?",
+    "expectedPoints": [
+      "Görevin tanımı",
+      "Yapılanlar",
+      "Sonuç"
+    ],
+    "prepSeconds": 30,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-grad-07",
+    "role": "INTERN_GRAD",
+    "difficulty": 2,
+    "text": "Zamanını nasıl yönettiğini bir örnekle anlatır mısın?",
+    "expectedPoints": [
+      "Kullanılan yöntem",
+      "Ders ve diğer işlerin dengesi",
+      "Somut örnek"
+    ],
+    "prepSeconds": 30,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-grad-08",
+    "role": "INTERN_GRAD",
+    "difficulty": 2,
+    "text": "Bir konuyu kendi kendine öğrendiğin bir durumu anlatır mısın?",
+    "expectedPoints": [
+      "Öğrenme nedeni",
+      "Kullanılan kaynaklar",
+      "Ortaya çıkan sonuç"
+    ],
+    "prepSeconds": 30,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-grad-09",
+    "role": "INTERN_GRAD",
+    "difficulty": 2,
+    "text": "Geri bildirim aldığında nasıl tepki verirsin?",
+    "expectedPoints": [
+      "Dinleme ve teşekkür",
+      "Uygulamaya geçirme",
+      "Örnek"
+    ],
+    "prepSeconds": 25,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-grad-10",
+    "role": "INTERN_GRAD",
+    "difficulty": 2,
+    "text": "Takımda uyum sağlamakta zorlandığın bir an oldu mu?",
+    "expectedPoints": [
+      "Durumun tanımı",
+      "Uyum için yapılanlar",
+      "Sonuç"
+    ],
+    "prepSeconds": 30,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-grad-11",
+    "role": "INTERN_GRAD",
+    "difficulty": 2,
+    "text": "Şirketimiz hakkında ne biliyorsun?",
+    "expectedPoints": [
+      "Ürün veya hizmet bilgisi",
+      "Değerler veya haberler",
+      "Neden ilgi çektiği"
+    ],
+    "prepSeconds": 25,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-grad-12",
+    "role": "INTERN_GRAD",
+    "difficulty": 3,
+    "text": "Bir hedefe ulaşamadığın bir dönemi ve sonrasında ne yaptığını anlatır mısın?",
+    "expectedPoints": [
+      "Hedef ve engel",
+      "Dürüst değerlendirme",
+      "Toparlanma adımları"
+    ],
+    "prepSeconds": 40,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-grad-13",
+    "role": "INTERN_GRAD",
+    "difficulty": 3,
+    "text": "Mezun olduktan sonraki ilk yılın için planın nedir?",
+    "expectedPoints": [
+      "Gerçekçi hedefler",
+      "Öğrenme planı",
+      "Bu pozisyonun yeri"
+    ],
+    "prepSeconds": 35,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-grad-14",
+    "role": "INTERN_GRAD",
+    "difficulty": 3,
+    "text": "Bir projede liderliği üstlendiğin bir durumu anlatır mısın?",
+    "expectedPoints": [
+      "Liderliği alma nedeni",
+      "Ekibi yönlendirme",
+      "Sonuç"
+    ],
+    "prepSeconds": 40,
+    "reviewStatus": "DRAFT"
+  },
+  {
+    "id": "q-grad-15",
+    "role": "INTERN_GRAD",
+    "difficulty": 3,
+    "text": "Sana verilen görevi anlamadığında ne yaparsın?",
+    "expectedPoints": [
+      "Soru sormaktan çekinmeme",
+      "Anladığını özetleme",
+      "Ara kontrol"
+    ],
+    "prepSeconds": 35,
+    "reviewStatus": "DRAFT"
+  }
+]

@@ -46,6 +46,12 @@ export default function RootLayout() {
           <Stack.Screen name="reading/index" options={{ headerShown: true, title: tr.reading.title, headerBackTitle: tr.common.back }} />
           <Stack.Screen name="reading/[id]" options={{ headerShown: true, title: tr.reading.title, headerBackTitle: tr.common.back }} />
           <Stack.Screen name="attempt/[id]" options={{ headerShown: true, title: tr.result.title, headerBackTitle: tr.common.back }} />
+          <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
+          <Stack.Screen name="setup" options={{ headerShown: true, title: tr.setup.title, headerBackTitle: tr.common.back }} />
+          <Stack.Screen name="level-test" options={{ headerShown: true, title: tr.levelTest.title, headerBackTitle: tr.common.back }} />
+          <Stack.Screen name="interview/index" options={{ headerShown: true, title: tr.interview.title, headerBackTitle: tr.common.back }} />
+          <Stack.Screen name="compare/[questionId]" options={{ headerShown: true, title: tr.compare.title, headerBackTitle: tr.common.back }} />
+          <Stack.Screen name="sign-in" options={{ presentation: 'modal', headerShown: true, title: tr.signIn.title }} />
         </Stack>
       </SessionGate>
     </QueryClientProvider>

@@ -54,4 +54,11 @@ public class InMemoryObjectStorage implements ObjectStorage {
     public void delete(String key) {
         objects.remove(key);
     }
+
+    @Override
+    public int deletePrefix(String prefix) {
+        var keys = objects.keySet().stream().filter(k -> k.startsWith(prefix)).toList();
+        keys.forEach(objects::remove);
+        return keys.size();
+    }
 }
