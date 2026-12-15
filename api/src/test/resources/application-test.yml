@@ -1,3 +1,10 @@
 prova:
   security:
     jwt-secret: test-secret-that-is-long-enough-for-hs256-0123456789
+  storage:
+    endpoint: http://storage.test:9000
+    access-key: test-access
+    secret-key: test-secret
+  analysis:
+    # Tests drive the worker explicitly with AnalysisWorker.drain().
+    worker-enabled: false

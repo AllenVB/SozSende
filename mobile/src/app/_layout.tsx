@@ -1,7 +1,36 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { ErrorState, Loading, Screen } from '../components/ui';
+import { tr } from '../i18n/tr';
+import { useSession } from '../state/session';
+import { startUploadSync } from '../state/uploads';
+
+function SessionGate({ children }: { children: React.ReactNode }) {
+  const status = useSession((s) => s.status);
+  const bootstrap = useSession((s) => s.bootstrap);
+
+  useEffect(() => {
+    void bootstrap();
+  }, [bootstrap]);
+
+  useEffect(() => {
+    if (status !== 'ready') return undefined;
+    return startUploadSync();
+  }, [status]);
+
+  if (status === 'ready') return <>{children}</>;
+  return (
+    <Screen scroll={false}>
+      {status === 'error' ? (
+        <ErrorState message={tr.session.failed} onRetry={() => void bootstrap()} />
+      ) : (
+        <Loading label={tr.session.starting} />
+      )}
+    </Screen>
+  );
+}
 
 export default function RootLayout() {
   const [queryClient] = useState(
@@ -10,7 +39,15 @@ export default function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       <StatusBar style="auto" />
-      <Stack screenOptions={{ headerShown: false }} />
+      <SessionGate>
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="consent" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="reading/index" options={{ headerShown: true, title: tr.reading.title, headerBackTitle: tr.common.back }} />
+          <Stack.Screen name="reading/[id]" options={{ headerShown: true, title: tr.reading.title, headerBackTitle: tr.common.back }} />
+          <Stack.Screen name="attempt/[id]" options={{ headerShown: true, title: tr.result.title, headerBackTitle: tr.common.back }} />
+        </Stack>
+      </SessionGate>
     </QueryClientProvider>
   );
 }

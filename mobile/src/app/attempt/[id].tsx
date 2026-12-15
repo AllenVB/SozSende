@@ -1,0 +1,105 @@
+import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { Alert } from 'react-native';
+import { isFinal, useAttempt, useDeleteAttempt } from '../../api/attempts';
+import { ResultView } from '../../components/ResultView';
+import { Body, Button, Card, ErrorState, Loading, Screen, Title } from '../../components/ui';
+import { tr } from '../../i18n/tr';
+import { failureText } from '../../lib/feedback';
+
+/** After this long the user may leave; the result shows up in history later (SPEC 3.5). */
+const SLOW_AFTER_MS = 60_000;
+
+function Playback({ url }: { url: string }) {
+  const player = useAudioPlayer(url);
+  const status = useAudioPlayerStatus(player);
+  return (
+    <Button
+      variant="secondary"
+      label={status.playing ? tr.result.stopPlayback : tr.result.playback}
+      onPress={() => {
+        if (status.playing) {
+          player.pause();
+        } else {
+          void player.seekTo(0);
+          player.play();
+        }
+      }}
+    />
+  );
+}
+
+export default function AttemptScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const attempt = useAttempt(id);
+  const remove = useDeleteAttempt();
+  const [slow, setSlow] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), SLOW_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (attempt.isPending) return <Screen><Loading /></Screen>;
+  if (attempt.isError) return <Screen><ErrorState onRetry={() => void attempt.refetch()} /></Screen>;
+
+  const detail = attempt.data;
+  const retake = () => {
+    const textId = detail.attempt.readingTextId;
+    if (textId) router.replace({ pathname: '/reading/[id]', params: { id: textId } });
+    else router.back();
+  };
+
+  if (!isFinal(detail)) {
+    const stage = detail.stage ? tr.attempt.stages[detail.stage] : undefined;
+    return (
+      <Screen>
+        <Title>{tr.attempt.waitingTitle}</Title>
+        <Loading label={stage ?? tr.attempt.stages.QUEUED} />
+        {slow ? (
+          <>
+            <Body muted>{tr.attempt.slow}</Body>
+            <Button label={tr.attempt.leave} variant="secondary" onPress={() => router.back()} />
+          </>
+        ) : null}
+      </Screen>
+    );
+  }
+
+  if (detail.attempt.status !== 'COMPLETED' || !detail.result) {
+    return (
+      <Screen>
+        <Title>{tr.attempt.failedTitle}</Title>
+        <Card>
+          <Body>{failureText(detail.attempt.failureReason)}</Body>
+          <Body muted>{tr.attempt.notCounted}</Body>
+        </Card>
+        <Button label={tr.attempt.tryAgain} onPress={retake} />
+      </Screen>
+    );
+  }
+
+  return (
+    <Screen>
+      <ResultView result={detail.result} />
+      {detail.audioUrl ? <Playback url={detail.audioUrl} /> : null}
+      {detail.attempt.type === 'READING' ? <Button label={tr.result.again} onPress={retake} /> : null}
+      <Button
+        label={tr.result.delete}
+        variant="secondary"
+        disabled={remove.isPending}
+        onPress={() =>
+          Alert.alert(tr.result.deleteConfirmTitle, tr.result.deleteConfirmBody, [
+            { text: tr.common.cancel, style: 'cancel' },
+            {
+              text: tr.result.deleteConfirm,
+              style: 'destructive',
+              onPress: () => remove.mutate(detail.attempt.id, { onSuccess: () => router.back() }),
+            },
+          ])
+        }
+      />
+    </Screen>
+  );
+}

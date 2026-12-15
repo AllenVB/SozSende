@@ -1,0 +1,68 @@
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { apiFetch } from './client';
+import {
+  FINAL_STATUSES,
+  type AttemptCreated,
+  type AttemptDetail,
+  type AttemptPage,
+  type AttemptSummary,
+  type AttemptType,
+} from './types';
+
+export type CreateAttemptInput = {
+  type: AttemptType;
+  readingTextId?: string;
+  questionId?: string;
+  lessonId?: string;
+  idempotencyKey: string;
+  durationMs: number;
+};
+
+export function createAttempt(input: CreateAttemptInput): Promise<AttemptCreated> {
+  return apiFetch<AttemptCreated>('/v1/attempts', { method: 'POST', body: input });
+}
+
+export function submitAttempt(id: string): Promise<AttemptSummary> {
+  return apiFetch<AttemptSummary>(`/v1/attempts/${id}/submit`, { method: 'POST' });
+}
+
+export function fetchAttempt(id: string): Promise<AttemptDetail> {
+  return apiFetch<AttemptDetail>(`/v1/attempts/${id}`);
+}
+
+export const POLL_INTERVAL_MS = 1500;
+
+export function isFinal(detail: AttemptDetail | undefined): boolean {
+  return detail !== undefined && FINAL_STATUSES.includes(detail.attempt.status);
+}
+
+/** Polls every 1.5 s until the attempt reaches a final status (SPEC 3.5). */
+export function useAttempt(id: string | undefined) {
+  return useQuery({
+    queryKey: ['attempt', id],
+    queryFn: () => fetchAttempt(id as string),
+    enabled: id !== undefined,
+    refetchInterval: (query) => (isFinal(query.state.data) ? false : POLL_INTERVAL_MS),
+  });
+}
+
+export function useAttemptHistory() {
+  return useInfiniteQuery({
+    queryKey: ['attempts'],
+    initialPageParam: null as string | null,
+    queryFn: ({ pageParam }) =>
+      apiFetch<AttemptPage>(`/v1/attempts?limit=20${pageParam ? `&cursor=${encodeURIComponent(pageParam)}` : ''}`),
+    getNextPageParam: (last) => last.nextCursor,
+  });
+}
+
+export function useDeleteAttempt() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => apiFetch<void>(`/v1/attempts/${id}`, { method: 'DELETE' }),
+    onSuccess: (_data, id) => {
+      client.removeQueries({ queryKey: ['attempt', id] });
+      return client.invalidateQueries({ queryKey: ['attempts'] });
+    },
+  });
+}

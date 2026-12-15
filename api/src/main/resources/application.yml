@@ -51,3 +51,30 @@ logging:
 prova:
   app-name: ${PROVA_APP_NAME:prova}
   version: ${PROVA_VERSION:0.1.0}
+  security:
+    jwt-secret: ${PROVA_JWT_SECRET:}
+    apple-verifier: ${PROVA_APPLE_VERIFIER:mock}
+    apple-audience: ${PROVA_APPLE_AUDIENCE:}
+  consent:
+    # Bump when the consent text in the app changes; users must consent again.
+    versions:
+      AUDIO_PROCESSING: "2026-12-v1"
+  storage:
+    endpoint: ${PROVA_S3_ENDPOINT:http://localhost:9000}
+    public-endpoint: ${PROVA_S3_PUBLIC_ENDPOINT:http://localhost:9000}
+    region: ${PROVA_S3_REGION:us-east-1}
+    access-key: ${PROVA_S3_ACCESS_KEY:}
+    secret-key: ${PROVA_S3_SECRET_KEY:}
+    bucket: ${PROVA_S3_BUCKET:prova-audio}
+  stt:
+    provider: ${PROVA_STT_PROVIDER:mock}
+    azure:
+      key: ${AZURE_SPEECH_KEY:}
+      region: ${AZURE_SPEECH_REGION:westeurope}
+  evaluator:
+    provider: ${PROVA_EVALUATOR_PROVIDER:mock}
+    claude:
+      api-key: ${ANTHROPIC_API_KEY:}
+      model: ${PROVA_CLAUDE_MODEL:claude-opus-5-5}
+  analysis:
+    worker-enabled: ${PROVA_ANALYSIS_WORKER:true}

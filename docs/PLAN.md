@@ -21,14 +21,15 @@ Süreç notu: Şartname 0.2 "tek faz yap, onay bekle" diyor; kullanıcı sohbett
 - Kabul: `docker compose up` ile API açılıyor; mobil API durumunu gösteriyor
 
 ## Faz 1: Kayıt ve okuma puanı
-- [ ] Misafir giriş, access/refresh token
-- [ ] Rıza (sürüm + tarih, geri alma)
-- [ ] Ses kaydı, imzalı yükleme, `submit` idempotent
-- [ ] PostgreSQL iş kuyruğu, 3 deneme, artan bekleme
-- [ ] Mock + Azure STT
-- [ ] Saf puanlama paketi (4.1 örnekleri testte)
-- [ ] Okuma sonucu ekranı, çevrimdışı kuyruk
-- Kabul: 4.1 örnekleri geçiyor; mock ile uçtan uca okuma; sessiz kayıt puan almıyor; ağ kesilince kayıt kaybolmuyor
+- [x] Misafir giriş, access/refresh token (dönüşümlü, tekrar kullanımda aile iptali)
+- [x] Rıza (sürüm + tarih, geri alma)
+- [x] Ses kaydı, imzalı yükleme, `submit` idempotent
+- [x] PostgreSQL iş kuyruğu, 3 deneme, artan bekleme
+- [x] Mock + Azure STT (Azure yalnız yanıt ayrıştırma testiyle; gerçek anahtarla denenmedi)
+- [x] Saf puanlama paketi (4.1 örnekleri testte)
+- [~] Okuma sonucu ekranı, çevrimdışı kuyruk (kod + birim testleri; cihazda çalıştırılmadı)
+- Kabul: 4.1 örnekleri geçiyor ✔; mock ile uçtan uca okuma ✔ (`AttemptFlowIT` + compose duman testi, MinIO + ffmpeg);
+  sessiz kayıt puan almıyor ✔; ağ kesilince kayıt kaybolmuyor: kuyruk mantığı testli, cihazda doğrulanmadı
 
 ## Faz 2: Mülakat provası
 - [ ] Kurulum, seviye testi, soru bankası (6×15)

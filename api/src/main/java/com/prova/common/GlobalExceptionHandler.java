@@ -66,4 +66,17 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         problem.setProperty("code", "VALIDATION");
         return ResponseEntity.badRequest().body(problem);
     }
+
+    /** Framework errors (unreadable body, wrong method, ...) get a machine-readable {@code code} too. */
+    @Override
+    protected ResponseEntity<Object> handleExceptionInternal(Exception ex, Object body,
+            org.springframework.http.HttpHeaders headers, org.springframework.http.HttpStatusCode statusCode,
+            org.springframework.web.context.request.WebRequest request) {
+        ResponseEntity<Object> response = super.handleExceptionInternal(ex, body, headers, statusCode, request);
+        if (response != null && response.getBody() instanceof ProblemDetail problem
+                && (problem.getProperties() == null || !problem.getProperties().containsKey("code"))) {
+            problem.setProperty("code", statusCode.value() == 400 ? "MALFORMED_REQUEST" : "HTTP_" + statusCode.value());
+        }
+        return response;
+    }
 }

@@ -1,0 +1,16 @@
+package com.prova.attempt;
+
+import java.time.ZoneId;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.bind.DefaultValue;
+
+/** Recording limits (SPEC 3.1) and per-user quotas (SPEC 8, 10). */
+@ConfigurationProperties(prefix = "prova.attempts")
+public record AttemptProperties(
+        @DefaultValue("5000") int minDurationMs,
+        @DefaultValue("90000") int maxReadingMs,
+        @DefaultValue("120000") int maxInterviewMs,
+        @DefaultValue("30") int dailyAnalysisLimit,
+        @DefaultValue("2") int guestScoredAttempts,
+        @DefaultValue("Europe/Istanbul") ZoneId zone) {
+}

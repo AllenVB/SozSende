@@ -1,0 +1,32 @@
+{
+  "version": "2026.12-v1",
+  "weights": {
+    "READING": { "ACCURACY": 35, "CLARITY": 30, "FLUENCY": 20, "TEMPO": 15 },
+    "INTERVIEW": { "CONTENT": 35, "CLARITY": 15, "FLUENCY": 25, "TEMPO": 10, "CAMERA": 15 }
+  },
+  "clarity": { "zeroAt": 0.50, "fullAt": 0.95 },
+  "fluency": {
+    "fillerSoundPenalty": 4,
+    "fillerWordsFreePerMinute": 2,
+    "fillerWordPenalty": 3,
+    "longPausePenalty": 3,
+    "longPauseSeconds": { "READING": 0.7, "INTERVIEW": 2.0 },
+    "repetitionPenalty": 3,
+    "fillerSoundMinVoicedMs": 250,
+    "fillerWords": ["yani", "şey", "işte", "hani", "aslında"],
+    "fillerSounds": ["ı", "e", "ım", "hım", "m", "hm", "eh", "ıh", "ah"],
+    "repetitionExceptions": [
+      "yavaş", "güzel", "ağır", "tek", "bir", "sık", "az", "derin", "usul", "sıra", "kara", "koşa",
+      "ayrı", "çabuk", "başka", "büyük", "küçük", "uzun", "kısa", "sessiz", "doya", "güle", "ağlaya",
+      "bas", "döne", "ara", "yer", "kat", "parça", "renk", "çeşit", "tane", "adım", "gün", "yıl", "ev"
+    ]
+  },
+  "tempo": {
+    "targets": { "READING": { "min": 4.0, "max": 6.0 }, "INTERVIEW": { "min": 3.5, "max": 6.0 } },
+    "penaltyPerTenth": 4
+  },
+  "insufficient": { "minSpeechSeconds": 3, "minWords": 5, "minSnrDb": 6 },
+  "camera": { "gaze": 50, "stability": 25, "framing": 25 },
+  "sustainedVoice": { "targetSeconds": 12, "maxCoefficientOfVariation": 0.6 },
+  "lessonPassScore": 70
+}
