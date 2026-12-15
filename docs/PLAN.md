@@ -1,0 +1,60 @@
+# Faz planı
+
+Durum işaretleri: `[x]` yapıldı ve testle/çalıştırarak doğrulandı, `[~]` kod var ama gerçek cihaz/servisle doğrulanmadı, `[ ]` yapılmadı.
+
+## Şartnamedeki en önemli 5 risk/çelişki
+
+1. **Ders 1 ve 2 mevcut puanlamayla ölçülemiyor.** "Sabit aaa" kelime içermez; 4.3'teki "5 kelimeden az → INSUFFICIENT_AUDIO" kuralı bu dersi her zaman reddeder. "r, s, ş, ğ" dersi ses birimi ölçümü ister ama netlik bir telaffuz ölçümü değil ve kesin ses hatası bildirmek yasak. → Karar: Ünite 1 için ayrı `SUSTAINED_VOICE` puanlayıcı (sesli süre + ses seviyesi kararlılığı, kelime şartı yok); Ünite 2 okuma puanlamasıyla (accuracy+clarity) puanlanır, ses-özel geri bildirim verilmez.
+2. **Netlik için kelime güveni Azure'da yok.** Azure fast transcription kelime zamanlarını veriyor ama güven değerini yalnız cümle (phrase) düzeyinde veriyor. → Her kelime ait olduğu cümlenin güvenini alır; netlik bu yüzden kaba bir göstergedir ("beta"). Gerçek ölçüm için `ClarityScorer` ileride değiştirilmeli.
+3. **Tempo ve akıcılıkta çift ceza + sayı sorunu.** Tempo ilk-son kelime arası süreyle hesaplandığından uzun duraklamalar hem tempoyu hem akıcılığı düşürür. STT sayıları rakamla yazar ("2024") → ünlü sayımı eksik çıkar. Sesli boşluk (voiced) tespiti nefes/gürültüde yanlış pozitif verebilir. → Hece sayımından önce sayılar yazıya çevrilir; çift ceza şartnameye uygun bırakıldı, kalibrasyonda izlenecek.
+4. **KVKK yurt dışı aktarım ve App Store 5.1.2(i).** Ses Azure'a, metin Anthropic'e gidiyor: bu yurt dışına aktarım ve üçüncü taraf yapay zekâ ile paylaşım. Açık rıza + aydınlatma + sağlayıcı adları zorunlu; hukukçu kontrolü olmadan yayın yapılmamalı. Azure bölgesi ve Anthropic veri saklama ayarları ayrıca seçilmeli.
+5. **Faz 4 kamera en büyük teslim riski.** Expo'da yüz noktası tespiti native modül (frame processor + Vision/MediaPipe) ister; aynı anda ses kaydıyla performans riski var ve Mac olmadan native iOS hata ayıklama çok zor (yalnız EAS Build). → Faz 4 ayrı bir native modül olarak tasarlandı, gerçek cihazda ölçülmeden "tamam" sayılmaz.
+
+Süreç notu: Şartname 0.2 "tek faz yap, onay bekle" diyor; kullanıcı sohbette "dur diyene kadar tüm fazları bitir" dedi. Son talimat uygulanıyor.
+
+## Faz 0: İskelet
+- [x] Klasör yapısı, `.gitignore`, `.env.example`
+- [x] docker-compose: postgres, minio, api (`docker compose up` → `/v1/health` UP, doğrulandı)
+- [x] Spring Boot iskeleti, Flyway (tüm şema V1), `/v1/health`, OpenAPI, Problem Details
+- [~] Mobil: Expo Router, boş sekmeler, API durum göstergesi (birim testte doğrulandı; cihazda çalıştırılmadı, Node 22 + dev build gerekir)
+- [~] CI: API test, mobil test + lint + typecheck (workflow yazıldı; GitHub'da push sonrası koşacak)
+- Kabul: `docker compose up` ile API açılıyor; mobil API durumunu gösteriyor
+
+## Faz 1: Kayıt ve okuma puanı
+- [ ] Misafir giriş, access/refresh token
+- [ ] Rıza (sürüm + tarih, geri alma)
+- [ ] Ses kaydı, imzalı yükleme, `submit` idempotent
+- [ ] PostgreSQL iş kuyruğu, 3 deneme, artan bekleme
+- [ ] Mock + Azure STT
+- [ ] Saf puanlama paketi (4.1 örnekleri testte)
+- [ ] Okuma sonucu ekranı, çevrimdışı kuyruk
+- Kabul: 4.1 örnekleri geçiyor; mock ile uçtan uca okuma; sessiz kayıt puan almıyor; ağ kesilince kayıt kaybolmuyor
+
+## Faz 2: Mülakat provası
+- [ ] Kurulum, seviye testi, soru bankası (6×15)
+- [ ] İçerik değerlendirme (mock + Claude), enjeksiyon testi
+- [ ] Sonuç, karşılaştırma, geçmiş
+- [ ] Sign in with Apple + e-posta kodu, misafir → hesap
+- [ ] Hesap silme (DB + depolama), dışa aktarma
+- Kabul: 5 soruluk prova; enjeksiyon testi; hesap silinince veri ve ses siliniyor
+
+## Faz 3: Dersler
+- [ ] 6 ünite × 5 ders seed, ders yolu
+- [ ] Zayıf kritere göre öneri, tekrar planı, günlük seri, yerel bildirim
+- Kabul: Düşük kriter doğru ünitedeki dersi öneriyor
+
+## Faz 4: Kamera
+- [ ] Teknik deneme kararı (DECISIONS.md)
+- [ ] Cihaz içi ölçüm → yalnız sayısal metrikler sunucuya
+- [ ] Kamera kapalıyken oranlama
+- Kabul: görüntü cihazdan çıkmıyor; orta seviye iPhone'da takılma yok
+
+## Faz 5: Abonelik ve yayın
+- [ ] StoreKit/RevenueCat, geri yükleme, ücretsiz sınır
+- [ ] Gizlilik etiketi, mağaza metinleri, hata takibi
+- [ ] `docs/APP_REVIEW.md`, KVKK taslakları
+- Kabul: Sandbox satın alma/iptal/geri yükleme; APP_REVIEW listesi tamam
+
+## Puan doğrulama
+- [ ] `api/tools/calibration` komutu
+- [ ] 30 kayıt × 2 eğitmen (kullanıcı tarafında)

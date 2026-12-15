@@ -1,0 +1,14 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+
+# calibration inputs may contain real voices
+api/tools/calibration/data/

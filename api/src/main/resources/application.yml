@@ -1,0 +1,53 @@
+spring:
+  application:
+    name: prova-api
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${PROVA_DB_URL:jdbc:postgresql://localhost:5432/prova}
+    username: ${PROVA_DB_USER:prova}
+    password: ${PROVA_DB_PASSWORD:prova}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  mvc:
+    problemdetails:
+      enabled: true
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 20MB
+
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui
+
+logging:
+  level:
+    root: INFO
+    # Request bodies may contain transcripts/e-mails: never log them.
+    org.springframework.web: WARN
+
+prova:
+  app-name: ${PROVA_APP_NAME:prova}
+  version: ${PROVA_VERSION:0.1.0}

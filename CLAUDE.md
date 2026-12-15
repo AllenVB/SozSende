@@ -1,0 +1,38 @@
+# prova — Claude Code notları
+
+Türkçe mülakat provası ve konuşma koçu. Şartname: `docs/SPEC.md`. Faz durumu: `docs/PLAN.md`.
+Kararlar: `docs/DECISIONS.md` (her küçük karar tek satır). Puanlama: `docs/SCORING.md`.
+
+## Komutlar
+
+| İş | Komut |
+|---|---|
+| Altyapı + API | `docker compose up --build` (postgres:5432, minio:9000/9001, api:8080) |
+| API test | `cd api && ./mvnw verify` (Docker gerekli: Testcontainers) |
+| API yerelde | `cd api && ./mvnw spring-boot:run` (postgres + minio compose'dan) |
+| Kalibrasyon | `cd api && ./mvnw -q exec:java -Dexec.mainClass=com.prova.tools.calibration.CalibrationCli -Dexec.args="<klasör> <csv>"` |
+| Mobil bağımlılık | `cd mobile && npm install` |
+| Mobil test/lint/tip | `cd mobile && npm test && npm run lint && npm run typecheck` |
+| Mobil çalıştır | `cd mobile && npx expo start --dev-client` (development build gerekir) |
+| iOS derleme | `cd mobile && eas build --profile development --platform ios` (Mac gerekmez) |
+
+## Mimari özeti
+
+- `api/` Spring Boot 4 + Java 21, Maven. Paketler `com.prova.*`:
+  - `scoring` **saf** puanlama paketi: Spring/JPA/IO yok, config'ten gelen `ScoringConfig` ile çalışır. `ScoringPurityTest` bunu korur.
+  - `analysis` iş kuyruğu (`analysis_jobs`, `FOR UPDATE SKIP LOCKED`), ses dönüştürme (ffmpeg), STT, ölçüm çıkarımı.
+  - `stt` `SpeechToTextProvider` (`mock` varsayılan, `azure`). `evaluation` `AnswerEvaluator` (`mock` varsayılan, `claude`).
+  - `storage` `ObjectStorage` (S3/MinIO, testte bellek içi).
+  - `auth`, `consent`, `content` (seed JSON → DB), `attempt`, `progress`, `privacy`, `subscription`.
+- `mobile/` Expo SDK 58 + Expo Router + TanStack Query + Zustand. Tüm kullanıcı metinleri `mobile/src/i18n/tr.ts`.
+- Hatalar RFC 9457 Problem Details. Tüm uç noktalar `/v1`.
+
+## Kurallar
+
+- Her dış servisin mock'u var ve varsayılan mock (`PROVA_STT_PROVIDER`, `PROVA_EVALUATOR_PROVIDER`).
+- Anahtarlar yalnızca `.env` (git dışı). Mobil uygulamada anahtar yok.
+- Kod/değişken/commit İngilizce; kullanıcı metni Türkçe ve tek çeviri dosyasında.
+- Ses, cevap metni, e-posta loglanmaz (`LogSanitizer` kullan, ham DTO loglama).
+- Puanlama ağırlıkları/eşikleri `api/src/main/resources/scoring/scoring-v*.json`; her sonuçta `scoring_version`.
+- Şartnamede olmayan özellik ekleme; belirsiz önemli kararı sor, küçüğü `DECISIONS.md`'ye yaz.
+- Çalıştırıp görmediğin şeye "çalışıyor" deme.

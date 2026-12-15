@@ -1,0 +1,81 @@
+name: prova
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: prova
+      POSTGRES_USER: ${PROVA_DB_USER:-prova}
+      POSTGRES_PASSWORD: ${PROVA_DB_PASSWORD:-prova}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${PROVA_DB_USER:-prova} -d prova"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${PROVA_S3_ACCESS_KEY:-prova-local}
+      MINIO_ROOT_PASSWORD: ${PROVA_S3_SECRET_KEY:-prova-local-secret}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - miniodata:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  minio-init:
+    image: minio/mc:latest
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: >
+      /bin/sh -c "
+      mc alias set local http://minio:9000 $${MINIO_USER} $${MINIO_PASSWORD} &&
+      mc mb --ignore-existing local/$${BUCKET} &&
+      mc ilm rule add --expire-days 30 local/$${BUCKET} || true"
+    environment:
+      MINIO_USER: ${PROVA_S3_ACCESS_KEY:-prova-local}
+      MINIO_PASSWORD: ${PROVA_S3_SECRET_KEY:-prova-local-secret}
+      BUCKET: ${PROVA_S3_BUCKET:-prova-audio}
+
+  api:
+    build: ./api
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PROVA_DB_URL: jdbc:postgresql://postgres:5432/prova
+      PROVA_DB_USER: ${PROVA_DB_USER:-prova}
+      PROVA_DB_PASSWORD: ${PROVA_DB_PASSWORD:-prova}
+      PROVA_S3_ENDPOINT: http://minio:9000
+      PROVA_S3_PUBLIC_ENDPOINT: ${PROVA_S3_PUBLIC_ENDPOINT:-http://localhost:9000}
+      PROVA_S3_ACCESS_KEY: ${PROVA_S3_ACCESS_KEY:-prova-local}
+      PROVA_S3_SECRET_KEY: ${PROVA_S3_SECRET_KEY:-prova-local-secret}
+      PROVA_S3_BUCKET: ${PROVA_S3_BUCKET:-prova-audio}
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/localhost/8080' || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  pgdata:
+  miniodata:
