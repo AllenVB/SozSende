@@ -1,11 +1,14 @@
 package com.prova.user;
 
 import com.prova.auth.CurrentUser;
+import com.prova.privacy.AccountDeletionService;
 import com.prova.privacy.AccountService;
 import com.prova.privacy.AccountService.Me;
 import com.prova.privacy.AccountService.ProfileView;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -26,6 +29,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class MeController {
 
     private final AccountService accounts;
+    private final AccountDeletionService deletion;
 
     @GetMapping
     public Me me() {
@@ -38,11 +42,17 @@ public class MeController {
         return accounts.updateProfile(CurrentUser.id(), profile);
     }
 
+    /** {@code appleAuthorizationCode}: a fresh Sign in with Apple code, required when an Apple ID is linked. */
+    public record DeleteRequest(@Size(max = 4096) String appleAuthorizationCode) {
+    }
+
     @DeleteMapping
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @Operation(description = "Deletes the account, all its data and all recordings in storage.")
-    public void delete() {
-        accounts.delete(CurrentUser.id());
+    @Operation(description = "Deletes the account, all its data and all recordings in storage. When an Apple ID is "
+            + "linked, send a fresh authorization code: Apple's authorization is revoked first and nothing is "
+            + "deleted if that fails.")
+    public void delete(@Valid @RequestBody(required = false) DeleteRequest request) {
+        deletion.delete(CurrentUser.id(), request == null ? null : request.appleAuthorizationCode());
     }
 
     @DeleteMapping("/recordings")

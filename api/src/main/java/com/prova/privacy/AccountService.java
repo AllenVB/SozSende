@@ -69,6 +69,12 @@ public class AccountService {
         return ProfileView.of(profile);
     }
 
+    /** The linked Apple ID's subject, or null; read before deletion to revoke Apple's authorization. */
+    @Transactional(readOnly = true)
+    public String appleSubject(UUID userId) {
+        return users.findById(userId).orElseThrow(() -> ApiException.notFound("User")).getAppleSub();
+    }
+
     /**
      * Deletes recordings first, then every row of the user (all tables cascade from users). If storage
      * fails nothing is deleted from the database, so the user can simply try again.

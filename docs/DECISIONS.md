@@ -73,3 +73,5 @@ Her satır tek karar. Tarih: YYYY-MM-DD.
 - 2026-12-16 Hesap silme onayında "aboneliği Apple'dan ayrıca iptal et" uyarısı; dışa aktarmaya abonelik durumu eklendi.
 - 2026-12-16 Kalibrasyon aracı veritabanısız çalışır, API ile aynı puanlama yapı taşlarını ve aynı ortam değişkenlerini kullanır (kamera yok). CSV: kayıt × eğitmen satırları, puan sütunları isteğe bağlı.
 - 2026-12-16 "beta" etiketi `PROVA_SCORES_BETA` ile yönetilir (varsayılan açık). Önerilen kaldırma ölçütü: her kriterde ≥ 30 kayıt, r ≥ 0,7, ortalama mutlak fark ≤ 10 — ekip onayı gerekir.
+- 2026-12-16 Sign in with Apple iptali: Apple token'ları saklanmaz. Hesap silinirken uygulama Apple'dan yeni yetki kodu alır; sunucu kodu token'a çevirir, `id_token`'ın `sub`'ı hesabınkiyle aynıysa iptal eder, sonra siler. Kaynak: Apple Sign in with Apple REST API "Token validation" ve "Token revocation" sayfaları (2026-12-16 okundu).
+- 2026-12-16 Apple iptali başarısızsa (Apple'a ulaşılamaz, kod süresi dolmuş, başka Apple kimliği) hiçbir veri silinmez; kullanıcı tekrar dener. Apple'a bağlı hesap kod göndermeden silinemez (`APPLE_REAUTH_REQUIRED`).

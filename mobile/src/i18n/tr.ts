@@ -228,6 +228,8 @@ export const tr = {
     deleteConfirmBody:
       'Tüm denemelerin, puanların, metinlerin ve ses kayıtların kalıcı olarak silinir. Bu geri alınamaz. Aboneliğin varsa Apple üzerinden ayrıca iptal etmen gerekir; hesap silmek ödemeyi durdurmaz.',
     deleteConfirm: 'Kalıcı olarak sil',
+    deleteAppleNote:
+      'Apple ile giriş yaptığın için Apple bir kez daha onay isteyecek; böylece uygulamaya verdiğin Apple izni de kaldırılır.',
     deleted: 'Hesabın ve verilerin silindi.',
   },
   subscription: {
@@ -436,6 +438,10 @@ export const tr = {
     STORE_UNAVAILABLE: 'Abonelik durumu şu an kontrol edilemedi. Biraz sonra tekrar dene.',
     LESSON_LOCKED: 'Bu ders henüz kilitli. Önce ünitedeki önceki dersi tamamla.',
     CONSENT_REQUIRED: 'Kaydın puanlanabilmesi için ses işleme onayı gerekiyor.',
+    APPLE_REAUTH_REQUIRED: 'Hesabı silmek için Apple ile bir kez daha onay vermen gerekiyor.',
+    APPLE_CODE_INVALID: 'Apple onayının süresi doldu. Tekrar dene.',
+    APPLE_ACCOUNT_MISMATCH: 'Bu hesabı açtığın Apple kimliğiyle onay vermelisin.',
+    APPLE_UNAVAILABLE: 'Apple’a şu an ulaşılamadı. Hiçbir şey silinmedi; biraz sonra tekrar dene.',
   } as Record<string, string>,
 } as const;
 

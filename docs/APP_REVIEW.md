@@ -52,7 +52,7 @@ Not: Misafirler abone olamıyor, önce giriş istenir (abonelik hesaba bağlı, 
 | 5.1.1(i) Gizlilik politikası | App Store Connect'te ve uygulamada bağlantı; toplanan veri, kullanım, üçüncü taraflar (Azure, Anthropic, RevenueCat, Sentry, Apple), saklama, silme, rızayı geri alma. | 🟡 Taslak `legal/GIZLILIK_POLITIKASI.md`; yayınlanmış URL yok |
 | 5.1.1(ii) İzin | Veri toplanmadan önce rıza; ücretli özellik izne bağlanmamalı; izin metinleri açık. | ✅ İlk gönderimden önce açık rıza ekranı, sürüm + tarih saklanıyor; Ayarlar'dan geri alınır. Kamera isteğe bağlı |
 | 5.1.1(iii) Veri en aza indirme | Yalnız gereken veri. Kamera görüntüsü cihazda kalır, sunucuya 4 oran gider. | ✅ |
-| 5.1.1(v) Hesap | Misafir modu; uygulama içinden hesap silme (depodaki sesler dahil). Apple ile girişte silmede Apple token iptali. | 🟡 Silme var; **Sign in with Apple token iptali (REST revoke) yapılmıyor** → yayından önce eklenmeli |
+| 5.1.1(v) Hesap | Misafir modu; uygulama içinden hesap silme (depodaki sesler dahil). Apple ile girişte silmede Apple token iptali. | 🟡 Silme var. Apple'a bağlı hesapta uygulama Apple'dan yeni yetki kodu alır, sunucu `/auth/token` + `/auth/revoke` ile iptal eder, sonra siler (`PROVA_APPLE_REVOKER=apple`). Testler sahte Apple sunucusuna karşı; **gerçek Apple ile denenmedi** (anahtar ve cihaz gerekir) |
 | 5.1.2(i) Üçüncü taraf YZ ile paylaşım | Kişisel verinin üçüncü taraf YZ ile paylaşıldığı açıkça söylenmeli ve önce izin alınmalı. | ✅ Rıza ekranı sağlayıcıları adıyla listeler (sunucudan gelir) |
 | 5.1.3 Sağlık | Uygulanmaz; uygulama tıbbi/terapi aracı olarak tanıtılmamalı ("ses terapisi", "kekemelik tedavisi" deme). | ✅ metinlerde yok |
 
@@ -60,7 +60,7 @@ Not: Misafirler abone olamıyor, önce giriş istenir (abonelik hesaba bağlı, 
 
 1. ⬜ Gerçek iPhone'da EAS development build: kayıt, kamera (Faz 4 denemesi), bildirim, satın alma/iptal/geri yükleme (sandbox hesabıyla).
 2. ⬜ App Store Connect: abonelik grubu, aylık/yıllık ürün, RevenueCat'te `premium` entitlement ve "current" offering; RevenueCat webhook'u `POST /v1/webhooks/revenuecat` + Authorization değeri.
-3. ⬜ Sign in with Apple token iptali (hesap silmede).
+3. 🟡 Sign in with Apple token iptali kodda var. developer.apple.com → Keys'te Sign in with Apple anahtarı oluşturulmalı; `PROVA_APPLE_REVOKER=apple`, `PROVA_APPLE_TEAM_ID`, `PROVA_APPLE_KEY_ID`, `PROVA_APPLE_PRIVATE_KEY` verilip gerçek cihazda bir Apple hesabı silinerek denenmeli (Apple ID → Uygulamalar listesinden uygulamanın kalktığı görülmeli).
 4. ⬜ Gizlilik politikası ve KVKK metinleri hukukçu onayı → yayınlanmış URL → `EXPO_PUBLIC_PRIVACY_URL`.
 5. ⬜ İçeriğin (`DRAFT`) diksiyon eğitmeni onayı.
 6. ⬜ Demo hesap (e-posta kodu gerektirmeyen bir inceleme yolu ya da inceleme ekibi için sabit kodlu hesap — güvenli tasarlanmalı).

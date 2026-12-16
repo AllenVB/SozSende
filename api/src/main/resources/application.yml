@@ -55,6 +55,11 @@ prova:
     jwt-secret: ${PROVA_JWT_SECRET:}
     apple-verifier: ${PROVA_APPLE_VERIFIER:mock}
     apple-audience: ${PROVA_APPLE_AUDIENCE:}
+    # Account deletion revokes Sign in with Apple tokens (App Store 5.1.1(v)); mock accepts "mock:<subject>".
+    apple-revoker: ${PROVA_APPLE_REVOKER:mock}
+    apple-team-id: ${PROVA_APPLE_TEAM_ID:}
+    apple-key-id: ${PROVA_APPLE_KEY_ID:}
+    apple-private-key: ${PROVA_APPLE_PRIVATE_KEY:}
     mail-sender: ${PROVA_MAIL_SENDER:log}
   attempts:
     # Set false only after `api/tools/calibration` meets its target on >= 30 recordings (SPEC 12).

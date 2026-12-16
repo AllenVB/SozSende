@@ -4,11 +4,13 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Linking, Share, StyleSheet, Text } from 'react-native';
 import { deleteAccount, exportData, useUpdateProfile } from '../../api/account';
+import { ApiError } from '../../api/client';
 import { hasCurrentConsent, useConsentRequirements, useMe, useRevokeConsent } from '../../api/consents';
 import { useDeleteRecordings } from '../../api/progress';
 import { useSubscription } from '../../api/subscription';
 import { Body, Button, Card, Choice, ChoiceRow, ErrorState, Loading, Screen, Title } from '../../components/ui';
 import { tr } from '../../i18n/tr';
+import { appleAuthorizationCode } from '../../lib/appleReauth';
 import { formatTrDate } from '../../lib/interview';
 import { MANAGE_SUBSCRIPTIONS_URL } from '../../lib/purchases';
 import { cancelDailyReminder, formatClockTime, scheduleDailyReminder, toApiTime } from '../../lib/reminders';
@@ -102,28 +104,41 @@ export default function SettingsScreen() {
       { text: tr.settings.revokeConsent, style: 'destructive', onPress: () => revoke.mutate('AUDIO_PROCESSING') },
     ]);
 
+  const removeAccount = async () => {
+    setBusy(true);
+    setMessage(null);
+    try {
+      let appleCode: string | undefined;
+      if (account.appleLinked) {
+        const code = await appleAuthorizationCode();
+        if (code === null) return;
+        appleCode = code;
+      }
+      await deleteAccount(appleCode);
+      queryClient.clear();
+      await clearUploads();
+      await cancelDailyReminder();
+      await restartAsGuest();
+      Alert.alert(tr.settings.deleted);
+    } catch (e) {
+      const code = e instanceof ApiError ? e.problem?.code : undefined;
+      setMessage((code && tr.errors[code]) || tr.common.error);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const confirmDelete = () =>
-    Alert.alert(tr.settings.deleteConfirmTitle, tr.settings.deleteConfirmBody, [
-      { text: tr.common.cancel, style: 'cancel' },
-      {
-        text: tr.settings.deleteConfirm,
-        style: 'destructive',
-        onPress: () => {
-          setBusy(true);
-          setMessage(null);
-          deleteAccount()
-            .then(async () => {
-              queryClient.clear();
-              await clearUploads();
-              await cancelDailyReminder();
-              await restartAsGuest();
-              Alert.alert(tr.settings.deleted);
-            })
-            .catch(() => setMessage(tr.common.error))
-            .finally(() => setBusy(false));
-        },
-      },
-    ]);
+    Alert.alert(
+      tr.settings.deleteConfirmTitle,
+      account.appleLinked
+        ? `${tr.settings.deleteConfirmBody}\n\n${tr.settings.deleteAppleNote}`
+        : tr.settings.deleteConfirmBody,
+      [
+        { text: tr.common.cancel, style: 'cancel' },
+        { text: tr.settings.deleteConfirm, style: 'destructive', onPress: () => void removeAccount() },
+      ],
+    );
 
   return (
     <Screen>
