@@ -50,6 +50,18 @@ function deps(overrides: Partial<QueueDeps> = {}): jest.Mocked<QueueDeps> {
 }
 
 describe('processUpload', () => {
+  it('shouldSendCameraRatiosWithSubmitOnlyWhenCameraWasOn', async () => {
+    const camera = { gazeRatio: 0.8, headStability: 0.9, framingRatio: 1, smileRatio: null };
+    const on = deps();
+    const off = deps();
+
+    await processUpload({ ...item, cameraEnabled: true, camera }, on);
+    await processUpload({ ...item, cameraEnabled: false, camera }, off);
+
+    expect(on.submitAttempt).toHaveBeenCalledWith('a1', camera);
+    expect(off.submitAttempt).toHaveBeenCalledWith('a1', undefined);
+  });
+
   it('should create, upload, submit and delete the local file when online', async () => {
     const d = deps();
 
@@ -57,7 +69,7 @@ describe('processUpload', () => {
 
     expect(outcome).toEqual({ kind: 'submitted', key: 'k1', attemptId: 'a1' });
     expect(d.uploadFile).toHaveBeenCalledWith(item.fileUri, created().upload);
-    expect(d.submitAttempt).toHaveBeenCalledWith('a1');
+    expect(d.submitAttempt).toHaveBeenCalledWith('a1', undefined);
     expect(d.deleteFile).toHaveBeenCalledWith(item.fileUri);
   });
 
@@ -77,7 +89,7 @@ describe('processUpload', () => {
 
     expect(d.createAttempt).not.toHaveBeenCalled();
     expect(d.uploadFile).not.toHaveBeenCalled();
-    expect(d.submitAttempt).toHaveBeenCalledWith('a1');
+    expect(d.submitAttempt).toHaveBeenCalledWith('a1', undefined);
   });
 
   it('should remember a finished upload when submit fails offline', async () => {

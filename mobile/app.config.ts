@@ -18,6 +18,8 @@ const config: ExpoConfig = {
     usesAppleSignIn: true,
     infoPlist: {
       ITSAppUsesNonExemptEncryption: false,
+      // Used only by the local face-tracking module (modules/prova-face); no image leaves the phone.
+      NSCameraUsageDescription: tr.permissions.camera,
     },
   },
   android: {

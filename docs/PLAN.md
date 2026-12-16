@@ -49,10 +49,11 @@ Süreç notu: Şartname 0.2 "tek faz yap, onay bekle" diyor; kullanıcı sohbett
 - Durum: `LessonRecommenderTest` + `LessonFlowIT` (içerik düşük → ünite 6, netlik düşük → ünite 2) yeşil. Bildirim ve ders ekranları cihazda denenmedi.
 
 ## Faz 4: Kamera
-- [ ] Teknik deneme kararı (DECISIONS.md)
-- [ ] Cihaz içi ölçüm → yalnız sayısal metrikler sunucuya
-- [ ] Kamera kapalıyken oranlama
+- [ ] Teknik deneme kararı (DECISIONS.md) — Apple Vision seçildi; cihazda deneme YAPILMADI (Mac/iPhone yok)
+- [x] Cihaz içi ölçüm → yalnız sayısal metrikler sunucuya (`modules/prova-face` + `lib/camera.ts`)
+- [x] Kamera kapalıyken oranlama (`CameraIT`, `ScorerTest`)
 - Kabul: görüntü cihazdan çıkmıyor; orta seviye iPhone'da takılma yok
+- Durum: Sunucu ve TypeScript tarafı test edildi. Swift modülü bu ortamda derlenmedi ve hiçbir cihazda çalıştırılmadı; EAS development build + gerçek iPhone denemesi yapılmadan faz kapanmış sayılmaz. Bakınız DECISIONS.
 
 ## Faz 5: Abonelik ve yayın
 - [ ] StoreKit/RevenueCat, geri yükleme, ücretsiz sınır

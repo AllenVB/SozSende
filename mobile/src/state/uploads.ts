@@ -17,6 +17,7 @@ const deps: QueueDeps = {
       sessionId: item.sessionId,
       idempotencyKey: item.idempotencyKey,
       durationMs: item.durationMs,
+      cameraEnabled: item.cameraEnabled ?? false,
     }),
   uploadFile: async (fileUri, upload) => {
     const result = await new File(fileUri).upload(upload.url, { httpMethod: 'PUT', headers: upload.headers });

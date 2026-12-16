@@ -58,3 +58,8 @@ Her satır tek karar. Tarih: YYYY-MM-DD.
 - 2026-12-16 Günlük hatırlatma yerel bildirim (expo-notifications, push sunucusu yok); saat profilde `dailyReminder` olarak saklanır, 4 hazır saat seçeneği.
 - 2026-12-16 "Kayıtlarımı sil" (`DELETE /v1/me/recordings`) yalnız bitmiş denemelerin sesini siler; analizi süren kayıtlar kalır. Puan ve metin kalır.
 - 2026-12-16 Gelişim grafiği son 30 tamamlanmış okuma/mülakat denemesi; grafik kütüphanesi yerine basit çubuklar (yeni bağımlılık yok) ve VoiceOver için metin özeti.
+- 2026-12-16 Faz 4 yüz tespiti: Apple Vision (VNDetectFaceRectanglesRequest rev.3 + landmarks), yerel Expo modülü `mobile/modules/prova-face`. MediaPipe yerine: ek model dosyası ve üçüncü parti pod yok, iOS'ta yerleşik. Şartnamedeki "küçük deneme" bu ortamda yapılamadı (Mac ve iPhone yok); ilk EAS development build'de doğrulanacaklar: Swift derlemesi, yaw/pitch değerlerinin sürekli mi kademeli mi geldiği, ses kaydıyla birlikte CPU/ısınma, ön kamera yönü.
+- 2026-12-16 Kameraya bakma = baş pozu (yaw/pitch ≤ 15°) + bulunursa göz bebeği konumu; Vision gerçek bakış yönü vermez. Kalibrasyonda gözden geçirilecek.
+- 2026-12-16 Kamera yalnız mülakat cevaplarında; varsayılan kapalı, her provada kullanıcı açar. Kamera izni yalnız açarken istenir. Ayrı açık rıza yok: görüntü telefondan çıkmıyor, sunucuya dört oran gidiyor.
+- 2026-12-16 Yüz örneklerin %30'undan azında bulunduysa veya 3 sn'den az ölçüm varsa kamera "ölçülmedi" (0 değil); sunucu `cameraEnabled=true` olup ölçüm gelmezse kriteri paydadan çıkarır.
+- 2026-12-16 Yüz örnekleri saniyede ~5 (0,2 sn aralık), 640×480; kare saklanmaz, diske yazılmaz. Kamera oturumu ses oturumuna dokunmaz (`automaticallyConfiguresApplicationAudioSession = false`).

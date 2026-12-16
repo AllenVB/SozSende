@@ -90,6 +90,17 @@ Kanıt cümlesi cevapta geçmeyen öneriler atılır (Faz 2).
 
 Göz teması %50, baş sabitliği %25, kadraj %25. Gülümseme yalnızca bilgi amaçlıdır, puana girmez.
 
+Oranlar telefonda hesaplanır (`mobile/src/lib/camera.ts`), saniyede ~5 örnek, yalnız kayıt sürerken:
+
+| Oran | Örnek başına koşul |
+|---|---|
+| `gazeRatio` | Yüz bulundu, \|yaw\| ≤ 15°, \|pitch\| ≤ 15°, göz bebeği yatay sapması ≤ 0,35 (bebek bulunamazsa yalnız baş pozu) |
+| `framingRatio` | Yüz merkezi kenarlardan %15 içeride, yüz genişliği karenin %18–80'i |
+| `headStability` | 1 − (ardışık örnekler arası ortalama yaw/pitch/roll değişimi / 8°), 0–1 |
+| `smileRatio` | Ağız köşeleri dudak ortasının üstünde olan örneklerin payı (bilgi) |
+
+Ölçülmedi sayılır (puana girmez, 0 verilmez): 15'ten az örnek (~3 sn) ya da yüz örneklerin %30'undan azında bulunduysa. Eşikler cihaz kalibrasyonuna kadar ilk tahmindir.
+
 ## Dersler (SPEC 7)
 
 | Ders türü | Puanlama |

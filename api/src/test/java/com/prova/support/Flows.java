@@ -27,16 +27,24 @@ public record Flows(ApiClient api, InMemoryObjectStorage storage, AnalysisWorker
     }
 
     public JsonNode completeAttempt(String token, String type, String targetField, String targetId, byte[] wav) {
+        return completeAttempt(token, type, targetField, targetId, wav, false, null);
+    }
+
+    /** {@code camera} is the submit body's on-device measurements, or null. */
+    public JsonNode completeAttempt(String token, String type, String targetField, String targetId, byte[] wav,
+            boolean cameraEnabled, Map<String, Object> camera) {
         Map<String, Object> body = new HashMap<>();
         body.put("type", type);
         body.put(targetField, targetId);
         body.put("idempotencyKey", UUID.randomUUID().toString());
         body.put("durationMs", 20_000);
+        body.put("cameraEnabled", cameraEnabled);
         ApiClient.Response created = api.post(token, "/v1/attempts", body);
         assertThat(created.status()).as("create %s", created.body()).isEqualTo(201);
         String id = created.body().get("attempt").get("id").asString();
         storage.put(attempts.findById(UUID.fromString(id)).orElseThrow().getAudioKey(), wav);
-        ApiClient.Response submitted = api.post(token, "/v1/attempts/" + id + "/submit", null);
+        ApiClient.Response submitted = api.post(token, "/v1/attempts/" + id + "/submit",
+                camera == null ? null : Map.of("camera", camera));
         assertThat(submitted.status()).as("submit %s", submitted.body()).isEqualTo(202);
         worker.drain();
         return api.get(token, "/v1/attempts/" + id).body();

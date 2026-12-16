@@ -2,7 +2,7 @@ import { useQueries, useQueryClient } from '@tanstack/react-query';
 import { File } from 'expo-file-system';
 import * as Speech from 'expo-speech';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { fetchAttempt, isFinal, POLL_INTERVAL_MS, useAttempt } from '../../api/attempts';
 import { hasCurrentConsent, useConsentRequirements, useMe } from '../../api/consents';
@@ -10,11 +10,13 @@ import { useQuestions } from '../../api/content';
 import type { Question } from '../../api/types';
 import { Body, Button, Card, EmptyState, ErrorState, Loading, Screen, Title } from '../../components/ui';
 import { tr } from '../../i18n/tr';
+import { summarizeCamera, type CameraSummary, type FaceSample } from '../../lib/camera';
 import { failureText, fixText, newIdempotencyKey, newSessionId, seededRandom } from '../../lib/feedback';
 import { average, MAX_ANSWER_MS, pickQuestions } from '../../lib/interview';
 import { useRecorder, type Finished } from '../../lib/useRecorder';
 import { useUploads } from '../../state/uploads';
 import { spacing, useTheme } from '../../theme/theme';
+import { FaceCamera, faceTrackingAvailable, requestCameraPermission } from '../../../modules/prova-face';
 
 /** One sent answer: an attempt id, or the problem code that kept it on the phone. */
 type Answer = { questionId: string; attemptId: string | null; code: string | null };
@@ -102,8 +104,17 @@ function Session({ questions }: { questions: Question[] }) {
   const question = questions[index];
   const [prepEndsAt, setPrepEndsAt] = useState(() => Date.now() + (questions[0]?.prepSeconds ?? 0) * 1000);
   const [now, setNow] = useState(() => Date.now());
+  // Optional camera (SPEC phase 4): samples stay in memory; only the summary ratios are sent.
+  const [cameraOn, setCameraOn] = useState(false);
+  const [cameraNote, setCameraNote] = useState<string | null>(null);
+  const [cameraSummary, setCameraSummary] = useState<CameraSummary | null>(null);
+  const samples = useRef<FaceSample[]>([]);
+  const recordingRef = useRef(false);
 
   const onFinished = useCallback((t: Finished) => {
+    recordingRef.current = false;
+    setCameraSummary(summarizeCamera(samples.current));
+    samples.current = [];
     setTake(t);
     setPhase('review');
   }, []);
@@ -112,9 +123,26 @@ function Session({ questions }: { questions: Question[] }) {
 
   const beginAnswer = useCallback(() => {
     void Speech.stop();
+    samples.current = [];
+    setCameraSummary(null);
     setPhase('answer');
+    recordingRef.current = true;
     void startRecording();
   }, [startRecording]);
+
+  const onSample = useCallback((sample: FaceSample) => {
+    if (recordingRef.current) samples.current.push(sample);
+  }, []);
+
+  const toggleCamera = async () => {
+    setCameraNote(null);
+    if (cameraOn) {
+      setCameraOn(false);
+      return;
+    }
+    if (await requestCameraPermission()) setCameraOn(true);
+    else setCameraNote(tr.camera.denied);
+  };
 
   // Thinking time counts down, then recording starts by itself (SPEC 3.3).
   useEffect(() => {
@@ -153,6 +181,8 @@ function Session({ questions }: { questions: Question[] }) {
         questionId: question.id,
         sessionId,
         durationMs: take.durationMs,
+        cameraEnabled: cameraOn,
+        camera: cameraOn ? (cameraSummary ?? undefined) : undefined,
         fileUri: take.fileUri,
         createdAt: new Date().toISOString(),
       });
@@ -207,6 +237,32 @@ function Session({ questions }: { questions: Question[] }) {
         />
       </Card>
 
+      {cameraOn && (phase === 'prep' || phase === 'answer') ? (
+        <View accessible accessibilityLabel={tr.camera.previewLabel} style={styles.preview}>
+          <FaceCamera
+            active
+            style={StyleSheet.absoluteFill}
+            onSample={onSample}
+            onUnavailable={() => {
+              setCameraOn(false);
+              setCameraNote(tr.camera.unavailable);
+            }}
+          />
+        </View>
+      ) : null}
+
+      {phase === 'prep' && faceTrackingAvailable ? (
+        <Card>
+          <Button
+            label={cameraOn ? tr.camera.turnOff : tr.camera.turnOn}
+            variant="secondary"
+            onPress={() => void toggleCamera()}
+          />
+          <Body muted>{tr.camera.privacy}</Body>
+        </Card>
+      ) : null}
+      {cameraNote ? <Body>{cameraNote}</Body> : null}
+
       {phase === 'prep' ? (
         <Card>
           <Text accessibilityLiveRegion="polite" style={[styles.timer, { color: theme.text }]}>
@@ -239,6 +295,7 @@ function Session({ questions }: { questions: Question[] }) {
       {phase === 'review' ? (
         <Card>
           <Body>{tr.interview.review}</Body>
+          {cameraOn && cameraSummary === null ? <Body muted>{tr.camera.notMeasured}</Body> : null}
           {sending ? (
             <Loading label={tr.attempt.uploading} />
           ) : (
@@ -314,4 +371,5 @@ const styles = StyleSheet.create({
   question: { fontSize: 21, fontWeight: '700', lineHeight: 28 },
   timer: { fontSize: 18, fontWeight: '600', textAlign: 'center' },
   score: { gap: spacing.sm },
+  preview: { height: 180, borderRadius: 12, overflow: 'hidden' },
 });

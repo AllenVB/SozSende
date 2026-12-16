@@ -163,6 +163,21 @@ export const tr = {
     draft: 'Taslak soru',
     compare: 'İlk denemenle karşılaştır',
   },
+  camera: {
+    turnOn: 'Kamerayı aç (isteğe bağlı)',
+    turnOff: 'Kamerayı kapat',
+    privacy:
+      'Görüntü kaydedilmez ve telefondan çıkmaz. Sunucuya yalnızca kameraya bakma, baş sabitliği ve kadraj oranları gider.',
+    previewLabel: 'Ön kamera önizlemesi',
+    denied: 'Kamera izni verilmedi. Telefonun Ayarlar > Prova bölümünden açabilirsin; prova kamerasız da olur.',
+    unavailable: 'Kamera açılamadı; bu cevap kamerasız puanlanacak.',
+    notMeasured: 'Yüzün yeterince görünmedi; kamera bu cevapta puana katılmadı.',
+    title: 'Kamera ölçümleri',
+    gaze: (p: string) => `Kameraya bakma: %${p}`,
+    stability: (p: string) => `Baş sabitliği: %${p}`,
+    framing: (p: string) => `Kadrajda kalma: %${p}`,
+    smile: (p: string) => `Gülümseme: %${p} (bilgi amaçlı, puana girmez)`,
+  },
   evaluation: {
     title: 'İçerik değerlendirmesi',
     scores: {

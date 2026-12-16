@@ -1,4 +1,5 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { CameraSummary } from '../lib/camera';
 import { apiFetch } from './client';
 import {
   FINAL_STATUSES,
@@ -18,14 +19,18 @@ export type CreateAttemptInput = {
   sessionId?: string;
   idempotencyKey: string;
   durationMs: number;
+  cameraEnabled?: boolean;
 };
 
 export function createAttempt(input: CreateAttemptInput): Promise<AttemptCreated> {
   return apiFetch<AttemptCreated>('/v1/attempts', { method: 'POST', body: input });
 }
 
-export function submitAttempt(id: string): Promise<AttemptSummary> {
-  return apiFetch<AttemptSummary>(`/v1/attempts/${id}/submit`, { method: 'POST' });
+export function submitAttempt(id: string, camera?: CameraSummary): Promise<AttemptSummary> {
+  return apiFetch<AttemptSummary>(`/v1/attempts/${id}/submit`, {
+    method: 'POST',
+    body: camera ? { camera } : undefined,
+  });
 }
 
 export function fetchAttempt(id: string): Promise<AttemptDetail> {

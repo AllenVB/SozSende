@@ -72,4 +72,30 @@ describe('ResultView', () => {
 
     expect(screen.queryByText(tr.evaluation.title)).toBeNull();
   });
+
+  it('shouldShowCameraRatiosWithSmileAsInformationOnly', async () => {
+    await render(
+      <ResultView
+        result={{
+          ...result,
+          metrics: {
+            syllablesPerSecond: 4.5,
+            alignment: null,
+            camera: { gazeRatio: 0.8, headStability: 0.92, framingRatio: 1, smileRatio: 0.25 },
+          },
+        }}
+      />,
+    );
+
+    expect(screen.getByText(tr.camera.gaze('80'))).toBeTruthy();
+    expect(screen.getByText(tr.camera.stability('92'))).toBeTruthy();
+    expect(screen.getByText(tr.camera.framing('100'))).toBeTruthy();
+    expect(screen.getByText(tr.camera.smile('25'))).toBeTruthy();
+  });
+
+  it('shouldHideCameraBlockWhenCameraWasOff', async () => {
+    await render(<ResultView result={result} />);
+
+    expect(screen.queryByText(tr.camera.title)).toBeNull();
+  });
 });

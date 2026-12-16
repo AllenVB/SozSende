@@ -111,6 +111,24 @@ export function EvaluationView({ evaluation }: { evaluation: Evaluation }) {
   );
 }
 
+const percent = (v: number) => Math.round(v * 100).toLocaleString('tr-TR');
+
+/** The four on-device ratios; the smile share is information only (SPEC 4.2). */
+function CameraDetails({ camera }: { camera: NonNullable<NonNullable<AttemptResult['metrics']>['camera']> }) {
+  const theme = useTheme();
+  return (
+    <Card>
+      <Text accessibilityRole="header" style={[styles.heading, { color: theme.text }]}>
+        {tr.camera.title}
+      </Text>
+      <Body>{tr.camera.gaze(percent(camera.gazeRatio))}</Body>
+      <Body>{tr.camera.stability(percent(camera.headStability))}</Body>
+      <Body>{tr.camera.framing(percent(camera.framingRatio))}</Body>
+      {camera.smileRatio !== null ? <Body muted>{tr.camera.smile(percent(camera.smileRatio))}</Body> : null}
+    </Card>
+  );
+}
+
 export function ResultView({ result }: { result: AttemptResult }) {
   const theme = useTheme();
   const words = markedWords(result.metrics?.alignment);
@@ -147,6 +165,8 @@ export function ResultView({ result }: { result: AttemptResult }) {
           ))}
         </Card>
       ) : null}
+
+      {result.metrics?.camera ? <CameraDetails camera={result.metrics.camera} /> : null}
 
       {result.evaluation ? <EvaluationView evaluation={result.evaluation} /> : null}
 
