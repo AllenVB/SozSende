@@ -71,3 +71,5 @@ Her satır tek karar. Tarih: YYYY-MM-DD.
 - 2026-12-16 Herkese açık anahtarlar (`EXPO_PUBLIC_*`) tek modülde: `mobile/src/lib/publicConfig.ts`. Gizli RevenueCat anahtarı yalnız sunucuda.
 - 2026-12-16 Rıza metni yapay zekâ değerlendirmesini ve yurt dışına aktarımı da açıkça söyleyecek şekilde güncellendi → sürüm `2026-12-v2` (herkesten yeniden onay).
 - 2026-12-16 Hesap silme onayında "aboneliği Apple'dan ayrıca iptal et" uyarısı; dışa aktarmaya abonelik durumu eklendi.
+- 2026-12-16 Kalibrasyon aracı veritabanısız çalışır, API ile aynı puanlama yapı taşlarını ve aynı ortam değişkenlerini kullanır (kamera yok). CSV: kayıt × eğitmen satırları, puan sütunları isteğe bağlı.
+- 2026-12-16 "beta" etiketi `PROVA_SCORES_BETA` ile yönetilir (varsayılan açık). Önerilen kaldırma ölçütü: her kriterde ≥ 30 kayıt, r ≥ 0,7, ortalama mutlak fark ≤ 10 — ekip onayı gerekir.

@@ -10,7 +10,7 @@ Kararlar: `docs/DECISIONS.md` (her küçük karar tek satır). Puanlama: `docs/S
 | Altyapı + API | `docker compose up --build` (postgres:5432, minio:9000/9001, api:8080) |
 | API test | `cd api && ./mvnw verify` (Docker gerekli: Testcontainers) |
 | API yerelde | `cd api && ./mvnw spring-boot:run` (postgres + minio compose'dan) |
-| Kalibrasyon | `cd api && ./mvnw -q exec:java -Dexec.mainClass=com.prova.tools.calibration.CalibrationCli -Dexec.args="<klasör> <csv>"` |
+| Kalibrasyon | `api/tools/calibration/calibrate.sh <klasör> <csv>` (ffmpeg + JDK 21; ayrıntı `api/tools/calibration/README.md`) |
 | Mobil bağımlılık | `cd mobile && npm install` |
 | Mobil test/lint/tip | `cd mobile && npm test && npm run lint && npm run typecheck` |
 | Mobil çalıştır | `cd mobile && npx expo start --dev-client` (development build gerekir) |

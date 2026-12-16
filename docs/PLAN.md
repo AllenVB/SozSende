@@ -63,5 +63,5 @@ Süreç notu: Şartname 0.2 "tek faz yap, onay bekle" diyor; kullanıcı sohbett
 - Durum: Sunucu tarafı (`SubscriptionIT`, webhook, ücretsiz sınır) ve mobil mantık test edildi. **Sandbox satın alma/iptal/geri yükleme denenmedi** (App Store Connect ürünü, RevenueCat projesi, cihaz yok). APP_REVIEW listesinde ⬜ maddeler açık: Apple token iptali, gizlilik URL'si, demo hesap, içerik onayı.
 
 ## Puan doğrulama
-- [ ] `api/tools/calibration` komutu
+- [x] `api/tools/calibration` komutu (`calibrate.sh`, `CalibrationCli`; mock sağlayıcılarla ffmpeg'li gerçek çalıştırma denendi)
 - [ ] 30 kayıt × 2 eğitmen (kullanıcı tarafında)

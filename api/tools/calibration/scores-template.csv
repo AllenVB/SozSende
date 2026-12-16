@@ -1,0 +1,5 @@
+file,mode,reference,rater,total,accuracy,clarity,fluency,tempo,content
+kayit-01.m4a,READING,rt-1-01,egitmen-a,,,,,,
+kayit-01.m4a,READING,rt-1-01,egitmen-b,,,,,,
+kayit-02.m4a,INTERVIEW,q-hr-01,egitmen-a,,,,,,
+kayit-02.m4a,INTERVIEW,q-hr-01,egitmen-b,,,,,,

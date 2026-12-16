@@ -12,5 +12,7 @@ public record AttemptProperties(
         @DefaultValue("120000") int maxInterviewMs,
         @DefaultValue("30") int dailyAnalysisLimit,
         @DefaultValue("7") int guestScoredAttempts,
+        /** Scores show a "beta" label until instructor calibration meets its target (SPEC 12). */
+        @DefaultValue("true") boolean scoresBeta,
         @DefaultValue("Europe/Istanbul") ZoneId zone) {
 }

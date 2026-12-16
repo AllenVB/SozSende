@@ -56,6 +56,9 @@ prova:
     apple-verifier: ${PROVA_APPLE_VERIFIER:mock}
     apple-audience: ${PROVA_APPLE_AUDIENCE:}
     mail-sender: ${PROVA_MAIL_SENDER:log}
+  attempts:
+    # Set false only after `api/tools/calibration` meets its target on >= 30 recordings (SPEC 12).
+    scores-beta: ${PROVA_SCORES_BETA:true}
   subscription:
     # mock: nobody subscribed unless granted in tests; revenuecat: REST lookup with the secret key.
     provider: ${PROVA_SUBSCRIPTION_PROVIDER:mock}

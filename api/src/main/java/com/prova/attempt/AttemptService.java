@@ -114,7 +114,7 @@ public class AttemptService {
         String stage = queue.stageOf(attemptId).orElse(null);
         AttemptDtos.Result result = results.load(attemptId)
                 .filter(r -> r.total() != null || r.transcriptText() != null)
-                .map(r -> new AttemptDtos.Result(r.total(), true, r.scoringVersion(), r.criteria(), r.priorityFix(),
+                .map(r -> new AttemptDtos.Result(r.total(), properties.scoresBeta(), r.scoringVersion(), r.criteria(), r.priorityFix(),
                         r.transcriptText(), r.words(), r.metrics(), r.evaluation()))
                 .orElse(null);
         URI audioUrl = attempt.getAudioKey() != null && attempt.getStatus() != AttemptStatus.CREATED
