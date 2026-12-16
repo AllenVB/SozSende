@@ -25,6 +25,8 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
+import org.springframework.security.oauth2.server.resource.web.BearerTokenResolver;
+import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
 import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
 
@@ -50,11 +52,21 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/v1/webhooks/**").permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(o -> o
+                        .bearerTokenResolver(bearerTokenResolver())
                         .jwt(Customizer.withDefaults())
                         .authenticationEntryPoint(entryPoint))
                 .exceptionHandling(e -> e.authenticationEntryPoint(entryPoint))
                 .addFilterAfter(guard, BearerTokenAuthenticationFilter.class);
         return http.build();
+    }
+
+    /**
+     * Webhooks authenticate with their own shared Authorization value (often "Bearer ..."); it must not be
+     * read as a user JWT there, or every webhook call would fail with 401.
+     */
+    static BearerTokenResolver bearerTokenResolver() {
+        DefaultBearerTokenResolver standard = new DefaultBearerTokenResolver();
+        return request -> request.getRequestURI().startsWith("/v1/webhooks/") ? null : standard.resolve(request);
     }
 
     @Bean

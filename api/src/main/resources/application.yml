@@ -56,10 +56,19 @@ prova:
     apple-verifier: ${PROVA_APPLE_VERIFIER:mock}
     apple-audience: ${PROVA_APPLE_AUDIENCE:}
     mail-sender: ${PROVA_MAIL_SENDER:log}
+  subscription:
+    # mock: nobody subscribed unless granted in tests; revenuecat: REST lookup with the secret key.
+    provider: ${PROVA_SUBSCRIPTION_PROVIDER:mock}
+    entitlement: premium
+    # Free plan's daily analyses; subscribers get prova.attempts.daily-analysis-limit.
+    free-daily-analyses: ${PROVA_FREE_DAILY_ANALYSES:8}
+    webhook-authorization: ${REVENUECAT_WEBHOOK_AUTHORIZATION:}
+    revenue-cat:
+      secret-api-key: ${REVENUECAT_SECRET_API_KEY:}
   consent:
     # Bump when the consent text in the app changes; users must consent again.
     versions:
-      AUDIO_PROCESSING: "2026-12-v1"
+      AUDIO_PROCESSING: "2026-12-v2"
   storage:
     endpoint: ${PROVA_S3_ENDPOINT:http://localhost:9000}
     public-endpoint: ${PROVA_S3_PUBLIC_ENDPOINT:http://localhost:9000}

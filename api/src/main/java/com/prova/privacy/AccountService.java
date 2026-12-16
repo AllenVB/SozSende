@@ -150,6 +150,14 @@ public class AccountService {
                     row.put("reviewAt", rs.getObject(4) == null ? null : rs.getObject(4).toString());
                     return row;
                 }).list());
+        out.put("subscription", jdbc.sql("select plan, status, expires_at from subscriptions where user_id = :id")
+                .param("id", userId).query((rs, i) -> {
+                    Map<String, Object> row = new LinkedHashMap<>();
+                    row.put("plan", rs.getString(1));
+                    row.put("status", rs.getString(2));
+                    row.put("expiresAt", rs.getTimestamp(3) == null ? null : rs.getTimestamp(3).toInstant().toString());
+                    return row;
+                }).optional().orElse(null));
         return json.writerWithDefaultPrettyPrinter().writeValueAsBytes(out);
     }
 

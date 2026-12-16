@@ -30,7 +30,7 @@ Kararlar: `docs/DECISIONS.md` (her küçük karar tek satır). Puanlama: `docs/S
 
 ## Kurallar
 
-- Her dış servisin mock'u var ve varsayılan mock (`PROVA_STT_PROVIDER`, `PROVA_EVALUATOR_PROVIDER`).
+- Her dış servisin mock'u var ve varsayılan mock (`PROVA_STT_PROVIDER`, `PROVA_EVALUATOR_PROVIDER`, `PROVA_SUBSCRIPTION_PROVIDER`). Mobilde RevenueCat/Sentry yalnız `EXPO_PUBLIC_*` verilirse açılır (`lib/publicConfig.ts`).
 - Anahtarlar yalnızca `.env` (git dışı). Mobil uygulamada anahtar yok.
 - Kod/değişken/commit İngilizce; kullanıcı metni Türkçe ve tek çeviri dosyasında.
 - Ses, cevap metni, e-posta loglanmaz (`LogSanitizer` kullan, ham DTO loglama).

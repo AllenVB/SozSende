@@ -56,10 +56,11 @@ Süreç notu: Şartname 0.2 "tek faz yap, onay bekle" diyor; kullanıcı sohbett
 - Durum: Sunucu ve TypeScript tarafı test edildi. Swift modülü bu ortamda derlenmedi ve hiçbir cihazda çalıştırılmadı; EAS development build + gerçek iPhone denemesi yapılmadan faz kapanmış sayılmaz. Bakınız DECISIONS.
 
 ## Faz 5: Abonelik ve yayın
-- [ ] StoreKit/RevenueCat, geri yükleme, ücretsiz sınır
-- [ ] Gizlilik etiketi, mağaza metinleri, hata takibi
-- [ ] `docs/APP_REVIEW.md`, KVKK taslakları
+- [x] StoreKit/RevenueCat, geri yükleme, ücretsiz sınır (sunucu doğrulamalı)
+- [x] Gizlilik etiketi, mağaza metinleri (`docs/STORE.md`), hata takibi (Sentry, DSN ile)
+- [x] `docs/APP_REVIEW.md`, KVKK taslakları (`docs/legal/`, "hukukçu kontrolü gerekir")
 - Kabul: Sandbox satın alma/iptal/geri yükleme; APP_REVIEW listesi tamam
+- Durum: Sunucu tarafı (`SubscriptionIT`, webhook, ücretsiz sınır) ve mobil mantık test edildi. **Sandbox satın alma/iptal/geri yükleme denenmedi** (App Store Connect ürünü, RevenueCat projesi, cihaz yok). APP_REVIEW listesinde ⬜ maddeler açık: Apple token iptali, gizlilik URL'si, demo hesap, içerik onayı.
 
 ## Puan doğrulama
 - [ ] `api/tools/calibration` komutu

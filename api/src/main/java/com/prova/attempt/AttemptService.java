@@ -13,6 +13,8 @@ import com.prova.consent.ConsentService;
 import com.prova.consent.ConsentType;
 import com.prova.content.QuestionRepository;
 import com.prova.content.ReadingTextRepository;
+import com.prova.subscription.SubscriptionProperties;
+import com.prova.subscription.SubscriptionService;
 import com.prova.storage.ObjectStorage;
 import com.prova.storage.StorageProperties;
 import com.prova.user.User;
@@ -59,6 +61,8 @@ public class AttemptService {
     private final ResultStore results;
     private final JsonMapper json;
     private final Clock clock;
+    private final SubscriptionService subscriptions;
+    private final SubscriptionProperties subscriptionProperties;
 
     /** Creates an attempt and a presigned upload URL. Same idempotency key → same attempt. */
     @Transactional
@@ -170,6 +174,12 @@ public class AttemptService {
         Instant startOfDay = LocalDate.now(clock.withZone(properties.zone())).atStartOfDay(properties.zone())
                 .toInstant();
         long today = attempts.countByUserIdAndStatusInAndSubmittedAtGreaterThanEqual(userId, COUNTED, startOfDay);
+        boolean premium = subscriptions.isPremium(userId);
+        // The free plan's limit; subscribers only meet the abuse limit (SPEC phase 5).
+        int freeLimit = subscriptionProperties.freeDailyAnalyses();
+        if (!premium && freeLimit < properties.dailyAnalysisLimit() && today >= freeLimit) {
+            throw ApiException.forbidden("FREE_LIMIT", "The free plan's daily limit is reached");
+        }
         if (today >= properties.dailyAnalysisLimit()) {
             throw ApiException.tooManyRequests("DAILY_LIMIT", "Daily analysis limit reached");
         }

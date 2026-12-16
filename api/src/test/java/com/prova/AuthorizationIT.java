@@ -48,6 +48,8 @@ class AuthorizationIT {
         "DELETE, /v1/me/recordings",
         "GET, /v1/units",
         "GET, /v1/progress",
+        "GET, /v1/subscription",
+        "POST, /v1/subscription/sync",
         "POST, /v1/consents",
         "DELETE, /v1/consents/AUDIO_PROCESSING",
         "GET, /v1/questions",

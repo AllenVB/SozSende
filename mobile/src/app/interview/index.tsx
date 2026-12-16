@@ -9,6 +9,7 @@ import { hasCurrentConsent, useConsentRequirements, useMe } from '../../api/cons
 import { useQuestions } from '../../api/content';
 import type { Question } from '../../api/types';
 import { Body, Button, Card, EmptyState, ErrorState, Loading, Screen, Title } from '../../components/ui';
+import { LimitAction } from '../../components/LimitAction';
 import { tr } from '../../i18n/tr';
 import { summarizeCamera, type CameraSummary, type FaceSample } from '../../lib/camera';
 import { failureText, fixText, newIdempotencyKey, newSessionId, seededRandom } from '../../lib/feedback';
@@ -310,9 +311,7 @@ function Session({ questions }: { questions: Question[] }) {
       {phase === 'sent' && answer ? (
         <Card>
           <AnswerScore answer={answer} />
-          {answer.code === 'ACCOUNT_REQUIRED' ? (
-            <Button label={tr.signIn.title} onPress={() => router.push('/sign-in')} />
-          ) : null}
+          <LimitAction code={answer.code} />
           <Button label={questions[index + 1] ? tr.interview.next : tr.interview.finish} onPress={next} />
         </Card>
       ) : null}

@@ -42,7 +42,7 @@ export type Outcome =
   | { kind: 'dropped'; key: string; code: string };
 
 /** Problems the user must resolve first; the item is kept and retried when they ask. */
-const BLOCKING = new Set(['DAILY_LIMIT', 'ACCOUNT_REQUIRED', 'CONSENT_REQUIRED']);
+const BLOCKING = new Set(['DAILY_LIMIT', 'FREE_LIMIT', 'ACCOUNT_REQUIRED', 'CONSENT_REQUIRED']);
 
 /** Create (idempotent) → PUT the file to the presigned URL → submit. Each step is safe to repeat. */
 export async function processUpload(input: PendingUpload, deps: QueueDeps): Promise<Outcome> {

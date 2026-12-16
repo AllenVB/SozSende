@@ -13,3 +13,5 @@ prova:
   rate-limit:
     # Integration tests share one client IP; limits have their own unit tests.
     enabled: false
+  subscription:
+    webhook-authorization: Bearer test-webhook-secret

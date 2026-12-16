@@ -2,13 +2,15 @@ import { useQueryClient } from '@tanstack/react-query';
 import { File, Paths } from 'expo-file-system';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Share, StyleSheet, Text } from 'react-native';
+import { Alert, Linking, Share, StyleSheet, Text } from 'react-native';
 import { deleteAccount, exportData, useUpdateProfile } from '../../api/account';
 import { hasCurrentConsent, useConsentRequirements, useMe, useRevokeConsent } from '../../api/consents';
 import { useDeleteRecordings } from '../../api/progress';
+import { useSubscription } from '../../api/subscription';
 import { Body, Button, Card, Choice, ChoiceRow, ErrorState, Loading, Screen, Title } from '../../components/ui';
 import { tr } from '../../i18n/tr';
 import { formatTrDate } from '../../lib/interview';
+import { MANAGE_SUBSCRIPTIONS_URL } from '../../lib/purchases';
 import { cancelDailyReminder, formatClockTime, scheduleDailyReminder, toApiTime } from '../../lib/reminders';
 import { useSession } from '../../state/session';
 import { useUploads } from '../../state/uploads';
@@ -29,6 +31,7 @@ export default function SettingsScreen() {
   const revoke = useRevokeConsent();
   const updateProfile = useUpdateProfile();
   const deleteRecordings = useDeleteRecordings();
+  const subscription = useSubscription();
   const restartAsGuest = useSession((s) => s.restartAsGuest);
   const clearUploads = useUploads((s) => s.clearAll);
   const queryClient = useQueryClient();
@@ -141,6 +144,29 @@ export default function SettingsScreen() {
         {profile?.interviewDate ? <Body>{formatTrDate(profile.interviewDate)}</Body> : null}
         <Button label={tr.settings.editProfile} variant="secondary" onPress={() => router.push('/setup')} />
       </Card>
+
+      {subscription.data ? (
+        <Card>
+          <Heading>{tr.subscription.title}</Heading>
+          <Body>
+            {subscription.data.premium
+              ? tr.subscription.premium
+              : tr.subscription.free(subscription.data.freeDailyAnalyses)}
+          </Body>
+          {subscription.data.premium && subscription.data.expiresAt ? (
+            <Body muted>{tr.subscription.until(formatTrDate(subscription.data.expiresAt.slice(0, 10)))}</Body>
+          ) : null}
+          {subscription.data.premium ? (
+            <Button
+              label={tr.subscription.manage}
+              variant="secondary"
+              onPress={() => void Linking.openURL(MANAGE_SUBSCRIPTIONS_URL)}
+            />
+          ) : (
+            <Button label={tr.subscription.upgrade} onPress={() => router.push('/paywall')} />
+          )}
+        </Card>
+      ) : null}
 
       <Card>
         <Heading>{tr.reminders.title}</Heading>

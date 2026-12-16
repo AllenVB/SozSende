@@ -5,6 +5,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { hasCurrentConsent, useConsentRequirements, useMe } from '../../api/consents';
 import { useLesson } from '../../api/progress';
 import { Body, Button, Card, ErrorState, Loading, Screen, Title } from '../../components/ui';
+import { LimitAction } from '../../components/LimitAction';
 import { tr } from '../../i18n/tr';
 import { newIdempotencyKey } from '../../lib/feedback';
 import { useRecorder, type Finished } from '../../lib/useRecorder';
@@ -20,6 +21,7 @@ export default function LessonScreen() {
   const enqueue = useUploads((s) => s.enqueue);
   const queryClient = useQueryClient();
   const [notice, setNotice] = useState<string | null>(null);
+  const [noticeCode, setNoticeCode] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const maxMs = (lesson.data?.maxSeconds ?? 60) * 1000;
 
@@ -27,6 +29,7 @@ export default function LessonScreen() {
     async (take: Finished) => {
       setSending(true);
       setNotice(null);
+      setNoticeCode(null);
       try {
         const outcome = await enqueue({
           idempotencyKey: newIdempotencyKey(),
@@ -41,6 +44,7 @@ export default function LessonScreen() {
           router.replace({ pathname: '/attempt/[id]', params: { id: outcome.attemptId } });
         } else if (outcome?.kind === 'blocked' || outcome?.kind === 'dropped') {
           setNotice(tr.errors[outcome.code] ?? tr.common.error);
+          setNoticeCode(outcome.code);
         } else {
           setNotice(tr.attempt.queuedOffline);
         }
@@ -103,6 +107,7 @@ export default function LessonScreen() {
           {recorder.error === 'permission' ? <Body>{tr.consent.micDenied}</Body> : null}
           {recorder.error === 'start' ? <Body>{tr.recorder.failed}</Body> : null}
           {notice ? <Body>{notice}</Body> : null}
+          <LimitAction code={noticeCode} />
         </View>
       )}
     </Screen>

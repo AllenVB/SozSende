@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { ErrorState, Loading, Screen } from '../components/ui';
 import { tr } from '../i18n/tr';
+import { initErrorReporting } from '../lib/errorReporting';
 import { useSession } from '../state/session';
 import { startUploadSync } from '../state/uploads';
 
@@ -13,6 +14,9 @@ Notifications.setNotificationHandler({
   handleNotification: () =>
     Promise.resolve({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
 });
+
+// Crash reporting is off unless a DSN is set at build time; reports are scrubbed (lib/errorReporting).
+initErrorReporting();
 
 function SessionGate({ children }: { children: React.ReactNode }) {
   const status = useSession((s) => s.status);
@@ -59,6 +63,7 @@ export default function RootLayout() {
           <Stack.Screen name="interview/index" options={{ headerShown: true, title: tr.interview.title, headerBackTitle: tr.common.back }} />
           <Stack.Screen name="compare/[questionId]" options={{ headerShown: true, title: tr.compare.title, headerBackTitle: tr.common.back }} />
           <Stack.Screen name="lesson/[id]" options={{ headerShown: true, title: tr.lessons.screenTitle, headerBackTitle: tr.common.back }} />
+          <Stack.Screen name="paywall" options={{ presentation: 'modal', headerShown: true, title: tr.paywall.title }} />
           <Stack.Screen name="sign-in" options={{ presentation: 'modal', headerShown: true, title: tr.signIn.title }} />
         </Stack>
       </SessionGate>
