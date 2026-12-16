@@ -1,0 +1,362 @@
+[
+  {
+    "id": "u1",
+    "position": 1,
+    "title": "Nefes ve ses",
+    "focus": "VOICE",
+    "reviewStatus": "DRAFT",
+    "description": "Diyaframdan nefes alıp sesi titretmeden, sabit tutmayı çalışırsın.",
+    "lessons": [
+      {
+        "id": "u1-l1",
+        "position": 1,
+        "title": "Diyafram nefesi",
+        "kind": "SUSTAINED_VOICE",
+        "instructions": "Elini karnına koy. Burnundan dört sayarak nefes al, karnının şiştiğini hisset. Sonra ağzını açıp sabit bir “aaa” sesi çıkar. En az 12 saniye, sesini titretmeden sürdür.",
+        "content": null,
+        "maxSeconds": 30,
+        "reviewStatus": "DRAFT"
+      },
+      {
+        "id": "u1-l2",
+        "position": 2,
+        "title": "Sabit “aaa”",
+        "kind": "SUSTAINED_VOICE",
+        "instructions": "Rahat bir ses yüksekliği seç. Nefes alıp “aaa” sesini aynı güçte tut; sona doğru sesin düşmesin. Hedef 12 saniye.",
+        "content": null,
+        "maxSeconds": 30,
+        "reviewStatus": "DRAFT"
+      },
+      {
+        "id": "u1-l3",
+        "position": 3,
+        "title": "Uzun “ooo”",
+        "kind": "SUSTAINED_VOICE",
+        "instructions": "Dudaklarını yuvarlayıp “ooo” sesini sabit tut. Omuzların düşük, boynun gevşek kalsın. Hedef 12 saniye.",
+        "content": null,
+        "maxSeconds": 30,
+        "reviewStatus": "DRAFT"
+      },
+      {
+        "id": "u1-l4",
+        "position": 4,
+        "title": "Cümleyi sona kadar taşı",
+        "kind": "READ_TEXT",
+        "instructions": "Derin bir nefes al ve her cümleyi tek nefeste oku. Cümle sonlarında sesini düşürme, son kelimeyi de net söyle.",
+        "content": "Sabah erkenden yola çıktık. Öğleye kadar hiç durmadan yürüdük. Tepeye vardığımızda bütün vadi ayaklarımızın altındaydı.",
+        "maxSeconds": 45,
+        "reviewStatus": "DRAFT"
+      },
+      {
+        "id": "u1-l5",
+        "position": 5,
+        "title": "Nefesle paragraf",
+        "kind": "READ_TEXT",
+        "instructions": "Virgüllerde kısa, noktalarda biraz daha uzun nefes al. Sesin baştan sona aynı güçte kalsın.",
+        "content": "Yeni bir işe başlamak heyecan vericidir. İlk hafta insanları tanır, düzeni öğrenir, sorular sorarsın. Zamanla işler oturur ve kendi tarzını bulursun. Önemli olan, ilk günden merak etmeyi bırakmamaktır.",
+        "maxSeconds": 60,
+        "reviewStatus": "DRAFT"
+      }
+    ]
+  },
+  {
+    "id": "u2",
+    "position": 2,
+    "title": "Zor sesler: r, s, ş, ğ",
+    "focus": "CLARITY",
+    "reviewStatus": "DRAFT",
+    "description": "Türkçede en sık yutulan ve karışan sesleri net çıkarmayı çalışırsın.",
+    "lessons": [
+      {
+        "id": "u2-l1",
+        "position": 1,
+        "title": "R sesi",
+        "kind": "READ_TEXT",
+        "instructions": "Dilinin ucunu üst dişlerinin arkasına hafifçe değdir. “r” seslerini abartmadan ama yutmadan söyle.",
+        "content": "Rüzgârlı bir sabah Rıza, ressam arkadaşına renkli bir resim verdi. Resimde kırmızı bir kırlangıç, ırmağın üstünden uçuyordu.",
+        "maxSeconds": 45,
+        "reviewStatus": "DRAFT"
+      },
+      {
+        "id": "u2-l2",
+        "position": 2,
+        "title": "S sesi",
+        "kind": "READ_TEXT",
+        "instructions": "Dişlerini birbirine yaklaştır, havayı ortadan ince ve düzgün ver. “s” sesleri ıslıklı olmasın.",
+        "content": "Selin sessiz sokakta sakin adımlarla yürüdü. Sepetindeki simitler hâlâ sıcaktı ve sokağa susam kokusu yayılıyordu.",
+        "maxSeconds": 45,
+        "reviewStatus": "DRAFT"
+      },
+      {
+        "id": "u2-l3",
+        "position": 3,
+        "title": "Ş sesi",
+        "kind": "READ_TEXT",
+        "instructions": "Dudaklarını hafifçe öne uzat. “ş” ile “s” seslerini birbirinden ayırarak oku.",
+        "content": "Şenay şişedeki şerbeti dikkatle paylaştırdı. Kuşlar şarkı söylerken çocuklar şaşkınlıkla bahçedeki işçileri izledi.",
+        "maxSeconds": 45,
+        "reviewStatus": "DRAFT"
+      },
+      {
+        "id": "u2-l4",
+        "position": 4,
+        "title": "Ğ ve uzayan ünlüler",
+        "kind": "READ_TEXT",
+        "instructions": "“ğ” kendinden önceki ünlüyü uzatır; onu atlama ve “g” gibi de söyleme.",
+        "content": "Dağın eteğindeki ağaçlar yağmurdan sonra parladı. Öğretmen, öğrencilere doğanın değişen rengini anlattı ve hep birlikte sağdaki yoldan aşağı indiler.",
+        "maxSeconds": 45,
+        "reviewStatus": "DRAFT"
+      },
+      {
+        "id": "u2-l5",
+        "position": 5,
+        "title": "Karışık sesler",
+        "kind": "READ_TEXT",
+        "instructions": "Bütün zor sesleri bir arada çalış. Acele etme; her kelimenin sonunu duyur.",
+        "content": "Şirketin satış ekibi her sabah raporları sırayla okur. Sorunları erkenden konuşmak, işi aksatmadan sürdürmeyi sağlar. Ayrıntıya özen göstermek, müşterinin güvenini artırır.",
+        "maxSeconds": 50,
+        "reviewStatus": "DRAFT"
+      }
+    ]
+  },
+  {
+    "id": "u3",
+    "position": 3,
+    "title": "Tekerlemeler: yavaş, orta, hızlı",
+    "focus": "TEMPO",
+    "reviewStatus": "DRAFT",
+    "description": "Geleneksel tekerlemelerle hızını kontrol etmeyi çalışırsın: önce yavaş ve net, sonra akıcı.",
+    "lessons": [
+      {
+        "id": "u3-l1",
+        "position": 1,
+        "title": "Yavaş: köşeler",
+        "kind": "READ_TEXT",
+        "instructions": "Yavaş oku; her kelimeyi ayrı ayrı ve net söyle. Hız sonra gelir.",
+        "content": "Şu köşe yaz köşesi, şu köşe kış köşesi, ortada su şişesi.",
+        "maxSeconds": 30,
+        "reviewStatus": "DRAFT"
+      },
+      {
+        "id": "u3-l2",
+        "position": 2,
+        "title": "Orta: berberler",
+        "kind": "READ_TEXT",
+        "instructions": "Normal konuşma hızında oku. Takılırsan durma, bir sonraki kelimeyle devam et.",
+        "content": "Bir berber bir berbere, gel beraber bir berber dükkânı açalım demiş.",
+        "maxSeconds": 30,
+        "reviewStatus": "DRAFT"
+      },
+      {
+        "id": "u3-l3",
+        "position": 3,
+        "title": "Orta: takatukalar",
+        "kind": "READ_TEXT",
+        "instructions": "Önce kelimeleri hecelere ayırarak düşün, sonra akıcı oku.",
+        "content": "Al şu takatukaları takatukacıya götür, takatukacı takatukaları takatukalamazsa geri getir.",
+        "maxSeconds": 30,
+        "reviewStatus": "DRAFT"
+      },
+      {
+        "id": "u3-l4",
+        "position": 4,
+        "title": "Akıcı: kartal",
+        "kind": "READ_TEXT",
+        "instructions": "Akıcı ama anlaşılır oku. Hızlanırken heceleri yutma.",
+        "content": "Kartal kalkar dal sarkar, dal sarkar kartal kalkar.",
+        "maxSeconds": 30,
+        "reviewStatus": "DRAFT"
+      },
+      {
+        "id": "u3-l5",
+        "position": 5,
+        "title": "Akıcı: yoğurt",
+        "kind": "READ_TEXT",
+        "instructions": "Tekerlemeyi bir nefeste, akıcı ve net söylemeyi dene.",
+        "content": "Bu yoğurdu sarımsaklasak da mı saklasak, sarımsaklamasak da mı saklasak?",
+        "maxSeconds": 30,
+        "reviewStatus": "DRAFT"
+      }
+    ]
+  },
+  {
+    "id": "u4",
+    "position": 4,
+    "title": "Metin okuma: noktalama ve vurgu",
+    "focus": "ACCURACY",
+    "reviewStatus": "DRAFT",
+    "description": "Metni eksiksiz okumayı, virgül ve noktada durmayı, soru ve ünlem tonunu çalışırsın.",
+    "lessons": [
+      {
+        "id": "u4-l1",
+        "position": 1,
+        "title": "Virgül ve nokta",
+        "kind": "READ_TEXT",
+        "instructions": "Virgülde kısa, noktada biraz daha uzun dur. Hiçbir kelimeyi atlama.",
+        "content": "Toplantı saat dokuzda başladı, herkes zamanında geldi. Önce geçen ayın sonuçlarına baktık, sonra yeni hedefleri konuştuk. Toplantı bir saat sürdü.",
+        "maxSeconds": 45,
+        "reviewStatus": "DRAFT"
+      },
+      {
+        "id": "u4-l2",
+        "position": 2,
+        "title": "Soru tonu",
+        "kind": "READ_TEXT",
+        "instructions": "Soru cümlelerinde sesin sonda hafifçe yükselsin; düz cümlelerde düşsün.",
+        "content": "Raporu bugün bitirebilir miyiz? Bence bitirebiliriz. Ama önce verileri kontrol etmemiz gerekiyor. Sen hangi bölümü almak istersin?",
+        "maxSeconds": 45,
+        "reviewStatus": "DRAFT"
+      },
+      {
+        "id": "u4-l3",
+        "position": 3,
+        "title": "Vurgulu kelime",
+        "kind": "READ_TEXT",
+        "instructions": "Her cümlede anlamı taşıyan kelimeyi biraz daha güçlü söyle; bağırma, yalnızca öne çıkar.",
+        "content": "Bu projeyi tek başıma değil, ekibimle birlikte bitirdim. Benim katkım planlamaydı. Sonuç, beklenenden iki hafta önce geldi.",
+        "maxSeconds": 45,
+        "reviewStatus": "DRAFT"
+      },
+      {
+        "id": "u4-l4",
+        "position": 4,
+        "title": "Sayılar ve tarihler",
+        "kind": "READ_TEXT",
+        "instructions": "Sayıları yazıldığı gibi, tam söyle. Tarihlerde günü, ayı ve yılı ayır.",
+        "content": "Satışlar geçen yıl yüzde on iki arttı. Yeni mağaza on beş mart iki bin yirmi beşte açıldı ve ilk ayda üç yüz kırk müşteriye ulaştı.",
+        "maxSeconds": 45,
+        "reviewStatus": "DRAFT"
+      },
+      {
+        "id": "u4-l5",
+        "position": 5,
+        "title": "Uzun paragraf",
+        "kind": "READ_TEXT",
+        "instructions": "Bütün noktalama işaretlerine uyarak, anlamı dinleyene taşıyacak şekilde oku.",
+        "content": "Müşteri hizmetlerinde ilk cümle çok önemlidir. Karşındaki kişi sorununu anlatırken sözünü kesme; not al, sonra kısaca özetle. “Doğru anladıysam” diye başlamak güven verir. Çözümü anlatırken de adımları sırayla söyle.",
+        "maxSeconds": 60,
+        "reviewStatus": "DRAFT"
+      }
+    ]
+  },
+  {
+    "id": "u5",
+    "position": 5,
+    "title": "Serbest konuşma: 1 dakika",
+    "focus": "FLUENCY",
+    "reviewStatus": "DRAFT",
+    "description": "Bir dakika boyunca dolgu kelimesi kullanmadan, uzun duraklamadan konuşmayı çalışırsın.",
+    "lessons": [
+      {
+        "id": "u5-l1",
+        "position": 1,
+        "title": "Günüm",
+        "kind": "FREE_SPEECH",
+        "instructions": "Bir dakika konuş. “Yani”, “şey”, “ııı” demek yerine düşünürken bir an sessizce dur.",
+        "content": "Bugün yaptığın üç şeyi sırayla anlat.",
+        "maxSeconds": 75,
+        "reviewStatus": "DRAFT"
+      },
+      {
+        "id": "u5-l2",
+        "position": 2,
+        "title": "Sevdiğim yer",
+        "kind": "FREE_SPEECH",
+        "instructions": "Bir dakika konuş. Cümlelerini kısa tut; her cümleden sonra nefes al.",
+        "content": "En sevdiğin yeri ve orayı neden sevdiğini anlat.",
+        "maxSeconds": 75,
+        "reviewStatus": "DRAFT"
+      },
+      {
+        "id": "u5-l3",
+        "position": 3,
+        "title": "Öğrendiğim bir şey",
+        "kind": "FREE_SPEECH",
+        "instructions": "Bir dakika konuş. Başta ne anlatacağını tek cümleyle söyle, sonra ayrıntıya geç.",
+        "content": "Yakın zamanda öğrendiğin bir şeyi ve nasıl öğrendiğini anlat.",
+        "maxSeconds": 75,
+        "reviewStatus": "DRAFT"
+      },
+      {
+        "id": "u5-l4",
+        "position": 4,
+        "title": "Bir plan",
+        "kind": "FREE_SPEECH",
+        "instructions": "Bir dakika konuş. Aynı kelimeyi art arda tekrarlamamaya dikkat et.",
+        "content": "Önümüzdeki hafta sonu için planını anlat.",
+        "maxSeconds": 75,
+        "reviewStatus": "DRAFT"
+      },
+      {
+        "id": "u5-l5",
+        "position": 5,
+        "title": "Etkilendiğim biri",
+        "kind": "FREE_SPEECH",
+        "instructions": "Bir dakika konuş. Akıcılığı koru; takılırsan cümleyi baştan başlatmadan devam et.",
+        "content": "Seni etkileyen bir kişiyi ve sana ne kattığını anlat.",
+        "maxSeconds": 75,
+        "reviewStatus": "DRAFT"
+      }
+    ]
+  },
+  {
+    "id": "u6",
+    "position": 6,
+    "title": "Mülakat cevabı kurma",
+    "focus": "CONTENT",
+    "reviewStatus": "DRAFT",
+    "description": "Cevabı ana fikir, somut örnek ve sonuç sırasıyla kurmayı çalışırsın.",
+    "lessons": [
+      {
+        "id": "u6-l1",
+        "position": 1,
+        "title": "Üç cümlede ben",
+        "kind": "ANSWER",
+        "instructions": "Üç cümle kur: bugün ne yapıyorsun, en güçlü yanın ne, neden bu işi istiyorsun.",
+        "content": "Kendini üç cümlede tanıtır mısın?",
+        "maxSeconds": 60,
+        "reviewStatus": "DRAFT"
+      },
+      {
+        "id": "u6-l2",
+        "position": 2,
+        "title": "Durum, görev, eylem, sonuç",
+        "kind": "ANSWER",
+        "instructions": "Önce durumu ve görevini bir cümleyle anlat, sonra ne yaptığını, en sonda sonucu söyle. Sonucu mümkünse rakamla ver.",
+        "content": "Gurur duyduğun bir başarını anlatır mısın?",
+        "maxSeconds": 120,
+        "reviewStatus": "DRAFT"
+      },
+      {
+        "id": "u6-l3",
+        "position": 3,
+        "title": "Zorluğu anlatmak",
+        "kind": "ANSWER",
+        "instructions": "Zorluğu kısaca anlat, asıl zamanı ne yaptığına ayır. Başkasını suçlama; ne öğrendiğinle bitir.",
+        "content": "Karşılaştığın bir zorluğu ve onu nasıl aştığını anlatır mısın?",
+        "maxSeconds": 120,
+        "reviewStatus": "DRAFT"
+      },
+      {
+        "id": "u6-l4",
+        "position": 4,
+        "title": "Neden biz?",
+        "kind": "ANSWER",
+        "instructions": "Kurumu ve pozisyonu kendi deneyiminle bağla. Genel övgü yerine somut bir neden ver.",
+        "content": "Neden bu pozisyona başvurdun?",
+        "maxSeconds": 90,
+        "reviewStatus": "DRAFT"
+      },
+      {
+        "id": "u6-l5",
+        "position": 5,
+        "title": "Geleceğe bakış",
+        "kind": "ANSWER",
+        "instructions": "Gerçekçi ve işle bağlantılı bir hedef söyle; bu hedefe bu pozisyonun nasıl katkı vereceğini anlat.",
+        "content": "Beş yıl sonra kendini nerede görüyorsun?",
+        "maxSeconds": 90,
+        "reviewStatus": "DRAFT"
+      }
+    ]
+  }
+]

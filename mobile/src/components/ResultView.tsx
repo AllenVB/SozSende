@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import type { AttemptResult, CriterionScore } from '../api/types';
+import type { AttemptResult, CriterionScore, Evaluation, EvaluationItem } from '../api/types';
 import { tr } from '../i18n/tr';
 import { criterionLabel, fixText, markedWords, type MarkedWord } from '../lib/feedback';
 import { spacing, useTheme } from '../theme/theme';
@@ -59,6 +59,76 @@ export function MarkedText({ words }: { words: MarkedWord[] }) {
   );
 }
 
+const CONTENT_MAX_ITEM = 20;
+const CONTENT_KEYS = ['relevance', 'example', 'structure', 'roleFit', 'concision'] as const;
+
+function ItemList({ title, items }: { title: string; items: EvaluationItem[] }) {
+  const theme = useTheme();
+  if (items.length === 0) return null;
+  return (
+    <View style={styles.criterion}>
+      <Text accessibilityRole="header" style={[styles.subheading, { color: theme.text }]}>
+        {title}
+      </Text>
+      {items.map((item) => (
+        <View key={`${item.text}|${item.evidence}`} style={styles.item}>
+          <Body>• {item.text}</Body>
+          <Body muted>{tr.evaluation.evidence(item.evidence)}</Body>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** Content feedback for interview answers: five sub-scores, evidence-backed notes, a better answer. */
+export function EvaluationView({ evaluation }: { evaluation: Evaluation }) {
+  const theme = useTheme();
+  return (
+    <Card>
+      <Text accessibilityRole="header" style={[styles.heading, { color: theme.text }]}>
+        {tr.evaluation.title}
+      </Text>
+      {CONTENT_KEYS.map((key) => (
+        <View key={key} style={styles.row}>
+          <Body>{tr.evaluation.scores[key]}</Body>
+          <Text style={[styles.criterionValue, { color: theme.text }]}>
+            {evaluation.scores[key]} / {CONTENT_MAX_ITEM}
+          </Text>
+        </View>
+      ))}
+      <ItemList title={tr.evaluation.strengths} items={evaluation.strengths} />
+      <ItemList title={tr.evaluation.improvements} items={evaluation.improvements} />
+      {evaluation.improvedAnswer ? (
+        <View style={styles.criterion}>
+          <Text accessibilityRole="header" style={[styles.subheading, { color: theme.text }]}>
+            {tr.evaluation.improvedTitle}
+          </Text>
+          <Body>{evaluation.improvedAnswer}</Body>
+          <Body muted>{tr.evaluation.improvedNote}</Body>
+        </View>
+      ) : null}
+    </Card>
+  );
+}
+
+const percent = (v: number) => Math.round(v * 100).toLocaleString('tr-TR');
+
+/** The four on-device ratios; the smile share is information only (SPEC 4.2). */
+function CameraDetails({ camera }: { camera: NonNullable<NonNullable<AttemptResult['metrics']>['camera']> }) {
+  const theme = useTheme();
+  return (
+    <Card>
+      <Text accessibilityRole="header" style={[styles.heading, { color: theme.text }]}>
+        {tr.camera.title}
+      </Text>
+      <Body>{tr.camera.gaze(percent(camera.gazeRatio))}</Body>
+      <Body>{tr.camera.stability(percent(camera.headStability))}</Body>
+      <Body>{tr.camera.framing(percent(camera.framingRatio))}</Body>
+      {camera.smileRatio !== null ? <Body muted>{tr.camera.smile(percent(camera.smileRatio))}</Body> : null}
+    </Card>
+  );
+}
+
 export function ResultView({ result }: { result: AttemptResult }) {
   const theme = useTheme();
   const words = markedWords(result.metrics?.alignment);
@@ -96,6 +166,10 @@ export function ResultView({ result }: { result: AttemptResult }) {
         </Card>
       ) : null}
 
+      {result.metrics?.camera ? <CameraDetails camera={result.metrics.camera} /> : null}
+
+      {result.evaluation ? <EvaluationView evaluation={result.evaluation} /> : null}
+
       {words.length > 0 ? (
         <Card>
           <Text accessibilityRole="header" style={[styles.heading, { color: theme.text }]}>
@@ -131,6 +205,8 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
   },
   heading: { fontSize: 18, fontWeight: '700' },
+  subheading: { fontSize: 16, fontWeight: '700', marginTop: spacing.sm },
+  item: { gap: 2 },
   criterion: { gap: spacing.xs },
   criterionLabel: { fontSize: 16 },
   criterionValue: { fontSize: 16, fontWeight: '600' },

@@ -32,30 +32,36 @@ Süreç notu: Şartname 0.2 "tek faz yap, onay bekle" diyor; kullanıcı sohbett
   sessiz kayıt puan almıyor ✔; ağ kesilince kayıt kaybolmuyor: kuyruk mantığı testli, cihazda doğrulanmadı
 
 ## Faz 2: Mülakat provası
-- [ ] Kurulum, seviye testi, soru bankası (6×15)
-- [ ] İçerik değerlendirme (mock + Claude), enjeksiyon testi
-- [ ] Sonuç, karşılaştırma, geçmiş
-- [ ] Sign in with Apple + e-posta kodu, misafir → hesap
-- [ ] Hesap silme (DB + depolama), dışa aktarma
+- [x] Kurulum, seviye testi, soru bankası (6×15)
+- [x] İçerik değerlendirme (mock + Claude), enjeksiyon testi
+- [x] Sonuç, karşılaştırma, geçmiş
+- [x] Sign in with Apple + e-posta kodu, misafir → hesap
+- [x] Hesap silme (DB + depolama), dışa aktarma
+- [x] Hız limiti (kullanıcı/IP), her uç için yetki testi, ham ses saklama işi
 - Kabul: 5 soruluk prova; enjeksiyon testi; hesap silinince veri ve ses siliniyor
+- Durum: API testleri yeşil (enjeksiyon: mock + kanıt filtresi; canlı Claude testi `PROVA_LIVE_CLAUDE=true` ile, çalıştırılmadı). Mobil tsc/eslint/jest yeşil; cihazda çalıştırılmadı. Gerçek e-posta gönderimi yok (karar bekliyor).
 
 ## Faz 3: Dersler
-- [ ] 6 ünite × 5 ders seed, ders yolu
-- [ ] Zayıf kritere göre öneri, tekrar planı, günlük seri, yerel bildirim
+- [x] 6 ünite × 5 ders seed, ders yolu
+- [x] Zayıf kritere göre öneri, tekrar planı, günlük seri, yerel bildirim
+- [x] Kriter bazında gelişim grafiği, "kayıtlarımı sil" (Faz 2'den kalan şartname maddeleri)
 - Kabul: Düşük kriter doğru ünitedeki dersi öneriyor
+- Durum: `LessonRecommenderTest` + `LessonFlowIT` (içerik düşük → ünite 6, netlik düşük → ünite 2) yeşil. Bildirim ve ders ekranları cihazda denenmedi.
 
 ## Faz 4: Kamera
-- [ ] Teknik deneme kararı (DECISIONS.md)
-- [ ] Cihaz içi ölçüm → yalnız sayısal metrikler sunucuya
-- [ ] Kamera kapalıyken oranlama
+- [ ] Teknik deneme kararı (DECISIONS.md) — Apple Vision seçildi; cihazda deneme YAPILMADI (Mac/iPhone yok)
+- [x] Cihaz içi ölçüm → yalnız sayısal metrikler sunucuya (`modules/prova-face` + `lib/camera.ts`)
+- [x] Kamera kapalıyken oranlama (`CameraIT`, `ScorerTest`)
 - Kabul: görüntü cihazdan çıkmıyor; orta seviye iPhone'da takılma yok
+- Durum: Sunucu ve TypeScript tarafı test edildi. Swift modülü bu ortamda derlenmedi ve hiçbir cihazda çalıştırılmadı; EAS development build + gerçek iPhone denemesi yapılmadan faz kapanmış sayılmaz. Bakınız DECISIONS.
 
 ## Faz 5: Abonelik ve yayın
-- [ ] StoreKit/RevenueCat, geri yükleme, ücretsiz sınır
-- [ ] Gizlilik etiketi, mağaza metinleri, hata takibi
-- [ ] `docs/APP_REVIEW.md`, KVKK taslakları
+- [x] StoreKit/RevenueCat, geri yükleme, ücretsiz sınır (sunucu doğrulamalı)
+- [x] Gizlilik etiketi, mağaza metinleri (`docs/STORE.md`), hata takibi (Sentry, DSN ile)
+- [x] `docs/APP_REVIEW.md`, KVKK taslakları (`docs/legal/`, "hukukçu kontrolü gerekir")
 - Kabul: Sandbox satın alma/iptal/geri yükleme; APP_REVIEW listesi tamam
+- Durum: Sunucu tarafı (`SubscriptionIT`, webhook, ücretsiz sınır) ve mobil mantık test edildi. **Sandbox satın alma/iptal/geri yükleme denenmedi** (App Store Connect ürünü, RevenueCat projesi, cihaz yok). APP_REVIEW listesinde ⬜ maddeler açık: Apple token iptali, gizlilik URL'si, demo hesap, içerik onayı.
 
 ## Puan doğrulama
-- [ ] `api/tools/calibration` komutu
+- [x] `api/tools/calibration` komutu (`calibrate.sh`, `CalibrationCli`; mock sağlayıcılarla ffmpeg'li gerçek çalıştırma denendi)
 - [ ] 30 kayıt × 2 eğitmen (kullanıcı tarafında)

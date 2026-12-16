@@ -20,7 +20,7 @@ describe('ApiStatus', () => {
     mockFetch({
       ok: true,
       status: 200,
-      json: () => Promise.resolve({ status: 'UP', appName: 'prova', version: '0.1.0', database: 'UP' }),
+      text: () => Promise.resolve(JSON.stringify({ status: 'UP', appName: 'prova', version: '0.1.0', database: 'UP' })),
     });
 
     await render(<ApiStatus />, { wrapper });

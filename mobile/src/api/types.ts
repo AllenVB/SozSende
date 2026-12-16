@@ -23,12 +23,39 @@ export type ConsentRequirement = {
   processors: string[];
 };
 
+export const ROLES = ['GENERAL_HR', 'SOFTWARE', 'SALES', 'CUSTOMER_SERVICE', 'TEACHING', 'INTERN_GRAD'] as const;
+export type Role = (typeof ROLES)[number];
+
+export const EXPERIENCE_LEVELS = ['NEW_GRAD', 'JUNIOR', 'MID', 'SENIOR'] as const;
+export type ExperienceLevel = (typeof EXPERIENCE_LEVELS)[number];
+
+/** PATCH /v1/me/profile replaces the whole profile; send every field. */
+export type Profile = {
+  targetRole: Role | null;
+  experienceLevel: ExperienceLevel | null;
+  /** ISO date (YYYY-MM-DD). */
+  interviewDate: string | null;
+  /** HH:mm:ss, local time. */
+  dailyReminder: string | null;
+};
+
 export type Me = {
   id: string;
   guest: boolean;
   email: string | null;
   appleLinked: boolean;
+  profile: Profile | null;
   consents: ConsentView[];
+};
+
+export type Question = {
+  id: string;
+  role: Role;
+  difficulty: number;
+  text: string;
+  expectedPoints: string[];
+  prepSeconds: number;
+  reviewStatus: string;
 };
 
 export type ReadingText = {
@@ -77,7 +104,7 @@ export type Upload = {
 
 export type AttemptCreated = { attempt: AttemptSummary; upload: Upload | null };
 
-export type Criterion = 'ACCURACY' | 'CONTENT' | 'CLARITY' | 'FLUENCY' | 'TEMPO' | 'CAMERA';
+export type Criterion = 'ACCURACY' | 'CONTENT' | 'CLARITY' | 'FLUENCY' | 'TEMPO' | 'CAMERA' | 'VOICE';
 
 export type CriterionScore = {
   criterion: Criterion;
@@ -102,6 +129,26 @@ export type AlignmentStep = {
 export type AttemptMetrics = {
   syllablesPerSecond: number | null;
   alignment: AlignmentStep[] | null;
+  /** On-device ratios when the camera was on. */
+  camera?: { gazeRatio: number; headStability: number; framingRatio: number; smileRatio: number | null } | null;
+};
+
+export type ContentScores = {
+  relevance: number;
+  example: number;
+  structure: number;
+  roleFit: number;
+  concision: number;
+  total?: number;
+};
+
+export type EvaluationItem = { text: string; evidence: string };
+
+export type Evaluation = {
+  scores: ContentScores;
+  strengths: EvaluationItem[];
+  improvements: EvaluationItem[];
+  improvedAnswer: string | null;
 };
 
 export type AttemptResult = {
@@ -112,6 +159,8 @@ export type AttemptResult = {
   priorityFix: PriorityFix | null;
   transcript: string | null;
   metrics: AttemptMetrics | null;
+  /** Only for interview answers. */
+  evaluation?: Evaluation | null;
 };
 
 export type AttemptDetail = {
@@ -121,4 +170,68 @@ export type AttemptDetail = {
   audioUrl: string | null;
 };
 
+export type Comparison = {
+  questionId: string;
+  completedCount: number;
+  first: AttemptDetail | null;
+  latest: AttemptDetail | null;
+};
+
 export type AttemptPage = { items: AttemptSummary[]; nextCursor: string | null };
+
+export type LessonKind = 'SUSTAINED_VOICE' | 'READ_TEXT' | 'FREE_SPEECH' | 'ANSWER';
+export type LessonStatus = 'LOCKED' | 'OPEN' | 'COMPLETED';
+
+export type Lesson = {
+  id: string;
+  unitId: string;
+  position: number;
+  title: string;
+  kind: LessonKind;
+  instructions: string;
+  /** Text to read, topic or question; null for sustained-voice lessons. */
+  content: string | null;
+  maxSeconds: number;
+  reviewStatus: string;
+  status: LessonStatus;
+  bestScore: number | null;
+  /** ISO date; the lesson is suggested again from this day. */
+  reviewAt: string | null;
+};
+
+export type Unit = {
+  id: string;
+  position: number;
+  title: string;
+  description: string;
+  focus: string;
+  reviewStatus: string;
+  completedCount: number;
+  lessons: Lesson[];
+};
+
+export type RecommendationReason = 'REVIEW_DUE' | 'WEAK_CRITERION' | 'NEXT_IN_PATH';
+
+export type Recommendation = {
+  lessonId: string;
+  unitId: string;
+  title: string;
+  reason: RecommendationReason;
+  criterion: Criterion | null;
+};
+
+export type TrendPoint = {
+  attemptId: string;
+  type: AttemptType;
+  completedAt: string;
+  total: number | null;
+  criteria: Partial<Record<Criterion, number>>;
+};
+
+export type Progress = {
+  streak: number;
+  practicedToday: boolean;
+  recommendation: Recommendation | null;
+  reviewDue: string[];
+  trend: TrendPoint[];
+};

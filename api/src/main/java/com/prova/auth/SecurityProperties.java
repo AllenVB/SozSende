@@ -13,5 +13,7 @@ public record SecurityProperties(
         @DefaultValue("10m") Duration emailCodeTtl,
         @DefaultValue("5") int emailCodeMaxAttempts,
         @DefaultValue("mock") String appleVerifier,
-        String appleAudience) {
+        String appleAudience,
+        @DefaultValue("log") String mailSender,
+        @DefaultValue("5") int emailCodesPerHour) {
 }

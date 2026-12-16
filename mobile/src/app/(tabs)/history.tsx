@@ -1,7 +1,9 @@
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAttemptHistory } from '../../api/attempts';
+import { useProgress } from '../../api/progress';
 import type { AttemptSummary } from '../../api/types';
+import { ProgressChart } from '../../components/ProgressChart';
 import { Body, Button, Card, EmptyState, ErrorState, Loading, Screen, Title } from '../../components/ui';
 import { tr } from '../../i18n/tr';
 import { MIN_TOUCH, useTheme } from '../../theme/theme';
@@ -35,13 +37,15 @@ function Row({ item }: { item: AttemptSummary }) {
 
 export default function HistoryScreen() {
   const history = useAttemptHistory();
+  const progress = useProgress();
   if (history.isPending) return <Screen><Loading /></Screen>;
   if (history.isError) return <Screen><ErrorState onRetry={() => void history.refetch()} /></Screen>;
   const items = history.data.pages.flatMap((p) => p.items);
   return (
     <Screen>
       <Title>{tr.history.title}</Title>
-      {items.length === 0 ? <EmptyState message={tr.history.empty} /> : null}
+      {progress.data && items.length > 0 ? <ProgressChart trend={progress.data.trend} /> : null}
+      {items.length === 0 ? <EmptyState message={tr.history.emptyAny} /> : null}
       {items.map((item) => (
         <Row key={item.id} item={item} />
       ))}

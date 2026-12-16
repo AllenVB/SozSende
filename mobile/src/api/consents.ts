@@ -29,3 +29,11 @@ export function useGrantConsent() {
     onSuccess: () => client.invalidateQueries({ queryKey: ['me'] }),
   });
 }
+
+export function useRevokeConsent() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (type: ConsentType) => apiFetch<void>(`/v1/consents/${type}`, { method: 'DELETE' }),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['me'] }),
+  });
+}

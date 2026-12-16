@@ -21,4 +21,10 @@ public class TestServicesConfiguration {
         return new CopyingAudioConverter();
     }
 
+    @Bean
+    @Primary
+    RecordingMailSender recordingMailSender() {
+        return new RecordingMailSender();
+    }
+
 }

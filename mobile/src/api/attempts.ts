@@ -1,4 +1,5 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { CameraSummary } from '../lib/camera';
 import { apiFetch } from './client';
 import {
   FINAL_STATUSES,
@@ -7,6 +8,7 @@ import {
   type AttemptPage,
   type AttemptSummary,
   type AttemptType,
+  type Comparison,
 } from './types';
 
 export type CreateAttemptInput = {
@@ -14,16 +16,21 @@ export type CreateAttemptInput = {
   readingTextId?: string;
   questionId?: string;
   lessonId?: string;
+  sessionId?: string;
   idempotencyKey: string;
   durationMs: number;
+  cameraEnabled?: boolean;
 };
 
 export function createAttempt(input: CreateAttemptInput): Promise<AttemptCreated> {
   return apiFetch<AttemptCreated>('/v1/attempts', { method: 'POST', body: input });
 }
 
-export function submitAttempt(id: string): Promise<AttemptSummary> {
-  return apiFetch<AttemptSummary>(`/v1/attempts/${id}/submit`, { method: 'POST' });
+export function submitAttempt(id: string, camera?: CameraSummary): Promise<AttemptSummary> {
+  return apiFetch<AttemptSummary>(`/v1/attempts/${id}/submit`, {
+    method: 'POST',
+    body: camera ? { camera } : undefined,
+  });
 }
 
 export function fetchAttempt(id: string): Promise<AttemptDetail> {
@@ -64,5 +71,13 @@ export function useDeleteAttempt() {
       client.removeQueries({ queryKey: ['attempt', id] });
       return client.invalidateQueries({ queryKey: ['attempts'] });
     },
+  });
+}
+
+export function useComparison(questionId: string | undefined) {
+  return useQuery({
+    queryKey: ['comparison', questionId],
+    queryFn: () => apiFetch<Comparison>(`/v1/attempts/comparison?questionId=${encodeURIComponent(questionId as string)}`),
+    enabled: questionId !== undefined,
   });
 }

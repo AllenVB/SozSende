@@ -20,4 +20,13 @@ public final class CurrentUser {
         }
         throw new ApiException(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "Authentication is required");
     }
+
+    /** The caller's id when a valid access token was sent, also on public endpoints. */
+    public static java.util.Optional<UUID> optionalId() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.getPrincipal() instanceof Jwt jwt) {
+            return java.util.Optional.of(UUID.fromString(jwt.getSubject()));
+        }
+        return java.util.Optional.empty();
+    }
 }

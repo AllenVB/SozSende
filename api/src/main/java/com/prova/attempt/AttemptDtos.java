@@ -69,6 +69,10 @@ public final class AttemptDtos {
             JsonNode priorityFix, String transcript, JsonNode words, JsonNode metrics, JsonNode evaluation) {
     }
 
+    /** First and latest completed answer to one question; {@code latest} is null until there are two. */
+    public record Comparison(String questionId, long completedCount, AttemptDetail first, AttemptDetail latest) {
+    }
+
     public record Page(List<AttemptSummary> items, String nextCursor) {
     }
 }

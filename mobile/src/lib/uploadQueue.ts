@@ -1,5 +1,6 @@
 import { ApiError, NetworkError } from '../api/client';
 import type { AttemptCreated, AttemptSummary, AttemptType, Upload } from '../api/types';
+import type { CameraSummary } from './camera';
 
 /**
  * A recording waiting to reach the server. It stays on the phone until the server has accepted it,
@@ -11,7 +12,13 @@ export type PendingUpload = {
   readingTextId?: string;
   questionId?: string;
   lessonId?: string;
+  /** Groups the answers of one interview prova. */
+  sessionId?: string;
   durationMs: number;
+  /** The user turned the camera on; {@code camera} is absent when it could not measure. */
+  cameraEnabled?: boolean;
+  /** Numbers only: no image is ever stored or sent. */
+  camera?: CameraSummary;
   fileUri: string;
   createdAt: string;
   attemptId?: string;
@@ -23,7 +30,7 @@ export type PendingUpload = {
 export type QueueDeps = {
   createAttempt: (item: PendingUpload) => Promise<AttemptCreated>;
   uploadFile: (fileUri: string, upload: Upload) => Promise<number>;
-  submitAttempt: (attemptId: string) => Promise<AttemptSummary>;
+  submitAttempt: (attemptId: string, camera: CameraSummary | undefined) => Promise<AttemptSummary>;
   deleteFile: (fileUri: string) => void;
 };
 
@@ -35,7 +42,7 @@ export type Outcome =
   | { kind: 'dropped'; key: string; code: string };
 
 /** Problems the user must resolve first; the item is kept and retried when they ask. */
-const BLOCKING = new Set(['DAILY_LIMIT', 'ACCOUNT_REQUIRED', 'CONSENT_REQUIRED']);
+const BLOCKING = new Set(['DAILY_LIMIT', 'FREE_LIMIT', 'ACCOUNT_REQUIRED', 'CONSENT_REQUIRED']);
 
 /** Create (idempotent) → PUT the file to the presigned URL → submit. Each step is safe to repeat. */
 export async function processUpload(input: PendingUpload, deps: QueueDeps): Promise<Outcome> {
@@ -59,7 +66,7 @@ export async function processUpload(input: PendingUpload, deps: QueueDeps): Prom
       }
       item = { ...item, uploaded: true };
     }
-    await deps.submitAttempt(item.attemptId as string);
+    await deps.submitAttempt(item.attemptId as string, item.cameraEnabled ? item.camera : undefined);
     deps.deleteFile(item.fileUri);
     return { kind: 'submitted', key: item.idempotencyKey, attemptId: item.attemptId as string };
   } catch (e) {

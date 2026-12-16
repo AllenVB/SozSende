@@ -5,6 +5,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { hasCurrentConsent, useConsentRequirements, useMe } from '../../api/consents';
 import { useReadingText } from '../../api/content';
 import { Body, Button, Card, ErrorState, Loading, Screen } from '../../components/ui';
+import { LimitAction } from '../../components/LimitAction';
 import { tr } from '../../i18n/tr';
 import { newIdempotencyKey } from '../../lib/feedback';
 import { useRecorder, type Finished } from '../../lib/useRecorder';
@@ -23,12 +24,14 @@ export default function ReadingScreen() {
   const enqueue = useUploads((s) => s.enqueue);
   const queryClient = useQueryClient();
   const [notice, setNotice] = useState<string | null>(null);
+  const [noticeCode, setNoticeCode] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
 
   const onFinished = useCallback(
     async (take: Finished) => {
       setSending(true);
       setNotice(null);
+      setNoticeCode(null);
       try {
         const outcome = await enqueue({
           idempotencyKey: newIdempotencyKey(),
@@ -43,6 +46,7 @@ export default function ReadingScreen() {
           router.replace({ pathname: '/attempt/[id]', params: { id: outcome.attemptId } });
         } else if (outcome?.kind === 'blocked') {
           setNotice(tr.errors[outcome.code] ?? tr.common.error);
+          setNoticeCode(outcome.code);
         } else if (outcome?.kind === 'dropped') {
           setNotice(tr.common.error);
         } else {
@@ -108,6 +112,7 @@ export default function ReadingScreen() {
           {recorder.autoStopped ? <Body muted>{tr.recorder.autoStopped}</Body> : null}
           {recorderError ? <Body>{recorderError}</Body> : null}
           {notice ? <Body>{notice}</Body> : null}
+          <LimitAction code={noticeCode} />
         </View>
       )}
     </Screen>

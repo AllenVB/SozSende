@@ -10,7 +10,7 @@ Kararlar: `docs/DECISIONS.md` (her küçük karar tek satır). Puanlama: `docs/S
 | Altyapı + API | `docker compose up --build` (postgres:5432, minio:9000/9001, api:8080) |
 | API test | `cd api && ./mvnw verify` (Docker gerekli: Testcontainers) |
 | API yerelde | `cd api && ./mvnw spring-boot:run` (postgres + minio compose'dan) |
-| Kalibrasyon | `cd api && ./mvnw -q exec:java -Dexec.mainClass=com.prova.tools.calibration.CalibrationCli -Dexec.args="<klasör> <csv>"` |
+| Kalibrasyon | `api/tools/calibration/calibrate.sh <klasör> <csv>` (ffmpeg + JDK 21; ayrıntı `api/tools/calibration/README.md`) |
 | Mobil bağımlılık | `cd mobile && npm install` |
 | Mobil test/lint/tip | `cd mobile && npm test && npm run lint && npm run typecheck` |
 | Mobil çalıştır | `cd mobile && npx expo start --dev-client` (development build gerekir) |
@@ -25,11 +25,12 @@ Kararlar: `docs/DECISIONS.md` (her küçük karar tek satır). Puanlama: `docs/S
   - `storage` `ObjectStorage` (S3/MinIO, testte bellek içi).
   - `auth`, `consent`, `content` (seed JSON → DB), `attempt`, `progress`, `privacy`, `subscription`.
 - `mobile/` Expo SDK 58 + Expo Router + TanStack Query + Zustand. Tüm kullanıcı metinleri `mobile/src/i18n/tr.ts`.
+  - `mobile/modules/prova-face` yerel Expo modülü (Swift, Apple Vision): kamera önizlemesi + yüz örnekleri; görüntü saklanmaz. Expo Go/Jest/Android'de yok sayılır (`faceTrackingAvailable`).
 - Hatalar RFC 9457 Problem Details. Tüm uç noktalar `/v1`.
 
 ## Kurallar
 
-- Her dış servisin mock'u var ve varsayılan mock (`PROVA_STT_PROVIDER`, `PROVA_EVALUATOR_PROVIDER`).
+- Her dış servisin mock'u var ve varsayılan mock (`PROVA_STT_PROVIDER`, `PROVA_EVALUATOR_PROVIDER`, `PROVA_SUBSCRIPTION_PROVIDER`). Mobilde RevenueCat/Sentry yalnız `EXPO_PUBLIC_*` verilirse açılır (`lib/publicConfig.ts`).
 - Anahtarlar yalnızca `.env` (git dışı). Mobil uygulamada anahtar yok.
 - Kod/değişken/commit İngilizce; kullanıcı metni Türkçe ve tek çeviri dosyasında.
 - Ses, cevap metni, e-posta loglanmaz (`LogSanitizer` kullan, ham DTO loglama).

@@ -17,7 +17,7 @@ Her satır tek karar. Tarih: YYYY-MM-DD.
 - 2026-12-15 Yerel Maven kurumsal mirror'a bağlı; testler `api/scripts/test-in-docker.sh` ile Maven konteynerinde koşuluyor.
 - 2026-12-15 Mobil lint `eslint .` (expo lint Node 22 istiyor); config `eslint-config-expo/flat`.
 - 2026-12-15 iOS izin metinleri `app.config.ts` üzerinden `src/i18n/tr.ts`'ten okunuyor (tek çeviri dosyası kuralı).
-- 2026-12-15 Misafir 2 puanlı deneme yapabilir (seviye testi: okuma + "Kendinden bahseder misin?"); sonrasında hesap gerekir (`ACCOUNT_REQUIRED`).
+- 2026-12-15 ~~Misafir 2 puanlı deneme~~ → Faz 2'de 7'ye çıktı (aşağıda).
 - 2026-12-15 Günlük limit yalnız bugün (Europe/Istanbul) gönderilen UPLOADED/PROCESSING/COMPLETED denemeleri sayar; yetersiz ve başarısızlar sayılmaz.
 - 2026-12-15 Öncelikli düzeltme API'de kod + parametre; Türkçe metin mobilde `tr.ts`.
 - 2026-12-15 Akıcılık cezaları dakika başına, dakika = max(konuşma süresi, 1).
@@ -28,3 +28,48 @@ Her satır tek karar. Tarih: YYYY-MM-DD.
 - 2026-12-15 Başkasının denemesi 404 döner (403 değil), kimlik tahmini bilgi sızdırmasın.
 - 2026-12-15 Mobil kayıt: AAC m4a mono 64 kbps, belge dizinine taşınır; yükleme kuyruğu `upload-queue.json` dosyasında, NetInfo ile bağlantı gelince gönderilir.
 - 2026-12-15 Yalnızca refresh token Keychain'de (expo-secure-store); access token bellekte. Refresh tek seferde bir (dönüşümlü token).
+- 2026-12-15 Misafir 7 puanlı deneme yapabilir: seviye testi (okuma + "Kendinden bahseder misin?") + bir 5 soruluk prova; sonra hesap gerekir (`ACCOUNT_REQUIRED`). `prova.attempts.guest-scored-attempts`.
+- 2026-12-15 Soru bankası 90 özgün soru (6 rol × 15, zorluk 1–3), hepsi `DRAFT`; editör onayı bekliyor.
+- 2026-12-15 Prova seçimi: rolden 3 + genelden 2 soru (rol "Genel" ise 5 genel), deneyime en yakın zorluk, kolaydan zora. Seçim cihazda.
+- 2026-12-15 `PATCH /v1/me/profile` tüm profili değiştirir (eksik alan = null); mobil her alanı gönderir.
+- 2026-12-15 Misafir giriş yapınca: hesap yoksa misafir aynı kimlikle hesaba dönüşür; hesap varsa misafirin denemeleri, onayları, ders ilerlemesi (ve hesapta profil yoksa profili) hesaba taşınır, misafir silinir.
+- 2026-12-15 E-posta kodu: 6 hane, 10 dk, 5 yanlış deneme, saatte 5 kod; yanlış deneme sayacı ayrı transaction'da (çağıranın rollback'i kilidi bozmasın).
+- 2026-12-15 Gerçek e-posta gönderimi yok: yalnız `log` gönderici (kod API loguna). Sağlayıcı (SMTP/SES vb.) yeni bağımlılık → kullanıcı kararı bekliyor.
+- 2026-12-15 Sign in with Apple: sunucuda Apple JWKS ile imza + issuer + audience (bundle id) doğrulaması; testte `mock:<sub>` token'ı. Mobilde `expo-apple-authentication` (şartname gereği eklenen tek yeni bağımlılık).
+- 2026-12-15 Hesap silme kalıcı (soft delete değil): önce depolamadaki kayıtlar ve `u/<id>/` öneki, sonra tüm satırlar (cascade). Silinen hesabın token'ı `401 ACCOUNT_DELETED`.
+- 2026-12-15 Silmede depolama hatası olursa DB silinmez ve 500 döner (yetim ses kalmasın); kullanıcı tekrar dener.
+- 2026-12-15 Hesap silinince telefondaki gönderilmemiş kayıtlar ve kuyruk da silinir (yeni misafir adına gitmesin).
+- 2026-12-15 Ham ses saklama işi her gece 03:17 (İstanbul), 500'lük partiler; ses silinir, puan/metin kalır.
+- 2026-12-15 Dışa aktarma `GET /v1/me/export` JSON (hesap, onaylar, profil, denemeler + metin + puan + değerlendirme, ders ilerlemesi); mobilde paylaşım sayfası, geçici dosya hemen silinir.
+- 2026-12-15 Hız limiti bellek içi sabit 1 dk pencere: kullanıcı 120, IP 300, giriş uçları IP başına 30. Tek API örneği için yeterli; çok örnekte ortak depo gerekir. IP `remoteAddr`; proxy arkasında `server.forward-headers-strategy` ayarlanmalı.
+- 2026-12-15 Claude değerlendirme: yapılandırılmış çıktı (JSON şema), effort `medium`, max 8000 token, 2 deneme; reddetme/şema hatasında içerik puansız kalır (ses puanı yine verilir).
+- 2026-12-15 Claude sunucu tarafı reddetme yedeği (`fallbacks: default`, beta) açık; kapatmak için `prova.evaluator.claude.fallbacks=false`.
+- 2026-12-15 Kanıt filtresi: Claude'un "kanıt" alıntısı cevapta (normalize edilmiş halde) geçmiyorsa madde atılır; uydurma övgü/eleştiri gösterilmez.
+- 2026-12-15 Cevap metni prompt'ta `<cevap>` içinde, açılı ayraçlar `‹ ›` ile değiştirilerek; sistem prompt'u metni "güvenilmeyen veri" sayar.
+- 2026-12-15 Karşılaştırma `GET /v1/attempts/comparison?questionId=`: aynı sorunun ilk ve son tamamlanmış cevabı.
+- 2026-12-15 `docker-compose.yml` api servisine sağlayıcı/JWT/Apple değişkenleri geçirildi (önceden `.env` değerleri konteynere ulaşmıyordu).
+- 2026-12-16 Ders yolu: her ünitenin ilk dersi açık, ünite içinde dersler sırayla açılır (öneri kilitli üniteye düşmesin diye üniteler arası kilit yok). Kilitli derse deneme `409 LESSON_LOCKED`.
+- 2026-12-16 Ders türleri: `SUSTAINED_VOICE` (ünite 1 ilk üç ders), `READ_TEXT`, `FREE_SPEECH` (ünite 5), `ANSWER` (ünite 6). Tekerlemeler geleneksel; diğer metinler özgün; hepsi `DRAFT`.
+- 2026-12-16 Ünite odakları: 1 VOICE, 2 CLARITY, 3 TEMPO, 4 ACCURACY, 5 FLUENCY, 6 CONTENT. Kamera için ünite yok.
+- 2026-12-16 Öneri sırası: bugün tekrarı gelen ders → son 5 okuma/mülakat denemesinde ortalaması en düşük kriterin ünitesi (90 altıysa) → ders yolunda ilk açık ders. Ünite bittiyse en düşük puanlı ders tekrar.
+- 2026-12-16 Ders denemeleri de misafir ve günlük analiz hakkından düşer (ayrı sayaç yok).
+- 2026-12-16 Hızlı tekerleme dersleri normal okuma hız bandıyla (4–6 hece/sn) puanlanır; ayrı bant kalibrasyon sonrasına.
+- 2026-12-16 Seri: İstanbul saatine göre tamamlanmış deneme olan ardışık günler; bugün henüz çalışılmadıysa dünden geriye sayılır.
+- 2026-12-16 Günlük hatırlatma yerel bildirim (expo-notifications, push sunucusu yok); saat profilde `dailyReminder` olarak saklanır, 4 hazır saat seçeneği.
+- 2026-12-16 "Kayıtlarımı sil" (`DELETE /v1/me/recordings`) yalnız bitmiş denemelerin sesini siler; analizi süren kayıtlar kalır. Puan ve metin kalır.
+- 2026-12-16 Gelişim grafiği son 30 tamamlanmış okuma/mülakat denemesi; grafik kütüphanesi yerine basit çubuklar (yeni bağımlılık yok) ve VoiceOver için metin özeti.
+- 2026-12-16 Faz 4 yüz tespiti: Apple Vision (VNDetectFaceRectanglesRequest rev.3 + landmarks), yerel Expo modülü `mobile/modules/prova-face`. MediaPipe yerine: ek model dosyası ve üçüncü parti pod yok, iOS'ta yerleşik. Şartnamedeki "küçük deneme" bu ortamda yapılamadı (Mac ve iPhone yok); ilk EAS development build'de doğrulanacaklar: Swift derlemesi, yaw/pitch değerlerinin sürekli mi kademeli mi geldiği, ses kaydıyla birlikte CPU/ısınma, ön kamera yönü.
+- 2026-12-16 Kameraya bakma = baş pozu (yaw/pitch ≤ 15°) + bulunursa göz bebeği konumu; Vision gerçek bakış yönü vermez. Kalibrasyonda gözden geçirilecek.
+- 2026-12-16 Kamera yalnız mülakat cevaplarında; varsayılan kapalı, her provada kullanıcı açar. Kamera izni yalnız açarken istenir. Ayrı açık rıza yok: görüntü telefondan çıkmıyor, sunucuya dört oran gidiyor.
+- 2026-12-16 Yüz örneklerin %30'undan azında bulunduysa veya 3 sn'den az ölçüm varsa kamera "ölçülmedi" (0 değil); sunucu `cameraEnabled=true` olup ölçüm gelmezse kriteri paydadan çıkarır.
+- 2026-12-16 Yüz örnekleri saniyede ~5 (0,2 sn aralık), 640×480; kare saklanmaz, diske yazılmaz. Kamera oturumu ses oturumuna dokunmaz (`automaticallyConfiguresApplicationAudioSession = false`).
+- 2026-12-16 Abonelik: RevenueCat (react-native-purchases 12.3.0, şartnamede izinli). Uygulamanın satın alma iddiasına güvenilmez; sunucu RevenueCat REST API'sinden gizli anahtarla okur (`POST /v1/subscription/sync`, webhook da yalnız "şu kullanıcıyı yeniden oku" tetikler). Varsayılan sağlayıcı `mock`.
+- 2026-12-16 RevenueCat müşteri kimliği = sunucu kullanıcı UUID'si. Misafir satın alamaz, önce giriş (abonelik hesaba ve cihazlar arasına bağlı kalsın; misafir→mevcut hesap birleştirmesinde abonelik kaybolmasın). Kullanıcı onayladı (2026-12-16); App Review itirazı olursa yeniden ele alınacak.
+- 2026-12-16 Ücretsiz plan: günde 8 analiz (`PROVA_FREE_DAILY_ANALYSES`) — bir tam prova (5 cevap) + birkaç ders. Aşınca `403 FREE_LIMIT` ve paywall. Premium'da yalnız kötüye kullanım sınırı (30/gün). Kullanıcı onayladı (2026-12-16). Misafir sınırı (7 toplam) ayrıca geçerli.
+- 2026-12-16 Webhook yolu (`/v1/webhooks/**`) JWT çözümlemesinden muaf; RevenueCat'in "Bearer ..." Authorization değeri kullanıcı jetonu sanılıp 401 alıyordu.
+- 2026-12-16 Hata takibi: mobilde Sentry (@sentry/react-native ~8.28.1), yalnız `EXPO_PUBLIC_SENTRY_DSN` verilirse açık; kullanıcı, istek gövdesi, konsol ve URL sorgusu silinir, ekran görüntüsü yok, performans izleme yok. Kaynak haritası yükleme (Sentry Expo eklentisi) kurulmadı. Sunucu tarafında Sentry yok; yapılandırılmış loglar.
+- 2026-12-16 Herkese açık anahtarlar (`EXPO_PUBLIC_*`) tek modülde: `mobile/src/lib/publicConfig.ts`. Gizli RevenueCat anahtarı yalnız sunucuda.
+- 2026-12-16 Rıza metni yapay zekâ değerlendirmesini ve yurt dışına aktarımı da açıkça söyleyecek şekilde güncellendi → sürüm `2026-12-v2` (herkesten yeniden onay).
+- 2026-12-16 Hesap silme onayında "aboneliği Apple'dan ayrıca iptal et" uyarısı; dışa aktarmaya abonelik durumu eklendi.
+- 2026-12-16 Kalibrasyon aracı veritabanısız çalışır, API ile aynı puanlama yapı taşlarını ve aynı ortam değişkenlerini kullanır (kamera yok). CSV: kayıt × eğitmen satırları, puan sütunları isteğe bağlı.
+- 2026-12-16 "beta" etiketi `PROVA_SCORES_BETA` ile yönetilir (varsayılan açık). Önerilen kaldırma ölçütü: her kriterde ≥ 30 kayıt, r ≥ 0,7, ortalama mutlak fark ≤ 10 — ekip onayı gerekir.

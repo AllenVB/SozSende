@@ -13,6 +13,8 @@ import com.prova.consent.ConsentService;
 import com.prova.consent.ConsentType;
 import com.prova.content.QuestionRepository;
 import com.prova.content.ReadingTextRepository;
+import com.prova.subscription.SubscriptionProperties;
+import com.prova.subscription.SubscriptionService;
 import com.prova.storage.ObjectStorage;
 import com.prova.storage.StorageProperties;
 import com.prova.user.User;
@@ -59,6 +61,8 @@ public class AttemptService {
     private final ResultStore results;
     private final JsonMapper json;
     private final Clock clock;
+    private final SubscriptionService subscriptions;
+    private final SubscriptionProperties subscriptionProperties;
 
     /** Creates an attempt and a presigned upload URL. Same idempotency key → same attempt. */
     @Transactional
@@ -67,7 +71,7 @@ public class AttemptService {
         if (existing.isPresent()) {
             return created(existing.get());
         }
-        validateTarget(request);
+        validateTarget(userId, request);
         validateDuration(request);
         Attempt attempt = Attempt.create(userId, request.type(), request.readingTextId(), request.questionId(),
                 request.lessonId(), request.sessionId(), request.durationMs(), request.camera(),
@@ -110,12 +114,24 @@ public class AttemptService {
         String stage = queue.stageOf(attemptId).orElse(null);
         AttemptDtos.Result result = results.load(attemptId)
                 .filter(r -> r.total() != null || r.transcriptText() != null)
-                .map(r -> new AttemptDtos.Result(r.total(), true, r.scoringVersion(), r.criteria(), r.priorityFix(),
+                .map(r -> new AttemptDtos.Result(r.total(), properties.scoresBeta(), r.scoringVersion(), r.criteria(), r.priorityFix(),
                         r.transcriptText(), r.words(), r.metrics(), r.evaluation()))
                 .orElse(null);
         URI audioUrl = attempt.getAudioKey() != null && attempt.getStatus() != AttemptStatus.CREATED
                 ? storage.presignGet(attempt.getAudioKey(), storageProperties.downloadUrlTtl()) : null;
         return new AttemptDetail(summary(attempt, result == null ? null : result.total()), stage, result, audioUrl);
+    }
+
+    /** Feeds the "first try vs. now" view (SPEC 6, comparison). */
+    @Transactional(readOnly = true)
+    public AttemptDtos.Comparison comparison(UUID userId, String questionId) {
+        long count = attempts.countByUserIdAndQuestionIdAndStatus(userId, questionId, AttemptStatus.COMPLETED);
+        AttemptDetail first = attempts.findFirstByUserIdAndQuestionIdAndStatusOrderByCreatedAtAscIdAsc(userId,
+                questionId, AttemptStatus.COMPLETED).map(a -> get(userId, a.getId())).orElse(null);
+        AttemptDetail latest = count < 2 ? null
+                : attempts.findFirstByUserIdAndQuestionIdAndStatusOrderByCreatedAtDescIdDesc(userId, questionId,
+                        AttemptStatus.COMPLETED).map(a -> get(userId, a.getId())).orElse(null);
+        return new AttemptDtos.Comparison(questionId, count, first, latest);
     }
 
     @Transactional(readOnly = true)
@@ -158,12 +174,18 @@ public class AttemptService {
         Instant startOfDay = LocalDate.now(clock.withZone(properties.zone())).atStartOfDay(properties.zone())
                 .toInstant();
         long today = attempts.countByUserIdAndStatusInAndSubmittedAtGreaterThanEqual(userId, COUNTED, startOfDay);
+        boolean premium = subscriptions.isPremium(userId);
+        // The free plan's limit; subscribers only meet the abuse limit (SPEC phase 5).
+        int freeLimit = subscriptionProperties.freeDailyAnalyses();
+        if (!premium && freeLimit < properties.dailyAnalysisLimit() && today >= freeLimit) {
+            throw ApiException.forbidden("FREE_LIMIT", "The free plan's daily limit is reached");
+        }
         if (today >= properties.dailyAnalysisLimit()) {
             throw ApiException.tooManyRequests("DAILY_LIMIT", "Daily analysis limit reached");
         }
     }
 
-    private void validateTarget(CreateAttemptRequest r) {
+    private void validateTarget(UUID userId, CreateAttemptRequest r) {
         switch (r.type()) {
             case READING -> {
                 if (r.readingTextId() == null || !readingTexts.existsById(r.readingTextId())) {
@@ -178,6 +200,9 @@ public class AttemptService {
             case LESSON -> {
                 if (r.lessonId() == null || !lessons.exists(r.lessonId())) {
                     throw ApiException.badRequest("UNKNOWN_LESSON", "Unknown lesson");
+                }
+                if (!lessons.isOpen(userId, r.lessonId())) {
+                    throw ApiException.conflict("LESSON_LOCKED", "Finish the previous lesson of this unit first");
                 }
             }
         }

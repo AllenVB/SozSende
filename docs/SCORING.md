@@ -90,6 +90,28 @@ Kanıt cümlesi cevapta geçmeyen öneriler atılır (Faz 2).
 
 Göz teması %50, baş sabitliği %25, kadraj %25. Gülümseme yalnızca bilgi amaçlıdır, puana girmez.
 
+Oranlar telefonda hesaplanır (`mobile/src/lib/camera.ts`), saniyede ~5 örnek, yalnız kayıt sürerken:
+
+| Oran | Örnek başına koşul |
+|---|---|
+| `gazeRatio` | Yüz bulundu, \|yaw\| ≤ 15°, \|pitch\| ≤ 15°, göz bebeği yatay sapması ≤ 0,35 (bebek bulunamazsa yalnız baş pozu) |
+| `framingRatio` | Yüz merkezi kenarlardan %15 içeride, yüz genişliği karenin %18–80'i |
+| `headStability` | 1 − (ardışık örnekler arası ortalama yaw/pitch/roll değişimi / 8°), 0–1 |
+| `smileRatio` | Ağız köşeleri dudak ortasının üstünde olan örneklerin payı (bilgi) |
+
+Ölçülmedi sayılır (puana girmez, 0 verilmez): 15'ten az örnek (~3 sn) ya da yüz örneklerin %30'undan azında bulunduysa. Eşikler cihaz kalibrasyonuna kadar ilk tahmindir.
+
+## Dersler (SPEC 7)
+
+| Ders türü | Puanlama |
+|---|---|
+| `SUSTAINED_VOICE` (ünite 1, sabit "aaa") | STT yok. `VOICE` = 0,6 × süre + 0,4 × sabitlik. Süre = min(1, en uzun kesintisiz sesli bölüm / 12 sn) × 100. Sabitlik = max(0, 1 − ses yüksekliği değişim katsayısı / 0,6) × 100. 1 sn'den kısa ses → `TOO_SHORT`, düşük SNR → `TOO_NOISY`. Düzeltme: `VOICE_SHORT` (süre < hedef) yoksa `VOICE_UNSTEADY` (sabitlik < 80). |
+| `READ_TEXT` | Okuma tablosu (doğruluk, netlik, akıcılık, hız); beklenen metin dersin içeriği. |
+| `FREE_SPEECH` | Mülakat tablosu, içerik ve kamera ölçülmez; netlik, akıcılık, hız yeniden ağırlıklandırılır. |
+| `ANSWER` | Mülakat tablosu; soru dersin içeriği, rol profilden (yoksa Genel İK). |
+
+70 ve üstü dersi geçirir (`lessonPassScore`). Geçemeyen dersin `review_at` değeri ertesi gün (İstanbul) olur; geçince temizlenir. En iyi puan saklanır.
+
 ## Öncelikli düzeltme
 
 Kaybedilen ağırlıklı puanı `(100 − puan) × ağırlık` en büyük olan kriter seçilir; eşitlikte tablo sırası.

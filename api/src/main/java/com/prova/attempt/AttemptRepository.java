@@ -20,6 +20,14 @@ public interface AttemptRepository extends JpaRepository<Attempt, UUID> {
 
     long countByUserIdAndStatusIn(UUID userId, Collection<AttemptStatus> statuses);
 
+    Optional<Attempt> findFirstByUserIdAndQuestionIdAndStatusOrderByCreatedAtAscIdAsc(UUID userId, String questionId,
+            AttemptStatus status);
+
+    Optional<Attempt> findFirstByUserIdAndQuestionIdAndStatusOrderByCreatedAtDescIdDesc(UUID userId, String questionId,
+            AttemptStatus status);
+
+    long countByUserIdAndQuestionIdAndStatus(UUID userId, String questionId, AttemptStatus status);
+
     @Query("""
             select a from Attempt a where a.userId = ?1
               and (a.createdAt < ?2 or (a.createdAt = ?2 and a.id < ?3))

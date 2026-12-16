@@ -14,8 +14,10 @@ const deps: QueueDeps = {
       readingTextId: item.readingTextId,
       questionId: item.questionId,
       lessonId: item.lessonId,
+      sessionId: item.sessionId,
       idempotencyKey: item.idempotencyKey,
       durationMs: item.durationMs,
+      cameraEnabled: item.cameraEnabled ?? false,
     }),
   uploadFile: async (fileUri, upload) => {
     const result = await new File(fileUri).upload(upload.url, { httpMethod: 'PUT', headers: upload.headers });
@@ -37,6 +39,8 @@ type UploadsState = {
   enqueue: (item: PendingUpload) => Promise<Outcome | undefined>;
   /** Sends queued items in order; blocked ones (e.g. daily limit) only when asked explicitly. */
   flush: (includeBlocked?: boolean) => Promise<Outcome[]>;
+  /** Forgets every unsent recording on this phone (account deletion). Waits for a running send first. */
+  clearAll: () => Promise<void>;
 };
 
 function persist(items: PendingUpload[]): void {
@@ -110,6 +114,15 @@ export const useUploads = create<UploadsState>((set, get) => ({
         set({ flushing: false });
       }
     }
+  },
+
+  clearAll: async () => {
+    await (running ?? Promise.resolve([])).catch(() => []);
+    const dir = recordingsDir();
+    if (dir.exists) dir.delete();
+    const file = queueFile();
+    if (file.exists) file.delete();
+    set({ items: [], loaded: true });
   },
 }));
 
