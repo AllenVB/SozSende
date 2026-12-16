@@ -3,11 +3,13 @@ import { File, Paths } from 'expo-file-system';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Share, StyleSheet, Text } from 'react-native';
-import { deleteAccount, exportData } from '../../api/account';
+import { deleteAccount, exportData, useUpdateProfile } from '../../api/account';
 import { hasCurrentConsent, useConsentRequirements, useMe, useRevokeConsent } from '../../api/consents';
-import { Body, Button, Card, ErrorState, Loading, Screen, Title } from '../../components/ui';
+import { useDeleteRecordings } from '../../api/progress';
+import { Body, Button, Card, Choice, ChoiceRow, ErrorState, Loading, Screen, Title } from '../../components/ui';
 import { tr } from '../../i18n/tr';
 import { formatTrDate } from '../../lib/interview';
+import { cancelDailyReminder, formatClockTime, scheduleDailyReminder, toApiTime } from '../../lib/reminders';
 import { useSession } from '../../state/session';
 import { useUploads } from '../../state/uploads';
 import { spacing, useTheme } from '../../theme/theme';
@@ -25,6 +27,8 @@ export default function SettingsScreen() {
   const me = useMe();
   const requirements = useConsentRequirements();
   const revoke = useRevokeConsent();
+  const updateProfile = useUpdateProfile();
+  const deleteRecordings = useDeleteRecordings();
   const restartAsGuest = useSession((s) => s.restartAsGuest);
   const clearUploads = useUploads((s) => s.clearAll);
   const queryClient = useQueryClient();
@@ -57,6 +61,38 @@ export default function SettingsScreen() {
     }
   };
 
+  const reminder = formatClockTime(profile?.dailyReminder);
+
+  // The time is kept in the profile so it survives reinstalling; the notification itself is local.
+  const setReminder = async (time: string | null) => {
+    setMessage(null);
+    if (time !== null && !(await scheduleDailyReminder(time))) {
+      setMessage(tr.reminders.denied);
+      return;
+    }
+    if (time === null) await cancelDailyReminder();
+    updateProfile.mutate({
+      targetRole: profile?.targetRole ?? null,
+      experienceLevel: profile?.experienceLevel ?? null,
+      interviewDate: profile?.interviewDate ?? null,
+      dailyReminder: time === null ? null : toApiTime(time),
+    });
+  };
+
+  const confirmDeleteRecordings = () =>
+    Alert.alert(tr.settings.deleteRecordingsTitle, tr.settings.deleteRecordingsBody, [
+      { text: tr.common.cancel, style: 'cancel' },
+      {
+        text: tr.settings.deleteRecordings,
+        style: 'destructive',
+        onPress: () =>
+          deleteRecordings.mutate(undefined, {
+            onSuccess: () => setMessage(tr.settings.recordingsDeleted),
+            onError: () => setMessage(tr.common.error),
+          }),
+      },
+    ]);
+
   const confirmRevoke = () =>
     Alert.alert(tr.settings.revokeConfirmTitle, tr.settings.revokeConfirmBody, [
       { text: tr.common.cancel, style: 'cancel' },
@@ -76,6 +112,7 @@ export default function SettingsScreen() {
             .then(async () => {
               queryClient.clear();
               await clearUploads();
+              await cancelDailyReminder();
               await restartAsGuest();
               Alert.alert(tr.settings.deleted);
             })
@@ -106,6 +143,19 @@ export default function SettingsScreen() {
       </Card>
 
       <Card>
+        <Heading>{tr.reminders.title}</Heading>
+        <Body muted>{reminder ? tr.reminders.at(reminder) : tr.reminders.off}</Body>
+        <ChoiceRow>
+          {tr.reminders.times.map((t) => (
+            <Choice key={t} label={t} selected={reminder === t} onPress={() => void setReminder(t)} />
+          ))}
+        </ChoiceRow>
+        {reminder ? (
+          <Button label={tr.reminders.disable} variant="secondary" onPress={() => void setReminder(null)} />
+        ) : null}
+      </Card>
+
+      <Card>
         <Heading>{tr.settings.privacy}</Heading>
         <Body>{consented ? tr.settings.consentActive : tr.settings.consentMissing}</Body>
         {consented ? (
@@ -119,6 +169,12 @@ export default function SettingsScreen() {
           <Button label={tr.settings.giveConsent} variant="secondary" onPress={() => router.push('/consent')} />
         )}
         <Button label={tr.settings.export} variant="secondary" disabled={busy} onPress={() => void share()} />
+        <Button
+          label={tr.settings.deleteRecordings}
+          variant="secondary"
+          disabled={busy || deleteRecordings.isPending}
+          onPress={confirmDeleteRecordings}
+        />
         <Button label={tr.settings.deleteAccount} variant="secondary" disabled={busy} onPress={confirmDelete} />
         {busy ? <Loading /> : null}
         {message ? <Body>{message}</Body> : null}

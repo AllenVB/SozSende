@@ -104,7 +104,7 @@ export type Upload = {
 
 export type AttemptCreated = { attempt: AttemptSummary; upload: Upload | null };
 
-export type Criterion = 'ACCURACY' | 'CONTENT' | 'CLARITY' | 'FLUENCY' | 'TEMPO' | 'CAMERA';
+export type Criterion = 'ACCURACY' | 'CONTENT' | 'CLARITY' | 'FLUENCY' | 'TEMPO' | 'CAMERA' | 'VOICE';
 
 export type CriterionScore = {
   criterion: Criterion;
@@ -176,3 +176,60 @@ export type Comparison = {
 };
 
 export type AttemptPage = { items: AttemptSummary[]; nextCursor: string | null };
+
+export type LessonKind = 'SUSTAINED_VOICE' | 'READ_TEXT' | 'FREE_SPEECH' | 'ANSWER';
+export type LessonStatus = 'LOCKED' | 'OPEN' | 'COMPLETED';
+
+export type Lesson = {
+  id: string;
+  unitId: string;
+  position: number;
+  title: string;
+  kind: LessonKind;
+  instructions: string;
+  /** Text to read, topic or question; null for sustained-voice lessons. */
+  content: string | null;
+  maxSeconds: number;
+  reviewStatus: string;
+  status: LessonStatus;
+  bestScore: number | null;
+  /** ISO date; the lesson is suggested again from this day. */
+  reviewAt: string | null;
+};
+
+export type Unit = {
+  id: string;
+  position: number;
+  title: string;
+  description: string;
+  focus: string;
+  reviewStatus: string;
+  completedCount: number;
+  lessons: Lesson[];
+};
+
+export type RecommendationReason = 'REVIEW_DUE' | 'WEAK_CRITERION' | 'NEXT_IN_PATH';
+
+export type Recommendation = {
+  lessonId: string;
+  unitId: string;
+  title: string;
+  reason: RecommendationReason;
+  criterion: Criterion | null;
+};
+
+export type TrendPoint = {
+  attemptId: string;
+  type: AttemptType;
+  completedAt: string;
+  total: number | null;
+  criteria: Partial<Record<Criterion, number>>;
+};
+
+export type Progress = {
+  streak: number;
+  practicedToday: boolean;
+  recommendation: Recommendation | null;
+  reviewDue: string[];
+  trend: TrendPoint[];
+};

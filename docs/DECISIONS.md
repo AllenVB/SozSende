@@ -48,3 +48,13 @@ Her satır tek karar. Tarih: YYYY-MM-DD.
 - 2026-12-15 Cevap metni prompt'ta `<cevap>` içinde, açılı ayraçlar `‹ ›` ile değiştirilerek; sistem prompt'u metni "güvenilmeyen veri" sayar.
 - 2026-12-15 Karşılaştırma `GET /v1/attempts/comparison?questionId=`: aynı sorunun ilk ve son tamamlanmış cevabı.
 - 2026-12-15 `docker-compose.yml` api servisine sağlayıcı/JWT/Apple değişkenleri geçirildi (önceden `.env` değerleri konteynere ulaşmıyordu).
+- 2026-12-16 Ders yolu: her ünitenin ilk dersi açık, ünite içinde dersler sırayla açılır (öneri kilitli üniteye düşmesin diye üniteler arası kilit yok). Kilitli derse deneme `409 LESSON_LOCKED`.
+- 2026-12-16 Ders türleri: `SUSTAINED_VOICE` (ünite 1 ilk üç ders), `READ_TEXT`, `FREE_SPEECH` (ünite 5), `ANSWER` (ünite 6). Tekerlemeler geleneksel; diğer metinler özgün; hepsi `DRAFT`.
+- 2026-12-16 Ünite odakları: 1 VOICE, 2 CLARITY, 3 TEMPO, 4 ACCURACY, 5 FLUENCY, 6 CONTENT. Kamera için ünite yok.
+- 2026-12-16 Öneri sırası: bugün tekrarı gelen ders → son 5 okuma/mülakat denemesinde ortalaması en düşük kriterin ünitesi (90 altıysa) → ders yolunda ilk açık ders. Ünite bittiyse en düşük puanlı ders tekrar.
+- 2026-12-16 Ders denemeleri de misafir ve günlük analiz hakkından düşer (ayrı sayaç yok).
+- 2026-12-16 Hızlı tekerleme dersleri normal okuma hız bandıyla (4–6 hece/sn) puanlanır; ayrı bant kalibrasyon sonrasına.
+- 2026-12-16 Seri: İstanbul saatine göre tamamlanmış deneme olan ardışık günler; bugün henüz çalışılmadıysa dünden geriye sayılır.
+- 2026-12-16 Günlük hatırlatma yerel bildirim (expo-notifications, push sunucusu yok); saat profilde `dailyReminder` olarak saklanır, 4 hazır saat seçeneği.
+- 2026-12-16 "Kayıtlarımı sil" (`DELETE /v1/me/recordings`) yalnız bitmiş denemelerin sesini siler; analizi süren kayıtlar kalır. Puan ve metin kalır.
+- 2026-12-16 Gelişim grafiği son 30 tamamlanmış okuma/mülakat denemesi; grafik kütüphanesi yerine basit çubuklar (yeni bağımlılık yok) ve VoiceOver için metin özeti.

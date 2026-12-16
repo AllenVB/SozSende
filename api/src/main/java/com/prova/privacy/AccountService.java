@@ -88,6 +88,25 @@ public class AccountService {
         log.info("Account {} deleted ({} recordings, {} other objects)", userId, keys.size(), stray);
     }
 
+    /**
+     * "Kayıtlarımı sil" (SPEC 6, 8): removes every raw recording of finished attempts; scores and transcripts
+     * stay. Recordings still waiting for analysis are kept so that analysis can finish.
+     */
+    @Transactional
+    public int deleteRecordings(UUID userId) {
+        List<String> keys = jdbc.sql("""
+                select audio_key from attempts
+                where user_id = :id and audio_key is not null and status in ('COMPLETED', 'INSUFFICIENT_AUDIO', 'FAILED')
+                """).param("id", userId).query(String.class).list();
+        keys.forEach(storage::delete);
+        jdbc.sql("""
+                update attempts set audio_key = null
+                where user_id = :id and audio_key is not null and status in ('COMPLETED', 'INSUFFICIENT_AUDIO', 'FAILED')
+                """).param("id", userId).update();
+        log.info("Account {}: {} recordings deleted on request", userId, keys.size());
+        return keys.size();
+    }
+
     /** Everything stored about the user except raw audio, as one JSON document. */
     @Transactional(readOnly = true)
     public byte[] export(UUID userId) {

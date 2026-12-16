@@ -67,7 +67,7 @@ public class AttemptService {
         if (existing.isPresent()) {
             return created(existing.get());
         }
-        validateTarget(request);
+        validateTarget(userId, request);
         validateDuration(request);
         Attempt attempt = Attempt.create(userId, request.type(), request.readingTextId(), request.questionId(),
                 request.lessonId(), request.sessionId(), request.durationMs(), request.camera(),
@@ -175,7 +175,7 @@ public class AttemptService {
         }
     }
 
-    private void validateTarget(CreateAttemptRequest r) {
+    private void validateTarget(UUID userId, CreateAttemptRequest r) {
         switch (r.type()) {
             case READING -> {
                 if (r.readingTextId() == null || !readingTexts.existsById(r.readingTextId())) {
@@ -190,6 +190,9 @@ public class AttemptService {
             case LESSON -> {
                 if (r.lessonId() == null || !lessons.exists(r.lessonId())) {
                     throw ApiException.badRequest("UNKNOWN_LESSON", "Unknown lesson");
+                }
+                if (!lessons.isOpen(userId, r.lessonId())) {
+                    throw ApiException.conflict("LESSON_LOCKED", "Finish the previous lesson of this unit first");
                 }
             }
         }

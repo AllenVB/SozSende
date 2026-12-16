@@ -42,9 +42,11 @@ Süreç notu: Şartname 0.2 "tek faz yap, onay bekle" diyor; kullanıcı sohbett
 - Durum: API testleri yeşil (enjeksiyon: mock + kanıt filtresi; canlı Claude testi `PROVA_LIVE_CLAUDE=true` ile, çalıştırılmadı). Mobil tsc/eslint/jest yeşil; cihazda çalıştırılmadı. Gerçek e-posta gönderimi yok (karar bekliyor).
 
 ## Faz 3: Dersler
-- [ ] 6 ünite × 5 ders seed, ders yolu
-- [ ] Zayıf kritere göre öneri, tekrar planı, günlük seri, yerel bildirim
+- [x] 6 ünite × 5 ders seed, ders yolu
+- [x] Zayıf kritere göre öneri, tekrar planı, günlük seri, yerel bildirim
+- [x] Kriter bazında gelişim grafiği, "kayıtlarımı sil" (Faz 2'den kalan şartname maddeleri)
 - Kabul: Düşük kriter doğru ünitedeki dersi öneriyor
+- Durum: `LessonRecommenderTest` + `LessonFlowIT` (içerik düşük → ünite 6, netlik düşük → ünite 2) yeşil. Bildirim ve ders ekranları cihazda denenmedi.
 
 ## Faz 4: Kamera
 - [ ] Teknik deneme kararı (DECISIONS.md)

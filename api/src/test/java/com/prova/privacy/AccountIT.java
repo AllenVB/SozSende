@@ -121,4 +121,21 @@ class AccountIT {
         assertThat(after.status()).isEqualTo(401);
         assertThat(after.body().get("code").asString()).isEqualTo("ACCOUNT_DELETED");
     }
+
+    @Test
+    void shouldDeleteRecordingsButKeepScoresWhenAskedToDeleteRecordings() {
+        String token = api.guestToken();
+        flows.consent(token);
+        JsonNode detail = flows.completeAttempt(token, "READING", "readingTextId", "rt-1-04");
+        UUID attemptId = UUID.fromString(detail.get("attempt").get("id").asString());
+        String key = attempts.findById(attemptId).orElseThrow().getAudioKey();
+
+        ApiClient.Response r = api.delete(token, "/v1/me/recordings");
+        JsonNode after = api.get(token, "/v1/attempts/" + attemptId).body();
+
+        assertThat(r.status()).isEqualTo(204);
+        assertThat(storage.contains(key)).isFalse();
+        assertThat(after.get("audioUrl").isNull()).isTrue();
+        assertThat(after.get("result").get("total").asDouble()).isEqualTo(detail.get("result").get("total").asDouble());
+    }
 }

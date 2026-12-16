@@ -45,6 +45,13 @@ public class MeController {
         accounts.delete(CurrentUser.id());
     }
 
+    @DeleteMapping("/recordings")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(description = "Deletes all raw recordings of finished attempts; scores and transcripts stay.")
+    public void deleteRecordings() {
+        accounts.deleteRecordings(CurrentUser.id());
+    }
+
     @GetMapping("/export")
     public ResponseEntity<byte[]> export() {
         return ResponseEntity.ok()

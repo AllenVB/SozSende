@@ -173,6 +173,8 @@ public final class Scorer {
                         Math.min(c.headStability(), c.framingRatio())) * 100));
                 yield new PriorityFix(criterion, code, params);
             }
+            // Never weighted in reading/interview totals; scored by SustainedVoiceScorer.
+            case VOICE -> null;
         };
     }
 

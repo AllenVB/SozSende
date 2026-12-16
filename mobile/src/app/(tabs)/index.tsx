@@ -1,6 +1,7 @@
 import { Redirect, router } from 'expo-router';
 import { useAttemptHistory } from '../../api/attempts';
 import { useMe } from '../../api/consents';
+import { useProgress } from '../../api/progress';
 import { ApiStatus } from '../../components/ApiStatus';
 import { Body, Button, Card, Screen, Title } from '../../components/ui';
 import { tr } from '../../i18n/tr';
@@ -12,6 +13,7 @@ export default function HomeScreen() {
   const onboarded = useSession((s) => s.onboarded);
   const me = useMe();
   const recent = useAttemptHistory();
+  const progress = useProgress();
   const pending = useUploads((s) => s.items);
   const flushing = useUploads((s) => s.flushing);
   const flush = useUploads((s) => s.flush);
@@ -23,6 +25,7 @@ export default function HomeScreen() {
   const days = daysUntil(profile?.interviewDate);
   const lastScored = recent.data?.pages[0]?.items.find((a) => a.total !== null);
   const hasAttempts = (recent.data?.pages[0]?.items.length ?? 0) > 0;
+  const rec = progress.data?.recommendation ?? null;
 
   return (
     <Screen>
@@ -43,6 +46,24 @@ export default function HomeScreen() {
           <Button label={tr.home.levelTestCta} variant="secondary" onPress={() => router.push('/level-test')} />
         ) : null}
       </Card>
+      {progress.data ? (
+        <Body muted>{progress.data.practicedToday ? tr.streak.today : tr.streak.days(progress.data.streak)}</Body>
+      ) : null}
+      {rec ? (
+        <Card>
+          <Body muted>{tr.recommendation.title}</Body>
+          <Body>{rec.title}</Body>
+          <Body muted>{tr.recommendation.reasons[rec.reason] ?? ''}</Body>
+          {rec.criterion ? (
+            <Body muted>{tr.recommendation.weakCriterion(tr.result.criteria[rec.criterion] ?? rec.criterion)}</Body>
+          ) : null}
+          <Button
+            label={tr.recommendation.open}
+            variant="secondary"
+            onPress={() => router.push({ pathname: '/lesson/[id]', params: { id: rec.lessonId } })}
+          />
+        </Card>
+      ) : null}
       <Card>
         <Body>{tr.home.readingTitle}</Body>
         <Body muted>{tr.home.readingBody}</Body>

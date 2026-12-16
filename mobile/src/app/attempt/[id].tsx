@@ -30,6 +30,9 @@ function Playback({ url }: { url: string }) {
   );
 }
 
+/** Mirrors `lessonPassScore` in the API's scoring config (SPEC 7). */
+const LESSON_PASS_SCORE = 70;
+
 export default function AttemptScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const attempt = useAttempt(id);
@@ -46,8 +49,9 @@ export default function AttemptScreen() {
 
   const detail = attempt.data;
   const retake = () => {
-    const { readingTextId, questionId } = detail.attempt;
-    if (readingTextId) router.replace({ pathname: '/reading/[id]', params: { id: readingTextId } });
+    const { readingTextId, questionId, lessonId } = detail.attempt;
+    if (lessonId) router.replace({ pathname: '/lesson/[id]', params: { id: lessonId } });
+    else if (readingTextId) router.replace({ pathname: '/reading/[id]', params: { id: readingTextId } });
     else if (questionId) router.replace({ pathname: '/interview', params: { questionId } });
     else router.back();
   };
@@ -85,6 +89,12 @@ export default function AttemptScreen() {
     <Screen>
       <ResultView result={detail.result} />
       {detail.audioUrl ? <Playback url={detail.audioUrl} /> : null}
+      {detail.attempt.type === 'LESSON' && detail.result.total !== null ? (
+        <Card>
+          <Body>{detail.result.total >= LESSON_PASS_SCORE ? tr.lessons.passed : tr.lessons.notPassed}</Body>
+        </Card>
+      ) : null}
+      {detail.attempt.type === 'LESSON' ? <Button label={tr.lessons.again} onPress={retake} /> : null}
       {detail.attempt.type === 'READING' ? <Button label={tr.result.again} onPress={retake} /> : null}
       {detail.attempt.type === 'INTERVIEW' && detail.attempt.questionId ? (
         <>

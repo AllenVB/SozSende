@@ -22,6 +22,11 @@ public record Flows(ApiClient api, InMemoryObjectStorage storage, AnalysisWorker
 
     /** Creates, uploads, submits and analyses one attempt; returns its detail. */
     public JsonNode completeAttempt(String token, String type, String targetField, String targetId) {
+        return completeAttempt(token, type, targetField, targetId,
+                TestAudio.builder().silence(300).speechLike(20_000).silence(300).wav());
+    }
+
+    public JsonNode completeAttempt(String token, String type, String targetField, String targetId, byte[] wav) {
         Map<String, Object> body = new HashMap<>();
         body.put("type", type);
         body.put(targetField, targetId);
@@ -30,8 +35,7 @@ public record Flows(ApiClient api, InMemoryObjectStorage storage, AnalysisWorker
         ApiClient.Response created = api.post(token, "/v1/attempts", body);
         assertThat(created.status()).as("create %s", created.body()).isEqualTo(201);
         String id = created.body().get("attempt").get("id").asString();
-        storage.put(attempts.findById(UUID.fromString(id)).orElseThrow().getAudioKey(),
-                TestAudio.builder().silence(300).speechLike(20_000).silence(300).wav());
+        storage.put(attempts.findById(UUID.fromString(id)).orElseThrow().getAudioKey(), wav);
         ApiClient.Response submitted = api.post(token, "/v1/attempts/" + id + "/submit", null);
         assertThat(submitted.status()).as("submit %s", submitted.body()).isEqualTo(202);
         worker.drain();

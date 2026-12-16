@@ -33,6 +33,7 @@ const config: ExpoConfig = {
     'expo-router',
     'expo-secure-store',
     'expo-apple-authentication',
+    'expo-notifications',
     ['expo-audio', { microphonePermission: tr.permissions.microphone }],
   ],
   experiments: {

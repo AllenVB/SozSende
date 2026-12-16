@@ -18,6 +18,7 @@ import com.prova.scoring.Scorer;
 import com.prova.scoring.ScoreCard;
 import com.prova.scoring.ScoringConfig;
 import com.prova.scoring.SpeechMetrics;
+import com.prova.scoring.SustainedVoiceScorer;
 import com.prova.storage.ObjectStorage;
 import com.prova.stt.SpeechToTextProvider;
 import com.prova.stt.SttProperties;
@@ -77,6 +78,10 @@ public class AnalysisPipeline {
             storage.download(attempt.getAudioKey(), original);
             Path wav = converter.toWav16kMono(original, workDir);
             AudioFeatures features = VoiceActivityDetector.analyze(WavReader.read(wav));
+            if (plan.sustainedVoice()) {
+                finishSustainedVoice(job, attempt, features);
+                return;
+            }
 
             queue.stage(job.id(), "TRANSCRIBING");
             Transcript transcript = stt.transcribe(new SttRequest(wav, sttProperties.locale(), plan.expectedText(),
@@ -128,6 +133,37 @@ public class AnalysisPipeline {
         } finally {
             deleteQuietly(workDir);
         }
+    }
+
+    /** Unit 1 lessons: no transcript, no AI; the score comes from the signal (SPEC 7). */
+    private void finishSustainedVoice(JobQueue.Job job, Attempt attempt, AudioFeatures features) {
+        queue.stage(job.id(), "SCORING");
+        if (features.snrDb() != null && features.snrDb() < scoringConfig.insufficient().minSnrDb()) {
+            markInsufficient(job, attempt, InsufficientReason.TOO_NOISY);
+            return;
+        }
+        if (features.longestVoicedMs() < SustainedVoiceScorer.MIN_VOICED_MS) {
+            markInsufficient(job, attempt, InsufficientReason.TOO_SHORT);
+            return;
+        }
+        ScoreCard card = SustainedVoiceScorer.score(features.longestVoicedMs(), features.loudnessVariation(),
+                scoringConfig);
+        tx.executeWithoutResult(s -> {
+            results.saveScore(attempt.getId(), card);
+            Attempt fresh = attempts.findById(attempt.getId()).orElseThrow();
+            fresh.complete(clock.instant());
+            listeners.forEach(l -> l.completed(fresh, card));
+            queue.done(job.id());
+        });
+        log.info("Attempt {} completed (sustained voice), scoring {}", attempt.getId(), card.scoringVersion());
+    }
+
+    private void markInsufficient(JobQueue.Job job, Attempt attempt, InsufficientReason reason) {
+        tx.executeWithoutResult(s -> {
+            attempts.findById(attempt.getId()).ifPresent(a -> a.insufficient(reason.name(), clock.instant()));
+            queue.done(job.id());
+        });
+        log.info("Attempt {} insufficient: {}", attempt.getId(), reason);
     }
 
     private CameraMetrics loadCamera(UUID attemptId) {
