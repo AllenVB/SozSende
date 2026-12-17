@@ -13,10 +13,16 @@ import javax.sound.sampled.UnsupportedAudioFileException;
 /** Reads 16-bit PCM WAV (any channel count) into mono floats. */
 public final class WavReader {
 
+    /** 16 kHz mono for the longest recording is under 5 MB; anything near this is not a recording. */
+    static final long MAX_BYTES = 32L * 1024 * 1024;
+
     private WavReader() {
     }
 
     public static PcmAudio read(Path wav) throws IOException {
+        if (Files.size(wav) > MAX_BYTES) {
+            throw new UnreadableAudioException("Audio is too long");
+        }
         try (InputStream raw = new BufferedInputStream(Files.newInputStream(wav));
                 AudioInputStream in = AudioSystem.getAudioInputStream(raw)) {
             AudioFormat format = in.getFormat();

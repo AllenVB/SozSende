@@ -231,6 +231,22 @@ class AttemptFlowIT {
         }
 
         @Test
+        void shouldRejectOversizedUploadAndRemoveItFromStorage() {
+            String token = consentingGuest();
+            JsonNode created = create(token, "k-huge", 20_000);
+            String id = upload(created, new byte[26 * 1024 * 1024]);
+            String key = attempts.findById(UUID.fromString(id)).orElseThrow().getAudioKey();
+
+            ApiClient.Response r = api.post(token, "/v1/attempts/" + id + "/submit", null);
+
+            assertThat(r.status()).isEqualTo(413);
+            assertThat(r.body().get("code").asString()).isEqualTo("AUDIO_TOO_LARGE");
+            assertThat(storage.contains(key)).isFalse();
+            assertThat(attempts.findById(UUID.fromString(id)).orElseThrow().getStatus())
+                    .isEqualTo(AttemptStatus.CREATED);
+        }
+
+        @Test
         void shouldRejectTooShortRecording() {
             String token = consentingGuest();
             Map<String, Object> body = Map.of("type", "READING", "readingTextId", TEXT_ID,

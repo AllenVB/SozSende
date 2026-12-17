@@ -42,6 +42,12 @@ public class InMemoryObjectStorage implements ObjectStorage {
     }
 
     @Override
+    public long size(String key) {
+        byte[] bytes = objects.get(key);
+        return bytes == null ? -1 : bytes.length;
+    }
+
+    @Override
     public void download(String key, Path target) throws IOException {
         byte[] bytes = objects.get(key);
         if (bytes == null) {

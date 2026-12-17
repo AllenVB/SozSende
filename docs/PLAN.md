@@ -60,7 +60,7 @@ Süreç notu: Şartname 0.2 "tek faz yap, onay bekle" diyor; kullanıcı sohbett
 - [x] Gizlilik etiketi, mağaza metinleri (`docs/STORE.md`), hata takibi (Sentry, DSN ile)
 - [x] `docs/APP_REVIEW.md`, KVKK taslakları (`docs/legal/`, "hukukçu kontrolü gerekir")
 - Kabul: Sandbox satın alma/iptal/geri yükleme; APP_REVIEW listesi tamam
-- Durum: Sunucu tarafı (`SubscriptionIT`, webhook, ücretsiz sınır) ve mobil mantık test edildi. **Sandbox satın alma/iptal/geri yükleme denenmedi** (App Store Connect ürünü, RevenueCat projesi, cihaz yok). APP_REVIEW listesinde ⬜ maddeler açık: Apple token iptali, gizlilik URL'si, demo hesap, içerik onayı.
+- Durum: Sunucu tarafı (`SubscriptionIT`, webhook, ücretsiz sınır) ve mobil mantık test edildi. **Sandbox satın alma/iptal/geri yükleme denenmedi** (App Store Connect ürünü, RevenueCat projesi, cihaz yok). APP_REVIEW listesinde ⬜ maddeler açık: gizlilik URL'si, demo hesap, içerik onayı.
 
 ## Puan doğrulama
 - [x] `api/tools/calibration` komutu (`calibrate.sh`, `CalibrationCli`; mock sağlayıcılarla ffmpeg'li gerçek çalıştırma denendi)

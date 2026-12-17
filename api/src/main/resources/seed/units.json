@@ -163,7 +163,7 @@
         "title": "Akıcı: kartal",
         "kind": "READ_TEXT",
         "instructions": "Akıcı ama anlaşılır oku. Hızlanırken heceleri yutma.",
-        "content": "Kartal kalkar dal sarkar, dal sarkar kartal kalkar.",
+        "content": "Kartal kalkar dal sarkar, dal sarkar kartal kalkar. Kartal kalkar dal sarkar, dal sarkar kartal kalkar.",
         "maxSeconds": 30,
         "reviewStatus": "DRAFT"
       },

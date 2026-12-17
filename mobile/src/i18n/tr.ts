@@ -167,7 +167,7 @@ export const tr = {
     turnOn: 'Kamerayı aç (isteğe bağlı)',
     turnOff: 'Kamerayı kapat',
     privacy:
-      'Görüntü kaydedilmez ve telefondan çıkmaz. Sunucuya yalnızca kameraya bakma, baş sabitliği ve kadraj oranları gider.',
+      'Görüntü kaydedilmez ve telefondan çıkmaz. Sunucuya yalnızca kameraya bakma, baş sabitliği, kadraj ve gülümseme oranları gider.',
     previewLabel: 'Ön kamera önizlemesi',
     denied: 'Kamera izni verilmedi. Telefonun Ayarlar > Prova bölümünden açabilirsin; prova kamerasız da olur.',
     unavailable: 'Kamera açılamadı; bu cevap kamerasız puanlanacak.',
@@ -228,6 +228,8 @@ export const tr = {
     deleteConfirmBody:
       'Tüm denemelerin, puanların, metinlerin ve ses kayıtların kalıcı olarak silinir. Bu geri alınamaz. Aboneliğin varsa Apple üzerinden ayrıca iptal etmen gerekir; hesap silmek ödemeyi durdurmaz.',
     deleteConfirm: 'Kalıcı olarak sil',
+    deleteAppleNote:
+      'Apple ile giriş yaptığın için Apple bir kez daha onay isteyecek; böylece uygulamaya verdiğin Apple izni de kaldırılır.',
     deleted: 'Hesabın ve verilerin silindi.',
   },
   subscription: {
@@ -242,11 +244,8 @@ export const tr = {
   },
   paywall: {
     title: 'Prova Premium',
-    benefits: [
-      'Günlük analiz sınırı olmadan çalış (kötüye kullanım sınırı hariç)',
-      'Tüm mülakat soruları ve içerik değerlendirmesi',
-      'Tüm dersler ve tekrar planı',
-    ],
+    // Only what Premium really changes: the free plan's daily analysis limit (SubscriptionProperties).
+    benefits: ['Ücretsiz plandaki günlük analiz sınırı kalkar; istediğin kadar prova yap (kötüye kullanım sınırı hariç)'],
     price: (price: string, period: string | null) => (period ? `${price} / ${period}` : price),
     subscribe: (title: string) => `${title} – abone ol`,
     terms:
@@ -436,6 +435,10 @@ export const tr = {
     STORE_UNAVAILABLE: 'Abonelik durumu şu an kontrol edilemedi. Biraz sonra tekrar dene.',
     LESSON_LOCKED: 'Bu ders henüz kilitli. Önce ünitedeki önceki dersi tamamla.',
     CONSENT_REQUIRED: 'Kaydın puanlanabilmesi için ses işleme onayı gerekiyor.',
+    APPLE_REAUTH_REQUIRED: 'Hesabı silmek için Apple ile bir kez daha onay vermen gerekiyor.',
+    APPLE_CODE_INVALID: 'Apple onayının süresi doldu. Tekrar dene.',
+    APPLE_ACCOUNT_MISMATCH: 'Bu hesabı açtığın Apple kimliğiyle onay vermelisin.',
+    APPLE_UNAVAILABLE: 'Apple’a şu an ulaşılamadı. Hiçbir şey silinmedi; biraz sonra tekrar dene.',
   } as Record<string, string>,
 } as const;
 

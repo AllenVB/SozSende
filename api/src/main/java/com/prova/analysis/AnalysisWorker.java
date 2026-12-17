@@ -49,11 +49,13 @@ public class AnalysisWorker {
     private void runOne(JobQueue.Job job) {
         try {
             pipeline.process(job);
-        } catch (Exception e) {
+        } catch (Exception | Error e) {
+            // An Error (out of memory on a pathological file) must not leave the job RUNNING, or the lease
+            // expires and the same file is claimed again forever.
             log.warn("Analysis of attempt {} failed (try {}): {}", job.attemptId(), job.retryCount() + 1,
                     e.getClass().getSimpleName());
             String error = e.getClass().getSimpleName();
-            boolean permanent = e instanceof UnreadableAudioException;
+            boolean permanent = e instanceof UnreadableAudioException || e instanceof Error;
             String reason = permanent ? "AUDIO_UNREADABLE" : "ANALYSIS_FAILED";
             tx.executeWithoutResult(s -> {
                 boolean retrying = queue.retryOrFail(job, permanent ? 1 : properties.maxTries(),

@@ -25,6 +25,10 @@ spring:
 server:
   port: ${PORT:8080}
   shutdown: graceful
+  # Behind a reverse proxy or load balancer the client address comes from X-Forwarded-For, otherwise the rate
+  # limit sees every user as the proxy. Only peers in Tomcat's internal-proxies list (private address ranges)
+  # are believed; for a proxy with a public address set SERVER_TOMCAT_REMOTEIP_INTERNAL_PROXIES to a regex.
+  forward-headers-strategy: ${PROVA_FORWARD_HEADERS:native}
 
 management:
   endpoints:
@@ -53,8 +57,14 @@ prova:
   version: ${PROVA_VERSION:0.1.0}
   security:
     jwt-secret: ${PROVA_JWT_SECRET:}
+    # With SPRING_PROFILES_ACTIVE=prod the app refuses to start while any of these is still a development value.
     apple-verifier: ${PROVA_APPLE_VERIFIER:mock}
     apple-audience: ${PROVA_APPLE_AUDIENCE:}
+    # Account deletion revokes Sign in with Apple tokens (App Store 5.1.1(v)); mock accepts "mock:<subject>".
+    apple-revoker: ${PROVA_APPLE_REVOKER:mock}
+    apple-team-id: ${PROVA_APPLE_TEAM_ID:}
+    apple-key-id: ${PROVA_APPLE_KEY_ID:}
+    apple-private-key: ${PROVA_APPLE_PRIVATE_KEY:}
     mail-sender: ${PROVA_MAIL_SENDER:log}
   attempts:
     # Set false only after `api/tools/calibration` meets its target on >= 30 recordings (SPEC 12).

@@ -65,6 +65,11 @@ public final class ApiClient {
         return read(withAuth(mvc.delete().uri(uri), token).exchange());
     }
 
+    public Response delete(String token, String uri, Object body) {
+        return read(withAuth(mvc.delete().uri(uri), token).contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(body)).exchange());
+    }
+
     private static MockMvcTester.MockMvcRequestBuilder withAuth(MockMvcTester.MockMvcRequestBuilder req,
             String token) {
         return token == null ? req : req.header(HttpHeaders.AUTHORIZATION, "Bearer " + token);

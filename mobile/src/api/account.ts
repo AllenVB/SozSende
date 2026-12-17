@@ -10,8 +10,12 @@ export function useUpdateProfile() {
   });
 }
 
-export function deleteAccount(): Promise<void> {
-  return apiFetch<void>('/v1/me', { method: 'DELETE' });
+/** An Apple-linked account sends a fresh Apple authorization code so the server can revoke Apple's access. */
+export function deleteAccount(appleAuthorizationCode?: string): Promise<void> {
+  return apiFetch<void>('/v1/me', {
+    method: 'DELETE',
+    body: appleAuthorizationCode ? { appleAuthorizationCode } : undefined,
+  });
 }
 
 /** The KVKK data copy as JSON text, ready to be written to a file and shared. */
