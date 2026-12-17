@@ -84,6 +84,22 @@ public class S3ObjectStorage implements ObjectStorage, AutoCloseable {
     }
 
     @Override
+    public long size(String key) {
+        try {
+            Long length = client.headObject(HeadObjectRequest.builder().bucket(bucket).key(key).build())
+                    .contentLength();
+            return length == null ? 0 : length;
+        } catch (NoSuchKeyException e) {
+            return -1;
+        } catch (S3Exception e) {
+            if (e.statusCode() == 404) {
+                return -1;
+            }
+            throw e;
+        }
+    }
+
+    @Override
     public void download(String key, Path target) throws IOException {
         try (ResponseInputStream<GetObjectResponse> in = client.getObject(
                 GetObjectRequest.builder().bucket(bucket).key(key).build())) {

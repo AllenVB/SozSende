@@ -4,6 +4,20 @@ import { tr } from './src/i18n/tr';
 /** The brand name comes from one place: APP_NAME env or the translation file. */
 const appName = process.env.APP_NAME ?? tr.appName;
 
+/**
+ * A store build without an API address would point at localhost and every request would fail. Development
+ * builds may still run against a local server.
+ */
+function requireApiUrlForStoreBuilds(): void {
+  const profile = process.env.EAS_BUILD_PROFILE;
+  if (profile !== 'production' && profile !== 'preview') return;
+  const url = process.env.EXPO_PUBLIC_API_URL;
+  if (!url?.startsWith('https://')) {
+    throw new Error(`EXPO_PUBLIC_API_URL must be an https:// address for the "${profile}" build (got "${url ?? ''}")`);
+  }
+}
+requireApiUrlForStoreBuilds();
+
 const config: ExpoConfig = {
   name: appName,
   slug: 'prova',

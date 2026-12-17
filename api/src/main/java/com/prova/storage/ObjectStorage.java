@@ -16,6 +16,9 @@ public interface ObjectStorage {
 
     boolean exists(String key);
 
+    /** Size in bytes of the stored object, or -1 when it does not exist. */
+    long size(String key);
+
     void download(String key, Path target) throws IOException;
 
     void delete(String key);

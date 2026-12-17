@@ -1,4 +1,5 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
 import type { CameraSummary } from '../lib/camera';
 import { apiFetch } from './client';
 import {
@@ -45,12 +46,22 @@ export function isFinal(detail: AttemptDetail | undefined): boolean {
 
 /** Polls every 1.5 s until the attempt reaches a final status (SPEC 3.5). */
 export function useAttempt(id: string | undefined) {
-  return useQuery({
+  const client = useQueryClient();
+  const query = useQuery({
     queryKey: ['attempt', id],
     queryFn: () => fetchAttempt(id as string),
     enabled: id !== undefined,
     refetchInterval: (query) => (isFinal(query.state.data) ? false : POLL_INTERVAL_MS),
   });
+  const status = query.data?.attempt.status;
+  // A finished attempt changes the lesson path, the recommendation, the streak and the history. The tab
+  // screens stay mounted, so they are told to reload instead of waiting for a remount.
+  useEffect(() => {
+    if (status === 'COMPLETED') {
+      for (const key of ['units', 'progress', 'attempts']) void client.invalidateQueries({ queryKey: [key] });
+    }
+  }, [status, client]);
+  return query;
 }
 
 export function useAttemptHistory() {

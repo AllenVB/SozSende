@@ -35,6 +35,7 @@ import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Limit;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.json.JsonMapper;
@@ -97,8 +98,14 @@ public class AttemptService {
         }
         consents.requireActive(userId, ConsentType.AUDIO_PROCESSING);
         enforceQuota(userId);
-        if (!storage.exists(attempt.getAudioKey())) {
+        long uploaded = storage.size(attempt.getAudioKey());
+        if (uploaded < 0) {
             throw ApiException.conflict("AUDIO_NOT_UPLOADED", "Recording has not been uploaded yet");
+        }
+        if (uploaded > properties.maxUploadBytes()) {
+            storage.delete(attempt.getAudioKey());
+            throw new ApiException(HttpStatus.CONTENT_TOO_LARGE, "AUDIO_TOO_LARGE",
+                    "Recording is larger than the allowed " + properties.maxUploadBytes() + " bytes");
         }
         if (camera != null && attempt.isCameraEnabled()) {
             attempts.storeCameraMetrics(attempt.getId(), json.writeValueAsString(camera.toMetrics()));

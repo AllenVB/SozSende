@@ -44,6 +44,11 @@ public class ClaudeAnswerEvaluator implements AnswerEvaluator {
                 log.warn("Claude evaluation unusable on try {}", attempt);
             } catch (ClaudeGateway.InvalidReplyException e) {
                 log.warn("Claude evaluation did not match the schema on try {}", attempt);
+            } catch (ClaudeGateway.UnavailableException e) {
+                // Keep the speech score: content stays "not measured" instead of failing the whole analysis,
+                // which would run (and bill) the speech-to-text again on every retry.
+                log.warn("Claude unavailable on try {}: {}", attempt, e.getCause() == null ? "unknown"
+                        : e.getCause().getClass().getSimpleName());
             }
         }
         return Optional.empty();

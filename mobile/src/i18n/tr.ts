@@ -167,7 +167,7 @@ export const tr = {
     turnOn: 'Kamerayı aç (isteğe bağlı)',
     turnOff: 'Kamerayı kapat',
     privacy:
-      'Görüntü kaydedilmez ve telefondan çıkmaz. Sunucuya yalnızca kameraya bakma, baş sabitliği ve kadraj oranları gider.',
+      'Görüntü kaydedilmez ve telefondan çıkmaz. Sunucuya yalnızca kameraya bakma, baş sabitliği, kadraj ve gülümseme oranları gider.',
     previewLabel: 'Ön kamera önizlemesi',
     denied: 'Kamera izni verilmedi. Telefonun Ayarlar > Prova bölümünden açabilirsin; prova kamerasız da olur.',
     unavailable: 'Kamera açılamadı; bu cevap kamerasız puanlanacak.',
@@ -244,11 +244,8 @@ export const tr = {
   },
   paywall: {
     title: 'Prova Premium',
-    benefits: [
-      'Günlük analiz sınırı olmadan çalış (kötüye kullanım sınırı hariç)',
-      'Tüm mülakat soruları ve içerik değerlendirmesi',
-      'Tüm dersler ve tekrar planı',
-    ],
+    // Only what Premium really changes: the free plan's daily analysis limit (SubscriptionProperties).
+    benefits: ['Ücretsiz plandaki günlük analiz sınırı kalkar; istediğin kadar prova yap (kötüye kullanım sınırı hariç)'],
     price: (price: string, period: string | null) => (period ? `${price} / ${period}` : price),
     subscribe: (title: string) => `${title} – abone ol`,
     terms:

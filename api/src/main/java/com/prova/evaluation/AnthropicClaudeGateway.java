@@ -1,7 +1,16 @@
 package com.prova.evaluation;
 
 import com.anthropic.client.AnthropicClient;
+import com.anthropic.errors.AnthropicException;
 import com.anthropic.errors.AnthropicInvalidDataException;
+import com.anthropic.errors.AnthropicIoException;
+import com.anthropic.errors.AnthropicRetryableException;
+import com.anthropic.errors.GatewayTimeoutException;
+import com.anthropic.errors.InternalServerException;
+import com.anthropic.errors.OverloadedException;
+import com.anthropic.errors.RateLimitException;
+import com.anthropic.errors.RequestTimeoutException;
+import com.anthropic.errors.ServiceUnavailableException;
 import com.anthropic.models.beta.AnthropicBeta;
 import com.anthropic.models.beta.messages.BetaOutputConfig;
 import com.anthropic.models.beta.messages.BetaStopReason;
@@ -30,6 +39,14 @@ public class AnthropicClaudeGateway implements ClaudeGateway {
         this.effort = BetaOutputConfig.Effort.of(effort);
     }
 
+    /** Network trouble, timeouts, rate limits and server-side errors may pass; a bad key or request will not. */
+    static boolean isTransient(AnthropicException e) {
+        return e instanceof AnthropicIoException || e instanceof AnthropicRetryableException
+                || e instanceof RateLimitException || e instanceof InternalServerException
+                || e instanceof OverloadedException || e instanceof ServiceUnavailableException
+                || e instanceof GatewayTimeoutException || e instanceof RequestTimeoutException;
+    }
+
     @Override
     public Reply evaluate(String system, String user) {
         MessageCreateParams.Builder base = MessageCreateParams.builder()
@@ -48,6 +65,11 @@ public class AnthropicClaudeGateway implements ClaudeGateway {
             message = client.beta().messages().create(params);
         } catch (AnthropicInvalidDataException e) {
             throw new InvalidReplyException("Reply did not match the schema", e);
+        } catch (AnthropicException e) {
+            if (isTransient(e)) {
+                throw new UnavailableException("Claude is unavailable: " + e.getClass().getSimpleName(), e);
+            }
+            throw e;
         }
         long in = message.usage().inputTokens();
         long out = message.usage().outputTokens();

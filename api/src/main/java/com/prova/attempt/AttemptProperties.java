@@ -10,6 +10,8 @@ public record AttemptProperties(
         @DefaultValue("5000") int minDurationMs,
         @DefaultValue("90000") int maxReadingMs,
         @DefaultValue("120000") int maxInterviewMs,
+        /** Largest accepted upload; a 2 minute AAC recording is about 1 MB, uncompressed WAV a few MB. */
+        @DefaultValue("26214400") long maxUploadBytes,
         @DefaultValue("30") int dailyAnalysisLimit,
         @DefaultValue("7") int guestScoredAttempts,
         /** Scores show a "beta" label until instructor calibration meets its target (SPEC 12). */

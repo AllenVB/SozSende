@@ -33,7 +33,7 @@ Kararlar: `docs/DECISIONS.md` (her küçük karar tek satır). Puanlama: `docs/S
 - Her dış servisin mock'u var ve varsayılan mock (`PROVA_STT_PROVIDER`, `PROVA_EVALUATOR_PROVIDER`, `PROVA_SUBSCRIPTION_PROVIDER`). Mobilde RevenueCat/Sentry yalnız `EXPO_PUBLIC_*` verilirse açılır (`lib/publicConfig.ts`).
 - Anahtarlar yalnızca `.env` (git dışı). Mobil uygulamada anahtar yok.
 - Kod/değişken/commit İngilizce; kullanıcı metni Türkçe ve tek çeviri dosyasında.
-- Ses, cevap metni, e-posta loglanmaz (`LogSanitizer` kullan, ham DTO loglama).
+- Ses, cevap metni, e-posta loglanmaz; loglara yalnız kimlik, sayı ve hata sınıfı adı yazılır, ham DTO ya da istisna mesajı yazılmaz. (Ayrı bir `LogSanitizer` sınıfı yok.)
 - Puanlama ağırlıkları/eşikleri `api/src/main/resources/scoring/scoring-v*.json`; her sonuçta `scoring_version`.
 - Şartnamede olmayan özellik ekleme; belirsiz önemli kararı sor, küçüğü `DECISIONS.md`'ye yaz.
 - Çalıştırıp görmediğin şeye "çalışıyor" deme.

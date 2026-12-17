@@ -30,7 +30,7 @@ Durum: ✅ kodda var · 🟡 kısmen / doğrulanmadı · ⬜ gönderim öncesi e
 
 | Madde | Gereken | Durum |
 |---|---|---|
-| 3.1.1 Uygulama içi satın alma | Kilit açan her şey IAP ile; başka ödeme yolu/bağlantısı yok. Geri yükleme düğmesi. | ✅ RevenueCat + StoreKit; paywall ve ayarlarda "Satın alımları geri yükle" |
+| 3.1.1 Uygulama içi satın alma | Kilit açan her şey IAP ile; başka ödeme yolu/bağlantısı yok. Geri yükleme düğmesi. | ✅ RevenueCat + StoreKit; "Satın alımları geri yükle" paywall'da; Ayarlar'daki abonelik kartı ücretsiz kullanıcıyı paywall'a götürür. Paywall yalnız gerçekten değişen şeyi vaat eder (günlük analiz sınırı) |
 | 3.1.2(a) Abonelik değeri | Süregelen değer (yeni sorular, dersler, sınırsız analiz); en az 7 gün; kullanıcının tüm cihazlarında geçerli. | 🟡 Abonelik hesaba bağlı (sunucu kontrolü) → tüm cihazlarda geçerli. Süre App Store Connect'te ≥ 7 gün seçilmeli |
 | 3.1.2(b) Yükseltme/düşürme | Aynı şeyin iki çeşidine yanlışlıkla abone olunamamalı: aylık/yıllık aynı abonelik grubunda olmalı. | ⬜ App Store Connect'te tek grup |
 | 3.1.2(c) Satın alma öncesi bilgi | Fiyat, süre, içerik, otomatik yenileme, iptal yolu, EULA ve gizlilik bağlantısı. | 🟡 Paywall metni var; gizlilik bağlantısı yalnız `EXPO_PUBLIC_PRIVACY_URL` verilirse görünür → yayında zorunlu |

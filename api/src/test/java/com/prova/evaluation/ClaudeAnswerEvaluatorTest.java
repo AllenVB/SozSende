@@ -86,6 +86,36 @@ class ClaudeAnswerEvaluatorTest {
     }
 
     @Test
+    void shouldKeepTheSpeechScoreWhenClaudeIsUnavailable() {
+        ScriptedGateway gateway = new ScriptedGateway(new ClaudeGateway.UnavailableException("down", null),
+                new ClaudeGateway.UnavailableException("down", null));
+
+        var result = new ClaudeAnswerEvaluator(gateway, "m", (r, in, out) -> { }).evaluate(REQUEST);
+
+        assertThat(result).isEmpty();
+        assertThat(gateway.calls).isEqualTo(2);
+    }
+
+    @Test
+    void shouldRecoverWhenClaudeIsUnavailableOnlyOnce() {
+        ScriptedGateway gateway = new ScriptedGateway(new ClaudeGateway.UnavailableException("blip", null),
+                valid(15));
+
+        var result = new ClaudeAnswerEvaluator(gateway, "m", (r, in, out) -> { }).evaluate(REQUEST);
+
+        assertThat(result).isPresent();
+    }
+
+    @Test
+    void shouldNotHideConfigurationErrors() {
+        ScriptedGateway gateway = new ScriptedGateway(new IllegalStateException("bad api key"));
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(
+                () -> new ClaudeAnswerEvaluator(gateway, "m", (r, in, out) -> { }).evaluate(REQUEST))
+                .isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
     void shouldTreatRefusalAsUnusableAndRetry() {
         ScriptedGateway gateway = new ScriptedGateway(REFUSED, REFUSED);
 
