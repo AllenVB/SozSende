@@ -359,6 +359,7 @@ export const tr = {
     markedTitle: 'Metin üzerinde',
     legend: 'Yeşil: doğru • Turuncu: farklı okundu • Üstü çizili: atlandı • [köşeli]: fazladan',
     transcriptTitle: 'Senin söylediğin',
+    fillerLegend: 'Turuncu kalın sözcükler dolgu olarak sayıldı.',
     criteria: {
       ACCURACY: 'Doğruluk',
       CONTENT: 'İçerik',

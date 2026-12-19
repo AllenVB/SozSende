@@ -37,6 +37,19 @@ export function markedWords(steps: AlignmentStep[] | null | undefined): MarkedWo
   });
 }
 
+export type TranscriptPart = { text: string; filler: boolean };
+
+const edgePunctuation = /^[\s.,;:!?"'“”‘’()-]+|[\s.,;:!?"'“”‘’()-]+$/g;
+
+/** Splits a transcript into words, flagging the filler words the scorer counted so they can be highlighted. */
+export function transcriptParts(transcript: string, fillerWords: Record<string, number> | null | undefined): TranscriptPart[] {
+  const fillers = new Set(Object.keys(fillerWords ?? {}).map((w) => w.toLocaleLowerCase('tr-TR')));
+  return transcript
+    .split(/\s+/)
+    .filter((t) => t.length > 0)
+    .map((text) => ({ text, filler: fillers.has(text.replace(edgePunctuation, '').toLocaleLowerCase('tr-TR')) }));
+}
+
 export function newIdempotencyKey(): string {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
