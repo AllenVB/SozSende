@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import type { AttemptResult, CriterionScore, Evaluation, EvaluationItem } from '../api/types';
 import { tr } from '../i18n/tr';
-import { criterionLabel, fixText, markedWords, type MarkedWord } from '../lib/feedback';
+import { criterionLabel, fixText, markedWords, transcriptParts, type MarkedWord } from '../lib/feedback';
 import { spacing, useTheme } from '../theme/theme';
 import { Body, Card } from './ui';
 
@@ -55,6 +55,21 @@ export function MarkedText({ words }: { words: MarkedWord[] }) {
           </Text>
         );
       })}
+    </Text>
+  );
+}
+
+function TranscriptText({ transcript, fillerWords }: { transcript: string; fillerWords: Record<string, number> | null | undefined }) {
+  const theme = useTheme();
+  const parts = transcriptParts(transcript, fillerWords);
+  return (
+    <Text style={[styles.marked, { color: theme.text }]}>
+      {parts.map((p, i) => (
+        <Text key={`${i}-${p.text}`} style={p.filler ? { color: WARNING, fontWeight: '700' as const } : undefined}>
+          {p.text}
+          {i < parts.length - 1 ? ' ' : ''}
+        </Text>
+      ))}
     </Text>
   );
 }
@@ -132,6 +147,7 @@ function CameraDetails({ camera }: { camera: NonNullable<NonNullable<AttemptResu
 export function ResultView({ result }: { result: AttemptResult }) {
   const theme = useTheme();
   const words = markedWords(result.metrics?.alignment);
+  const hasFillers = Object.keys(result.metrics?.fillerWords ?? {}).length > 0;
   const total = result.total === null ? tr.common.notMeasured : result.total.toLocaleString('tr-TR');
   return (
     <View style={styles.stack}>
@@ -185,7 +201,8 @@ export function ResultView({ result }: { result: AttemptResult }) {
           <Text accessibilityRole="header" style={[styles.heading, { color: theme.text }]}>
             {tr.result.transcriptTitle}
           </Text>
-          <Body>{result.transcript}</Body>
+          <TranscriptText transcript={result.transcript} fillerWords={result.metrics?.fillerWords} />
+          {hasFillers ? <Body muted>{tr.result.fillerLegend}</Body> : null}
         </Card>
       ) : null}
     </View>

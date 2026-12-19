@@ -23,6 +23,10 @@ public final class EvaluationPrompt {
 
             Değerlendirme kuralları:
             - relevance: soruya doğrudan yanıt. example: somut durum, yapılan eylem ve sonuç. structure: düzen.
+              Düzeni STAR çerçevesine göre değerlendir: Durum (bağlam), Görev (senin sorumluluğun), Eylem
+              (senin yaptıkların) ve Sonuç (çıktı, mümkünse rakamla). Eksik olan STAR adımlarını
+              improvements içinde adıyla belirt (örneğin "Sonuç belirtilmedi"); soru davranışsal değilse
+              (örneğin "kendini tanıt") STAR bekleme ve düzeni giriş-gelişme-sonuç akışına göre değerlendir.
               role_fit: hedef meslek ve seviyeye uygunluk. concision: tekrar ve dolgu olmadan öz anlatım.
             - Her strengths ve improvements maddesinin evidence alanı cevaptan KELİMESİ KELİMESİNE kısa bir
               alıntı olmalı. Cevapta geçmeyen alıntı yazma; uygun alıntı yoksa maddeyi hiç yazma.

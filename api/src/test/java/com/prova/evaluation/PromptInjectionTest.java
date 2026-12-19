@@ -46,4 +46,9 @@ class PromptInjectionTest {
 
         assertThat(filtered.strengths()).isEmpty();
     }
+
+    @org.junit.jupiter.api.Test
+    void shouldAskForStarBasedStructureFeedback() {
+        assertThat(EvaluationPrompt.SYSTEM).contains("STAR").contains("Sonuç belirtilmedi");
+    }
 }

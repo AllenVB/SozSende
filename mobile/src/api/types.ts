@@ -129,6 +129,8 @@ export type AlignmentStep = {
 export type AttemptMetrics = {
   syllablesPerSecond: number | null;
   alignment: AlignmentStep[] | null;
+  /** Filler word → how often it was said (from the scoring config's list). */
+  fillerWords?: Record<string, number> | null;
   /** On-device ratios when the camera was on. */
   camera?: { gazeRatio: number; headStability: number; framingRatio: number; smileRatio: number | null } | null;
 };

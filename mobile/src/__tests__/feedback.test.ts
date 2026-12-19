@@ -1,4 +1,4 @@
-import { failureText, fixText, markedWords, newSessionId, seededRandom } from '../lib/feedback';
+import { failureText, fixText, markedWords, newSessionId, seededRandom, transcriptParts } from '../lib/feedback';
 import { tr } from '../i18n/tr';
 
 describe('fixText', () => {
@@ -63,5 +63,19 @@ describe('ids', () => {
 
     expect([a(), a(), a()]).toEqual([b(), b(), b()]);
     expect(a()).toBeGreaterThanOrEqual(0);
+  });
+});
+
+describe('transcriptParts', () => {
+  it('shouldFlagCountedFillerWordsIgnoringPunctuationAndCase', () => {
+    const parts = transcriptParts('Yani, ben şey çok çalıştım. İşte.', { yani: 1, şey: 1, işte: 1 });
+
+    expect(parts.filter((p) => p.filler).map((p) => p.text)).toEqual(['Yani,', 'şey', 'İşte.']);
+    expect(parts).toHaveLength(6);
+  });
+
+  it('shouldFlagNothingWhenNoFillersWereCounted', () => {
+    expect(transcriptParts('Merhaba dünya', null).some((p) => p.filler)).toBe(false);
+    expect(transcriptParts('', { yani: 2 })).toEqual([]);
   });
 });
