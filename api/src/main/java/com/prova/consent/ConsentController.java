@@ -46,7 +46,10 @@ public class ConsentController {
     /** Public: which version must be accepted and which named services receive the data. */
     @GetMapping("/v1/legal/consents")
     public List<ConsentRequirement> requirements() {
-        return List.of(new ConsentRequirement(ConsentType.AUDIO_PROCESSING,
-                properties.currentVersion(ConsentType.AUDIO_PROCESSING), processors.names()));
+        return List.of(
+                new ConsentRequirement(ConsentType.AUDIO_PROCESSING,
+                        properties.currentVersion(ConsentType.AUDIO_PROCESSING), processors.names()),
+                new ConsentRequirement(ConsentType.JOB_POSTING, properties.currentVersion(ConsentType.JOB_POSTING),
+                        processors.jobPostingNames()));
     }
 }

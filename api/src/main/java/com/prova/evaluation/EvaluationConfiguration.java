@@ -3,6 +3,9 @@ package com.prova.evaluation;
 import com.anthropic.client.AnthropicClient;
 import com.anthropic.client.okhttp.AnthropicOkHttpClient;
 import com.prova.analysis.ResultStore;
+import com.prova.jobposting.ClaudeJobQuestionGenerator;
+import com.prova.jobposting.JobQuestionGenerator;
+import com.prova.jobposting.MockJobQuestionGenerator;
 import java.time.Duration;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
@@ -29,6 +32,23 @@ public class EvaluationConfiguration {
         return switch (properties.provider()) {
             case "mock" -> new MockAnswerEvaluator();
             case "claude" -> claude(properties.claude(), results);
+            default -> throw new IllegalStateException("Unknown PROVA_EVALUATOR_PROVIDER: " + properties.provider());
+        };
+    }
+
+    @Bean
+    JobQuestionGenerator jobQuestionGenerator(EvaluatorProperties properties) {
+        return switch (properties.provider()) {
+            case "mock" -> new MockJobQuestionGenerator();
+            case "claude" -> {
+                var c = properties.claude();
+                if (c == null || c.apiKey() == null || c.apiKey().isBlank()) {
+                    throw new IllegalStateException("PROVA_EVALUATOR_PROVIDER=claude needs ANTHROPIC_API_KEY");
+                }
+                AnthropicClient client = AnthropicOkHttpClient.builder().apiKey(c.apiKey()).timeout(c.timeout())
+                        .build();
+                yield new ClaudeJobQuestionGenerator(client, c.model(), c.maxTokens(), c.fallbacks(), c.effort());
+            }
             default -> throw new IllegalStateException("Unknown PROVA_EVALUATOR_PROVIDER: " + properties.provider());
         };
     }

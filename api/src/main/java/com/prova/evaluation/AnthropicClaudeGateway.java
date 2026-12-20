@@ -40,7 +40,7 @@ public class AnthropicClaudeGateway implements ClaudeGateway {
     }
 
     /** Network trouble, timeouts, rate limits and server-side errors may pass; a bad key or request will not. */
-    static boolean isTransient(AnthropicException e) {
+    public static boolean isTransient(AnthropicException e) {
         return e instanceof AnthropicIoException || e instanceof AnthropicRetryableException
                 || e instanceof RateLimitException || e instanceof InternalServerException
                 || e instanceof OverloadedException || e instanceof ServiceUnavailableException

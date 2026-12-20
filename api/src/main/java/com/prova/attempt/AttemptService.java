@@ -200,7 +200,8 @@ public class AttemptService {
                 }
             }
             case INTERVIEW -> {
-                if (r.questionId() == null || !questions.existsById(r.questionId())) {
+                if (r.questionId() == null || !questions.findById(r.questionId())
+                        .filter(q -> q.getOwnerUserId() == null || q.getOwnerUserId().equals(userId)).isPresent()) {
                     throw ApiException.badRequest("UNKNOWN_QUESTION", "Unknown question");
                 }
             }

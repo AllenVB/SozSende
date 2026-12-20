@@ -45,6 +45,8 @@ export default function SettingsScreen() {
   const account = me.data;
   const audio = requirements.data?.find((r) => r.type === 'AUDIO_PROCESSING');
   const consented = hasCurrentConsent(account, audio);
+  const jobPosting = requirements.data?.find((r) => r.type === 'JOB_POSTING');
+  const jobConsented = hasCurrentConsent(account, jobPosting);
   const profile = account.profile;
 
   const share = async () => {
@@ -209,6 +211,17 @@ export default function SettingsScreen() {
         ) : (
           <Button label={tr.settings.giveConsent} variant="secondary" onPress={() => router.push('/consent')} />
         )}
+        {jobConsented ? (
+          <>
+            <Body>{tr.settings.jobConsentActive}</Body>
+            <Button
+              label={tr.settings.jobRevokeConsent}
+              variant="secondary"
+              disabled={revoke.isPending}
+              onPress={() => revoke.mutate('JOB_POSTING')}
+            />
+          </>
+        ) : null}
         <Button label={tr.settings.export} variant="secondary" disabled={busy} onPress={() => void share()} />
         <Button
           label={tr.settings.deleteRecordings}

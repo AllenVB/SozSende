@@ -7,6 +7,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { fetchAttempt, isFinal, POLL_INTERVAL_MS, useAttempt } from '../../api/attempts';
 import { hasCurrentConsent, useConsentRequirements, useMe } from '../../api/consents';
 import { useQuestions } from '../../api/content';
+import { useJobQuestions } from '../../api/jobQuestions';
 import type { Question } from '../../api/types';
 import { Body, Button, Card, EmptyState, ErrorState, Loading, Screen, Title } from '../../components/ui';
 import { LimitAction } from '../../components/LimitAction';
@@ -320,10 +321,14 @@ function Session({ questions }: { questions: Question[] }) {
 }
 
 export default function InterviewScreen() {
-  const { questionId } = useLocalSearchParams<{ questionId?: string }>();
+  const { questionId, set } = useLocalSearchParams<{ questionId?: string; set?: string }>();
+  const jobSet = set === 'job';
   const me = useMe();
   const requirements = useConsentRequirements();
-  const all = useQuestions(null);
+  const bank = useQuestions(null);
+  const jobQuestions = useJobQuestions(true);
+  // The job set is the newest posting's questions, already in order; the bank is the default.
+  const all = jobSet ? jobQuestions : bank;
   const [seed] = useState(() => Math.floor(Math.random() * 2 ** 31));
   const role = me.data?.profile?.targetRole ?? null;
   const level = me.data?.profile?.experienceLevel ?? null;
@@ -332,8 +337,9 @@ export default function InterviewScreen() {
   const questions = useMemo(() => {
     if (!all.data) return [];
     if (questionId) return all.data.filter((q) => q.id === questionId);
+    if (jobSet) return all.data;
     return pickQuestions(all.data, role, level, seededRandom(seed));
-  }, [all.data, role, level, questionId, seed]);
+  }, [all.data, role, level, questionId, seed, jobSet]);
 
   if (me.isPending || requirements.isPending || all.isPending) return <Screen><Loading /></Screen>;
   if (all.isError || me.isError) {
