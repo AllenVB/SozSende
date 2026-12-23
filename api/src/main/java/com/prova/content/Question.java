@@ -32,6 +32,9 @@ public class Question {
     @Column(name = "prep_seconds")
     private int prepSeconds;
 
+    @Column(name = "owner_user_id", insertable = false, updatable = false)
+    private java.util.UUID ownerUserId;
+
     @Column(name = "review_status")
     private String reviewStatus;
 }

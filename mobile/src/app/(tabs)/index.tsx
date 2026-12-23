@@ -46,6 +46,11 @@ export default function HomeScreen() {
           <Button label={tr.home.levelTestCta} variant="secondary" onPress={() => router.push('/level-test')} />
         ) : null}
       </Card>
+      <Card>
+        <Body>{tr.jobPosting.homeTitle}</Body>
+        <Body muted>{tr.jobPosting.homeBody}</Body>
+        <Button label={tr.jobPosting.homeCta} variant="secondary" onPress={() => router.push('/job-posting')} />
+      </Card>
       {progress.data ? (
         <Body muted>{progress.data.practicedToday ? tr.streak.today : tr.streak.days(progress.data.streak)}</Body>
       ) : null}

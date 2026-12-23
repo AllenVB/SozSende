@@ -82,6 +82,7 @@ prova:
     # Bump when the consent text in the app changes; users must consent again.
     versions:
       AUDIO_PROCESSING: "2026-12-v2"
+      JOB_POSTING: "2026-12-v1"
   storage:
     endpoint: ${PROVA_S3_ENDPOINT:http://localhost:9000}
     public-endpoint: ${PROVA_S3_PUBLIC_ENDPOINT:http://localhost:9000}
