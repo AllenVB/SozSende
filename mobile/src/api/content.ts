@@ -23,7 +23,12 @@ export function useQuestions(role: Role | null | undefined) {
   });
 }
 
+/** One question by id: from the bank or the user's own (job posting, follow-up). */
 export function useQuestion(id: string | undefined) {
-  const query = useQuestions(null);
-  return { ...query, data: query.data?.find((q) => q.id === id) };
+  return useQuery({
+    queryKey: ['question', id],
+    queryFn: () => apiFetch<Question>(`/v1/questions/${encodeURIComponent(id as string)}`),
+    enabled: id !== undefined,
+    staleTime: 60 * 60 * 1000,
+  });
 }

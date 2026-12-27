@@ -117,7 +117,7 @@ public final class CalibrationCli {
             case "azure" -> new AzureSpeechToText(new SttProperties("azure", "tr-TR",
                     new SttProperties.Azure(require(env, "AZURE_SPEECH_KEY"),
                             env.getOrDefault("AZURE_SPEECH_REGION", "westeurope"), env.get("AZURE_SPEECH_ENDPOINT"),
-                            "2024-11-15", Duration.ofSeconds(60), 0.36)), json);
+                            "2024-11-15", Duration.ofSeconds(60), 0.36, List.of())), json);
             default -> throw new IllegalArgumentException("Unknown PROVA_STT_PROVIDER: " + provider);
         };
     }

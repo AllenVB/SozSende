@@ -77,8 +77,8 @@ public class JobPostingService {
             String id = "u-" + UUID.randomUUID().toString().replace("-", "").substring(0, 20);
             jdbc.sql("""
                     insert into questions (id, role, difficulty, text, expected_points, prep_seconds, review_status,
-                      owner_user_id, batch_id, position, created_at)
-                    values (:id, :role, 2, :text, cast(:points as jsonb), :prep, :status, :owner, :batch, :position, :now)
+                      owner_user_id, source, batch_id, position, created_at)
+                    values (:id, :role, 2, :text, cast(:points as jsonb), :prep, :status, :owner, 'JOB_POSTING', :batch, :position, :now)
                     """)
                     .param("id", id).param("role", role).param("text", q.text())
                     .param("points", json.writeValueAsString(q.expectedPoints())).param("prep", PREP_SECONDS)
@@ -93,9 +93,9 @@ public class JobPostingService {
     public List<QuestionDto> list(UUID userId, boolean latestPostingOnly) {
         return jdbc.sql("""
                 select id, role, difficulty, text, expected_points::text as points, prep_seconds, review_status
-                from questions q where owner_user_id = :owner
+                from questions q where owner_user_id = :owner and source = 'JOB_POSTING'
                   and (not :latestOnly or batch_id = (select batch_id from questions
-                       where owner_user_id = :owner order by created_at desc limit 1))
+                       where owner_user_id = :owner and source = 'JOB_POSTING' order by created_at desc limit 1))
                 order by created_at desc, position limit :limit
                 """).param("owner", userId).param("latestOnly", latestPostingOnly).param("limit", LIST_LIMIT)
                 .query((rs, i) -> new QuestionDto(rs.getString("id"), rs.getString("role"), rs.getInt("difficulty"),
@@ -106,7 +106,8 @@ public class JobPostingService {
     }
 
     private int countSince(UUID userId, Instant since) {
-        return jdbc.sql("select count(distinct batch_id) from questions where owner_user_id = :owner and created_at >= :since")
+        return jdbc.sql("select count(distinct batch_id) from questions where owner_user_id = :owner and source = 'JOB_POSTING' "
+                + "and created_at >= :since")
                 .param("owner", userId).param("since", java.sql.Timestamp.from(since)).query(Integer.class).single();
     }
 

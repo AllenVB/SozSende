@@ -105,6 +105,12 @@ public class AnalysisPipeline {
 
             EvaluationResult evaluation = null;
             if (plan.evaluateContent()) {
+                // Saved before the slow content evaluation: the interviewer's follow-up only needs the text.
+                tx.executeWithoutResult(s -> {
+                    if (attempts.existsById(attempt.getId())) {
+                        results.saveTranscript(attempt.getId(), transcript);
+                    }
+                });
                 queue.stage(job.id(), "EVALUATING");
                 evaluation = evaluator.evaluate(new EvaluationRequest(attempt.getId(), plan.role(), plan.level(),
                         plan.question(), transcript.text())).map(e -> EvidenceFilter.apply(e, transcript.text()))

@@ -50,6 +50,8 @@ public class ConsentController {
                 new ConsentRequirement(ConsentType.AUDIO_PROCESSING,
                         properties.currentVersion(ConsentType.AUDIO_PROCESSING), processors.names()),
                 new ConsentRequirement(ConsentType.JOB_POSTING, properties.currentVersion(ConsentType.JOB_POSTING),
-                        processors.jobPostingNames()));
+                        processors.jobPostingNames()),
+                new ConsentRequirement(ConsentType.FOLLOW_UP, properties.currentVersion(ConsentType.FOLLOW_UP),
+                        processors.followUpNames()));
     }
 }

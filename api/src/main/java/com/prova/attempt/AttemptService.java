@@ -15,6 +15,7 @@ import com.prova.content.QuestionRepository;
 import com.prova.content.ReadingTextRepository;
 import com.prova.subscription.SubscriptionProperties;
 import com.prova.subscription.SubscriptionService;
+import com.prova.followup.FollowUpStore;
 import com.prova.storage.ObjectStorage;
 import com.prova.storage.StorageProperties;
 import com.prova.user.User;
@@ -64,6 +65,7 @@ public class AttemptService {
     private final Clock clock;
     private final SubscriptionService subscriptions;
     private final SubscriptionProperties subscriptionProperties;
+    private final FollowUpStore followUps;
 
     /** Creates an attempt and a presigned upload URL. Same idempotency key → same attempt. */
     @Transactional
@@ -166,6 +168,8 @@ public class AttemptService {
             storage.delete(attempt.getAudioKey());
         }
         attempts.delete(attempt);
+        attempts.flush();
+        followUps.deleteOrphans(userId);
     }
 
     private Attempt owned(UUID userId, UUID attemptId) {
@@ -173,10 +177,22 @@ public class AttemptService {
         return attempts.findByIdAndUserId(attemptId, userId).orElseThrow(() -> ApiException.notFound("Attempt"));
     }
 
+    /** Whether one more recording could be analysed right now. */
+    @Transactional(readOnly = true)
+    public boolean hasQuota(UUID userId) {
+        return quotaProblem(userId).isEmpty();
+    }
+
     private void enforceQuota(UUID userId) {
+        quotaProblem(userId).ifPresent(problem -> {
+            throw problem;
+        });
+    }
+
+    private Optional<ApiException> quotaProblem(UUID userId) {
         User user = users.findById(userId).orElseThrow(() -> ApiException.notFound("User"));
         if (user.isGuest() && attempts.countByUserIdAndStatusIn(userId, COUNTED) >= properties.guestScoredAttempts()) {
-            throw ApiException.forbidden("ACCOUNT_REQUIRED", "Create an account to continue practising");
+            return Optional.of(ApiException.forbidden("ACCOUNT_REQUIRED", "Create an account to continue practising"));
         }
         Instant startOfDay = LocalDate.now(clock.withZone(properties.zone())).atStartOfDay(properties.zone())
                 .toInstant();
@@ -185,11 +201,12 @@ public class AttemptService {
         // The free plan's limit; subscribers only meet the abuse limit (SPEC phase 5).
         int freeLimit = subscriptionProperties.freeDailyAnalyses();
         if (!premium && freeLimit < properties.dailyAnalysisLimit() && today >= freeLimit) {
-            throw ApiException.forbidden("FREE_LIMIT", "The free plan's daily limit is reached");
+            return Optional.of(ApiException.forbidden("FREE_LIMIT", "The free plan's daily limit is reached"));
         }
         if (today >= properties.dailyAnalysisLimit()) {
-            throw ApiException.tooManyRequests("DAILY_LIMIT", "Daily analysis limit reached");
+            return Optional.of(ApiException.tooManyRequests("DAILY_LIMIT", "Daily analysis limit reached"));
         }
+        return Optional.empty();
     }
 
     private void validateTarget(UUID userId, CreateAttemptRequest r) {

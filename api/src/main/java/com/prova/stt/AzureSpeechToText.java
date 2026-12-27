@@ -64,7 +64,7 @@ public class AzureSpeechToText implements SpeechToTextProvider {
         body.add("audio", new HttpEntity<>(new FileSystemResource(request.wav()), audioHeaders));
         HttpHeaders definitionHeaders = new HttpHeaders();
         definitionHeaders.setContentType(MediaType.APPLICATION_JSON);
-        body.add("definition", new HttpEntity<>(json.writeValueAsString(Map.of("locales", List.of(locale))),
+        body.add("definition", new HttpEntity<>(json.writeValueAsString(definition(request.hintText())),
                 definitionHeaders));
         String raw;
         try {
@@ -81,6 +81,18 @@ public class AzureSpeechToText implements SpeechToTextProvider {
             throw new IOException("Azure transcription failed: " + e.getClass().getSimpleName(), e);
         }
         return parse(raw == null ? "{}" : raw, json, id());
+    }
+
+    /**
+     * Phrase biasing is for free speech only: in a reading exercise it would hide the misreadings that are
+     * being scored.
+     */
+    Map<String, Object> definition(String expectedText) {
+        List<String> phrases = azure.phrases();
+        if (expectedText != null || phrases == null || phrases.isEmpty()) {
+            return Map.of("locales", List.of(locale));
+        }
+        return Map.of("locales", List.of(locale), "phraseList", Map.of("phrases", phrases));
     }
 
     static Transcript parse(String raw, JsonMapper json, String providerId) {
