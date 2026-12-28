@@ -156,6 +156,15 @@ public class AccountService {
                     row.put("reviewAt", rs.getObject(4) == null ? null : rs.getObject(4).toString());
                     return row;
                 }).list());
+        out.put("deletedUsage", jdbc.sql("""
+                select day, analyses, free_follow_ups from deleted_usage where user_id = :id order by day
+                """).param("id", userId).query((rs, i) -> {
+                    Map<String, Object> row = new LinkedHashMap<>();
+                    row.put("day", rs.getString(1));
+                    row.put("analyses", rs.getInt(2));
+                    row.put("freeFollowUps", rs.getInt(3));
+                    return row;
+                }).list());
         out.put("subscription", jdbc.sql("select plan, status, expires_at from subscriptions where user_id = :id")
                 .param("id", userId).query((rs, i) -> {
                     Map<String, Object> row = new LinkedHashMap<>();

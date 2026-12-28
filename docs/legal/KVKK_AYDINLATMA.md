@@ -45,6 +45,7 @@ Yurt dışına aktarım KVKK md. 9 kapsamında [hukukçu: açık rıza / standar
 
 - Ham ses kaydı: **30 gün** sonra otomatik silinir; daha önce tek tek veya topluca silebilirsiniz.
 - Metin, puan ve ilerleme: hesabınız silinene kadar.
+- Sildiğiniz denemelerin günlük analiz sayısı (içerik olmadan, kullanım sınırı için): hesabınız silinene kadar.
 - Hesap silindiğinde: tüm deneme, puan, metin ve depodaki ses kayıtları silinir. [Hukukçu: yasal saklama gereken kayıtlar varsa süreleri.]
 - E-posta doğrulama kodları: kısa süreli (10 dakika geçerlilik).
 

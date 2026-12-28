@@ -187,7 +187,7 @@ export const tr = {
     turnOff: 'Sesli görüşmeyi kapat',
     hint: 'Cevabın bitince kayıt kendiliğinden gönderilir ve görüşmeci cevabına göre sesli bir takip sorusu sorar.',
     activeHint:
-      'Yaklaşık 2,5 saniye sustuğunda cevabın bitmiş sayılır. Her takip sorusu günlük analiz hakkından bir tane kullanır.',
+      'Yaklaşık 2,5 saniye sustuğunda cevabın bitmiş sayılır. Takip soruları ücretsiz günlük hakkından düşmez.',
     thinking: 'Görüşmeci cevabını dinledi, düşünüyor…',
     asking: 'Görüşmeci konuşuyor',
     answerNow: 'Hemen cevapla',
@@ -415,7 +415,8 @@ export const tr = {
     stopPlayback: 'Durdur',
     delete: 'Bu denemeyi sil',
     deleteConfirmTitle: 'Deneme silinsin mi?',
-    deleteConfirmBody: 'Puan, metin ve ses kaydı kalıcı olarak silinir. Bu geri alınamaz.',
+    deleteConfirmBody:
+      'Puan, metin ve ses kaydı kalıcı olarak silinir. Bu geri alınamaz. Kullandığın analiz hakkı geri gelmez.',
     deleteConfirm: 'Sil',
     again: 'Tekrar oku',
   },

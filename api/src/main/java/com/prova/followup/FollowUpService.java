@@ -78,7 +78,7 @@ public class FollowUpService {
         }
         FollowUpStore.Asked asked = store.asked(attempt.getQuestionId());
         // Without quota the answer to the follow-up could not be analysed, so it is not asked at all.
-        if (asked.depth() >= properties.maxDepth() || !attemptService.hasQuota(userId)) {
+        if (asked.depth() >= properties.maxDepth() || !attemptService.canAnswerFollowUp(userId)) {
             return FollowUp.of(Status.NONE);
         }
         if (!store.claim(attemptId, GENERATING, clock.instant())) {

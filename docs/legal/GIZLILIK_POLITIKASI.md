@@ -20,7 +20,7 @@ Uygulamayı çalıştırmak, kayıtlarını puanlamak, ders önermek, ilerlemeni
 Microsoft Azure AI Speech (yazıya dökme), Anthropic Claude (cevap içeriği değerlendirme), RevenueCat ve Apple (abonelik), Sentry (hata raporu), barındırma sağlayıcımız [ad]. Yapay zekâ ve konuşma tanıma sağlayıcılarına gönderim **yalnızca açık rızanla** yapılır ve rızayı istediğin an geri alabilirsin. Sağlayıcıların verini kendi modellerini eğitmek için kullanmaması sözleşmeyle [sağlanacak/sağlanmıştır — hukukçu + sağlayıcı koşulları kontrol edilecek].
 
 ## Ne kadar saklıyoruz
-Ham ses: 30 gün. Metin, puan, ilerleme: hesabını silene kadar. Hesap silindiğinde depodaki ses kayıtları dahil tüm verilerin silinir.
+Ham ses: 30 gün. Metin, puan, ilerleme: hesabını silene kadar. Bir denemeyi sildiğinde içeriği silinir; yalnızca o gün kaç analiz kullandığının sayısı, hesabını silene kadar kalır. Hesap silindiğinde depodaki ses kayıtları dahil tüm verilerin silinir.
 
 ## Haklarına nasıl ulaşırsın
 Ayarlar'da: Verilerimi indir · Kayıtlarımı sil · Ses işleme onayını geri çek · Hesabımı ve tüm verilerimi sil. Bir aboneliğin varsa hesabı silmek ödemeyi durdurmaz; aboneliği App Store hesap ayarlarından iptal etmelisin. Diğer sorular: [e-posta].

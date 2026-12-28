@@ -66,6 +66,7 @@ public class AttemptService {
     private final SubscriptionService subscriptions;
     private final SubscriptionProperties subscriptionProperties;
     private final FollowUpStore followUps;
+    private final DeletedUsageStore deletedUsage;
 
     /** Creates an attempt and a presigned upload URL. Same idempotency key → same attempt. */
     @Transactional
@@ -99,7 +100,9 @@ public class AttemptService {
             return summary(attempt, null);
         }
         consents.requireActive(userId, ConsentType.AUDIO_PROCESSING);
-        enforceQuota(userId);
+        quotaProblem(userId, isFreeFollowUp(attempt)).ifPresent(problem -> {
+            throw problem;
+        });
         long uploaded = storage.size(attempt.getAudioKey());
         if (uploaded < 0) {
             throw ApiException.conflict("AUDIO_NOT_UPLOADED", "Recording has not been uploaded yet");
@@ -160,15 +163,21 @@ public class AttemptService {
         return new Page(items.stream().map(a -> summary(a, totals.get(a.getId()))).toList(), next);
     }
 
-    /** Deletes the attempt, its results and its recording (SPEC 8). */
+    /** Deletes the attempt, its results and its recording (SPEC 8); the analysis it used stays used. */
     @Transactional
     public void delete(UUID userId, UUID attemptId) {
         Attempt attempt = owned(userId, attemptId);
         if (attempt.getAudioKey() != null) {
             storage.delete(attempt.getAudioKey());
         }
+        boolean counted = COUNTED.contains(attempt.getStatus());
+        boolean free = counted && attempt.getQuestionId() != null
+                && followUps.releaseFreeAnswer(attemptId, attempt.getQuestionId(), COUNTED);
         attempts.delete(attempt);
         attempts.flush();
+        if (counted) {
+            deletedUsage.add(userId, LocalDate.ofInstant(attempt.getSubmittedAt(), properties.zone()), free);
+        }
         followUps.deleteOrphans(userId);
     }
 
@@ -177,30 +186,34 @@ public class AttemptService {
         return attempts.findByIdAndUserId(attemptId, userId).orElseThrow(() -> ApiException.notFound("Attempt"));
     }
 
-    /** Whether one more recording could be analysed right now. */
+    /** Whether the answer to a new follow-up question could be analysed right now. */
     @Transactional(readOnly = true)
-    public boolean hasQuota(UUID userId) {
-        return quotaProblem(userId).isEmpty();
+    public boolean canAnswerFollowUp(UUID userId) {
+        return quotaProblem(userId, true).isEmpty();
     }
 
-    private void enforceQuota(UUID userId) {
-        quotaProblem(userId).ifPresent(problem -> {
-            throw problem;
-        });
+    /** Only the first answer is free; otherwise one follow-up could be retaken past the free plan's limit. */
+    private boolean isFreeFollowUp(Attempt attempt) {
+        return attempt.getQuestionId() != null
+                && followUps.isUnanswered(attempt.getUserId(), attempt.getQuestionId(), COUNTED);
     }
 
-    private Optional<ApiException> quotaProblem(UUID userId) {
+    private Optional<ApiException> quotaProblem(UUID userId, boolean freeFollowUp) {
         User user = users.findById(userId).orElseThrow(() -> ApiException.notFound("User"));
-        if (user.isGuest() && attempts.countByUserIdAndStatusIn(userId, COUNTED) >= properties.guestScoredAttempts()) {
+        if (user.isGuest() && attempts.countByUserIdAndStatusIn(userId, COUNTED) + deletedUsage.total(userId)
+                >= properties.guestScoredAttempts()) {
             return Optional.of(ApiException.forbidden("ACCOUNT_REQUIRED", "Create an account to continue practising"));
         }
-        Instant startOfDay = LocalDate.now(clock.withZone(properties.zone())).atStartOfDay(properties.zone())
-                .toInstant();
-        long today = attempts.countByUserIdAndStatusInAndSubmittedAtGreaterThanEqual(userId, COUNTED, startOfDay);
+        LocalDate day = LocalDate.now(clock.withZone(properties.zone()));
+        Instant startOfDay = day.atStartOfDay(properties.zone()).toInstant();
+        DeletedUsageStore.Usage deleted = deletedUsage.on(userId, day);
+        long today = deleted.analyses()
+                + attempts.countByUserIdAndStatusInAndSubmittedAtGreaterThanEqual(userId, COUNTED, startOfDay);
         boolean premium = subscriptions.isPremium(userId);
-        // The free plan's limit; subscribers only meet the abuse limit (SPEC phase 5).
+        // The free plan's limit, which follow-ups do not use up; subscribers only meet the abuse limit (SPEC phase 5).
         int freeLimit = subscriptionProperties.freeDailyAnalyses();
-        if (!premium && freeLimit < properties.dailyAnalysisLimit() && today >= freeLimit) {
+        long free = deleted.freeFollowUps() + followUps.freeAnswersSince(userId, startOfDay, COUNTED);
+        if (!premium && !freeFollowUp && freeLimit < properties.dailyAnalysisLimit() && today - free >= freeLimit) {
             return Optional.of(ApiException.forbidden("FREE_LIMIT", "The free plan's daily limit is reached"));
         }
         if (today >= properties.dailyAnalysisLimit()) {
