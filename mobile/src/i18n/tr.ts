@@ -415,7 +415,8 @@ export const tr = {
     stopPlayback: 'Durdur',
     delete: 'Bu denemeyi sil',
     deleteConfirmTitle: 'Deneme silinsin mi?',
-    deleteConfirmBody: 'Puan, metin ve ses kaydı kalıcı olarak silinir. Bu geri alınamaz.',
+    deleteConfirmBody:
+      'Puan, metin ve ses kaydı kalıcı olarak silinir. Bu geri alınamaz. Kullandığın analiz hakkı geri gelmez.',
     deleteConfirm: 'Sil',
     again: 'Tekrar oku',
   },

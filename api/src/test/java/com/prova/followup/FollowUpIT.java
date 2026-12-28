@@ -307,4 +307,70 @@ class FollowUpIT {
 
         assertThat(followUp(token, attempt).get("status").asString()).isEqualTo("NONE");
     }
+
+    @Test
+    void shouldNotGiveAnalysesBackWhenAttemptsAreDeleted() {
+        String token = member();
+        usedToday(token, subscription.freeDailyAnalyses() - 1);
+        String attempt = answer(token, QUESTION);
+
+        api.delete(token, "/v1/attempts/" + attempt);
+
+        assertThat(submit(token, QUESTION).body().get("code").asString()).isEqualTo("FREE_LIMIT");
+        assertThat(api.get(token, "/v1/me/export").body().get("deletedUsage").get(0).get("analyses").asInt()).isOne();
+    }
+
+    @Test
+    void shouldNotGiveGuestsAnalysesBackWhenAttemptsAreDeleted() {
+        String token = guest();
+        for (int i = 0; i < limits.guestScoredAttempts(); i++) {
+            api.delete(token, "/v1/attempts/" + answer(token, QUESTION));
+        }
+
+        assertThat(submit(token, QUESTION).body().get("code").asString()).isEqualTo("ACCOUNT_REQUIRED");
+    }
+
+    @Test
+    void shouldKeepADeletedFollowUpAnswerFreeButNotTheNextOne() {
+        String token = member();
+        usedToday(token, subscription.freeDailyAnalyses() - 2);
+        String question = followUp(token, answer(token, QUESTION)).get("question").get("id").asString();
+        api.delete(token, "/v1/attempts/" + answer(token, question));
+
+        // One analysis is left: the deleted answer was free, the one that replaces it is not.
+        answer(token, question);
+
+        assertThat(submit(token, question).body().get("code").asString()).isEqualTo("FREE_LIMIT");
+    }
+
+    @Test
+    void shouldNotCountDeletedRecordingsThatWereNeverAnalysed() {
+        String token = member();
+        usedToday(token, subscription.freeDailyAnalyses() - 1);
+        String silent = flows.completeAttempt(token, "INTERVIEW", "questionId", QUESTION,
+                TestAudio.builder().silence(20_000).wav()).get("attempt").get("id").asString();
+
+        api.delete(token, "/v1/attempts/" + silent);
+
+        assertThat(submit(token, QUESTION).status()).isEqualTo(202);
+    }
+
+    @Test
+    void shouldMoveFollowUpsAndDeletedUsageWhenAGuestSignsInToAnExistingAccount() {
+        String subject = "mock:merge-" + UUID.randomUUID();
+        String account = consenting(api.post(null, "/v1/auth/apple", Map.of("identityToken", subject)).body()
+                .get("accessToken").asString());
+        String guest = guest();
+        String first = answer(guest, QUESTION);
+        String question = followUp(guest, first).get("question").get("id").asString();
+        answer(guest, question);
+        api.delete(guest, "/v1/attempts/" + first);
+
+        ApiClient.Response merged = api.post(guest, "/v1/auth/apple", Map.of("identityToken", subject));
+
+        assertThat(merged.status()).as("%s", merged.body()).isEqualTo(200);
+        assertThat(api.get(account, "/v1/questions/" + question).status()).isEqualTo(200);
+        usedToday(account, subscription.freeDailyAnalyses() - 1);
+        assertThat(submit(account, QUESTION).body().get("code").asString()).isEqualTo("FREE_LIMIT");
+    }
 }

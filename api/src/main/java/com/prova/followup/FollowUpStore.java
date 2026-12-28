@@ -103,7 +103,8 @@ public class FollowUpStore {
     public boolean isUnanswered(UUID userId, String questionId, Collection<AttemptStatus> counted) {
         return jdbc.sql("""
                 select exists (select 1 from questions q
-                    where q.id = :question and q.owner_user_id = :user and q.source = 'FOLLOW_UP')
+                    where q.id = :question and q.owner_user_id = :user and q.source = 'FOLLOW_UP'
+                      and not q.free_answer_deleted)
                   and not exists (select 1 from attempts a
                     where a.question_id = :question and a.user_id = :user and a.status in (:counted))
                 """).param("question", questionId).param("user", userId).param("counted", names(counted))
@@ -116,11 +117,27 @@ public class FollowUpStore {
                 select count(*) from (
                   select min(a.submitted_at) as first_answer from attempts a
                   join questions q on q.id = a.question_id and q.source = 'FOLLOW_UP'
+                    and not q.free_answer_deleted
                   where a.user_id = :user and a.status in (:counted)
                   group by a.question_id) firsts
                 where first_answer >= :from
                 """).param("user", userId).param("counted", names(counted)).param("from", Timestamp.from(from))
                 .query(Long.class).single();
+    }
+
+    /**
+     * Call before deleting an answer. True when it is the free one: the question is marked so that neither the
+     * remaining nor a new answer becomes free in its place.
+     */
+    public boolean releaseFreeAnswer(UUID attemptId, String questionId, Collection<AttemptStatus> counted) {
+        return jdbc.sql("""
+                update questions set free_answer_deleted = true
+                where id = :question and source = 'FOLLOW_UP' and not free_answer_deleted
+                  and :attempt = (select a.id from attempts a
+                    where a.question_id = :question and a.status in (:counted)
+                    order by a.submitted_at, a.id limit 1)
+                """).param("question", questionId).param("attempt", attemptId).param("counted", names(counted))
+                .update() == 1;
     }
 
     private static List<String> names(Collection<AttemptStatus> statuses) {

@@ -70,12 +70,20 @@ public class AuthService {
         return users.save(created);
     }
 
-    /** Moves a guest's attempts, consents, profile and lesson progress to an existing account. */
+    /** Moves a guest's attempts, own questions, usage, consents, profile and lesson progress to an existing account. */
     private void mergeGuest(User guest, User target) {
         var ids = new java.util.HashMap<String, Object>();
         ids.put("guest", guest.getId());
         ids.put("target", target.getId());
         jdbc.sql("update attempts set user_id = :target where user_id = :guest").params(ids).update();
+        // The moved attempts refer to these, so they must not be deleted with the guest.
+        jdbc.sql("update questions set owner_user_id = :target where owner_user_id = :guest").params(ids).update();
+        jdbc.sql("""
+                insert into deleted_usage (user_id, day, analyses, free_follow_ups)
+                select :target, day, analyses, free_follow_ups from deleted_usage where user_id = :guest
+                on conflict (user_id, day) do update set analyses = deleted_usage.analyses + excluded.analyses,
+                  free_follow_ups = deleted_usage.free_follow_ups + excluded.free_follow_ups
+                """).params(ids).update();
         jdbc.sql("update consents set user_id = :target where user_id = :guest").params(ids).update();
         jdbc.sql("""
                 update profiles set user_id = :target where user_id = :guest
