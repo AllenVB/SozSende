@@ -1,21 +1,23 @@
 import { useQueries, useQueryClient } from '@tanstack/react-query';
 import { File } from 'expo-file-system';
-import * as Speech from 'expo-speech';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { fetchAttempt, isFinal, POLL_INTERVAL_MS, useAttempt } from '../../api/attempts';
 import { hasCurrentConsent, useConsentRequirements, useMe } from '../../api/consents';
-import { useQuestions } from '../../api/content';
+import { useQuestion, useQuestions } from '../../api/content';
+import { waitForFollowUp } from '../../api/followUp';
 import { useJobQuestions } from '../../api/jobQuestions';
 import type { Question } from '../../api/types';
 import { Body, Button, Card, EmptyState, ErrorState, Loading, Screen, Title } from '../../components/ui';
 import { LimitAction } from '../../components/LimitAction';
+import { VoiceModeCard } from '../../components/VoiceModeCard';
 import { tr } from '../../i18n/tr';
 import { summarizeCamera, type CameraSummary, type FaceSample } from '../../lib/camera';
 import { failureText, fixText, newIdempotencyKey, newSessionId, seededRandom } from '../../lib/feedback';
 import { average, MAX_ANSWER_MS, pickQuestions } from '../../lib/interview';
 import { useRecorder, type Finished } from '../../lib/useRecorder';
+import { speak, stopSpeaking } from '../../lib/voice';
 import { useUploads } from '../../state/uploads';
 import { spacing, useTheme } from '../../theme/theme';
 import { FaceCamera, faceTrackingAvailable, requestCameraPermission } from '../../../modules/prova-face';
@@ -50,7 +52,14 @@ function AnswerScore({ answer }: { answer: Answer }) {
   );
 }
 
-function Summary({ questions, answers }: { questions: Question[]; answers: Answer[] }) {
+/** Follow-ups that were asked, by the id of the main question they belong to. */
+type FollowUps = Record<string, Question[]>;
+
+function Summary({ main, followUps, answers }: { main: Question[]; followUps: FollowUps; answers: Answer[] }) {
+  const questions = main.flatMap((q, i) => [
+    { ...q, label: tr.interview.questionLabel(i + 1) },
+    ...(followUps[q.id] ?? []).map((f) => ({ ...f, label: tr.voice.followUpLabel })),
+  ]);
   const sent = answers.filter((a): a is Answer & { attemptId: string } => a.attemptId !== null);
   const results = useQueries({
     queries: sent.map((a) => ({
@@ -69,11 +78,11 @@ function Summary({ questions, answers }: { questions: Question[]; answers: Answe
     <>
       <Title>{tr.interview.summaryTitle}</Title>
       {avg !== null ? <Body>{tr.interview.summaryAverage(avg.toLocaleString('tr-TR'))}</Body> : null}
-      {questions.map((q, i) => {
+      {questions.map((q) => {
         const total = totalOf(q.id);
         return (
           <Card key={q.id}>
-            <Body muted>{tr.interview.questionLabel(i + 1)}</Body>
+            <Body muted>{q.label}</Body>
             <Body>{q.text}</Body>
             <Body>{total !== null ? total.toLocaleString('tr-TR') : tr.interview.pendingScore}</Body>
           </Card>
@@ -84,7 +93,8 @@ function Summary({ questions, answers }: { questions: Question[]; answers: Answe
   );
 }
 
-type Phase = 'prep' | 'answer' | 'review' | 'sent';
+/** thinking and asking exist only in the spoken interview: waiting for, then hearing, the interviewer. */
+type Phase = 'prep' | 'answer' | 'review' | 'sent' | 'thinking' | 'asking';
 
 function deleteTake(take: Finished | null): void {
   if (!take) return;
@@ -103,7 +113,15 @@ function Session({ questions }: { questions: Question[] }) {
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [sending, setSending] = useState(false);
   const [finished, setFinished] = useState(false);
-  const question = questions[index];
+  const [voice, setVoice] = useState(false);
+  const [followUp, setFollowUp] = useState<Question | null>(null);
+  const [followUps, setFollowUps] = useState<FollowUps>({});
+  const [repeated, setRepeated] = useState(false);
+  const [prepPaused, setPrepPaused] = useState(false);
+  const mainQuestion = questions[index];
+  const question = followUp ?? mainQuestion;
+  // Every spoken turn holds the number it started with; leaving or stopping raises it and ends the turn.
+  const turn = useRef(0);
   const [prepEndsAt, setPrepEndsAt] = useState(() => Date.now() + (questions[0]?.prepSeconds ?? 0) * 1000);
   const [now, setNow] = useState(() => Date.now());
   // Optional camera (SPEC phase 4): samples stay in memory; only the summary ratios are sent.
@@ -113,18 +131,27 @@ function Session({ questions }: { questions: Question[] }) {
   const samples = useRef<FaceSample[]>([]);
   const recordingRef = useRef(false);
 
+  /** Set while the spoken interview is on: sends without the review step. */
+  const spokenSend = useRef<((t: Finished, camera: CameraSummary | null) => Promise<void>) | null>(null);
+
   const onFinished = useCallback((t: Finished) => {
     recordingRef.current = false;
-    setCameraSummary(summarizeCamera(samples.current));
+    const summary = summarizeCamera(samples.current);
+    setCameraSummary(summary);
     samples.current = [];
     setTake(t);
-    setPhase('review');
+    if (spokenSend.current) {
+      setPhase('thinking');
+      void spokenSend.current(t, summary);
+    } else {
+      setPhase('review');
+    }
   }, []);
-  const recorder = useRecorder(MAX_ANSWER_MS, onFinished);
+  const recorder = useRecorder(MAX_ANSWER_MS, onFinished, voice);
   const startRecording = recorder.start;
 
   const beginAnswer = useCallback(() => {
-    void Speech.stop();
+    stopSpeaking();
     samples.current = [];
     setCameraSummary(null);
     setPhase('answer');
@@ -148,7 +175,7 @@ function Session({ questions }: { questions: Question[] }) {
 
   // Thinking time counts down, then recording starts by itself (SPEC 3.3).
   useEffect(() => {
-    if (phase !== 'prep') return undefined;
+    if (phase !== 'prep' || prepPaused) return undefined;
     const timer = setInterval(() => {
       const t = Date.now();
       if (t >= prepEndsAt) {
@@ -159,13 +186,15 @@ function Session({ questions }: { questions: Question[] }) {
       }
     }, 250);
     return () => clearInterval(timer);
-  }, [phase, prepEndsAt, beginAnswer]);
+  }, [phase, prepPaused, prepEndsAt, beginAnswer]);
 
-  useEffect(() => () => void Speech.stop(), []);
-
-  if (!question) return <EmptyState message={tr.interview.noQuestions} />;
-
-  if (finished) return <Summary questions={questions} answers={answers} />;
+  useEffect(
+    () => () => {
+      turn.current++;
+      stopSpeaking();
+    },
+    [],
+  );
 
   const rerecord = () => {
     deleteTake(take);
@@ -173,8 +202,8 @@ function Session({ questions }: { questions: Question[] }) {
     beginAnswer();
   };
 
-  const send = async () => {
-    if (!take) return;
+  const send = async (t: Finished, camera: CameraSummary | null): Promise<Answer | null> => {
+    if (!question) return null;
     setSending(true);
     try {
       const outcome = await enqueue({
@@ -182,10 +211,10 @@ function Session({ questions }: { questions: Question[] }) {
         type: 'INTERVIEW',
         questionId: question.id,
         sessionId,
-        durationMs: take.durationMs,
+        durationMs: t.durationMs,
         cameraEnabled: cameraOn,
-        camera: cameraOn ? (cameraSummary ?? undefined) : undefined,
-        fileUri: take.fileUri,
+        camera: cameraOn ? (camera ?? undefined) : undefined,
+        fileUri: t.fileUri,
         createdAt: new Date().toISOString(),
       });
       const answer: Answer = {
@@ -200,25 +229,99 @@ function Session({ questions }: { questions: Question[] }) {
       };
       setAnswers((list) => [...list.filter((a) => a.questionId !== question.id), answer]);
       setTake(null);
-      setPhase('sent');
       void queryClient.invalidateQueries({ queryKey: ['attempts'] });
+      return answer;
     } finally {
       setSending(false);
     }
   };
 
+  const submitTake = async () => {
+    if (take && (await send(take, cameraSummary))) setPhase('sent');
+  };
+
   const next = () => {
     const upcoming = questions[index + 1];
+    setFollowUp(null);
+    setRepeated(false);
     if (!upcoming) {
+      if (voice) void speak(tr.voice.closing);
       setFinished(true);
       return;
     }
+    if (voice) void speak(`${tr.voice.nextIntro} ${upcoming.text}`);
     setIndex(index + 1);
     const t = Date.now();
     setNow(t);
     setPrepEndsAt(t + upcoming.prepSeconds * 1000);
     setPhase('prep');
   };
+
+  /** One interviewer turn: wait for the reply, say it, then listen again (or go on to the next question). */
+  const respond = async (attemptId: string) => {
+    const mine = turn.current;
+    const reply = await waitForFollowUp(attemptId, () => turn.current !== mine);
+    if (turn.current !== mine) return;
+    let say: string;
+    if (reply.status === 'READY' && mainQuestion) {
+      const asked = reply.question;
+      setFollowUps((all) => ({ ...all, [mainQuestion.id]: [...(all[mainQuestion.id] ?? []), asked] }));
+      setFollowUp(asked);
+      setRepeated(false);
+      say = asked.text;
+    } else if (reply.status === 'REPEAT' && !repeated) {
+      setRepeated(true);
+      say = tr.voice.repeat;
+    } else {
+      next();
+      return;
+    }
+    setPhase('asking');
+    await speak(say);
+    if (turn.current === mine) beginAnswer();
+  };
+
+  const sendSpoken = async (t: Finished, camera: CameraSummary | null) => {
+    const mine = turn.current;
+    try {
+      const sent = await send(t, camera);
+      if (turn.current !== mine) return;
+      if (sent?.attemptId) await respond(sent.attemptId);
+      else setPhase('sent');
+    } catch {
+      if (turn.current === mine) setPhase('review');
+    }
+  };
+  useEffect(() => {
+    spokenSend.current = voice ? sendSpoken : null;
+  });
+
+  const changeVoice = (on: boolean) => {
+    setVoice(on);
+    if (on && question) void speak(question.text);
+    else stopSpeaking();
+  };
+
+  /** The thinking time starts over after the consent text is closed. */
+  const pausePrep = (reading: boolean) => {
+    setPrepPaused(reading);
+    if (reading) return;
+    const t = Date.now();
+    setNow(t);
+    setPrepEndsAt(t + (question?.prepSeconds ?? 0) * 1000);
+  };
+
+  /** Leaves the spoken interview mid-turn; the sent answer keeps being analysed. */
+  const stopVoice = () => {
+    turn.current++;
+    stopSpeaking();
+    setVoice(false);
+    setPhase(phase === 'asking' ? 'answer' : 'sent');
+  };
+
+  if (!question) return <EmptyState message={tr.interview.noQuestions} />;
+
+  if (finished) return <Summary main={questions} followUps={followUps} answers={answers} />;
 
   const answer = answers.find((a) => a.questionId === question.id);
   const seconds = Math.floor(recorder.durationMs / 1000);
@@ -227,6 +330,7 @@ function Session({ questions }: { questions: Question[] }) {
   return (
     <>
       {questions.length > 1 ? <Body muted>{tr.interview.progress(index + 1, questions.length)}</Body> : null}
+      {followUp ? <Body muted>{tr.voice.followUpLabel}</Body> : null}
       <Card>
         <Text accessibilityRole="header" style={[styles.question, { color: theme.text }]}>
           {question.text}
@@ -235,7 +339,7 @@ function Session({ questions }: { questions: Question[] }) {
         <Button
           label={tr.interview.listen}
           variant="secondary"
-          onPress={() => Speech.speak(question.text, { language: 'tr-TR' })}
+          onPress={() => void speak(question.text)}
         />
       </Card>
 
@@ -252,6 +356,8 @@ function Session({ questions }: { questions: Question[] }) {
           />
         </View>
       ) : null}
+
+      {phase === 'prep' ? <VoiceModeCard on={voice} onChange={changeVoice} onReading={pausePrep} /> : null}
 
       {phase === 'prep' && faceTrackingAvailable ? (
         <Card>
@@ -294,6 +400,23 @@ function Session({ questions }: { questions: Question[] }) {
         </Card>
       ) : null}
 
+      {phase === 'thinking' ? (
+        <Card>
+          <Loading label={sending ? tr.attempt.uploading : tr.voice.thinking} />
+          {sending ? null : <Button label={tr.voice.stop} variant="secondary" onPress={stopVoice} />}
+        </Card>
+      ) : null}
+
+      {phase === 'asking' ? (
+        <Card>
+          <Text accessibilityLiveRegion="polite" style={[styles.timer, { color: theme.text }]}>
+            {tr.voice.asking}
+          </Text>
+          <Button label={tr.voice.answerNow} onPress={stopSpeaking} />
+          <Button label={tr.voice.stop} variant="secondary" onPress={stopVoice} />
+        </Card>
+      ) : null}
+
       {phase === 'review' ? (
         <Card>
           <Body>{tr.interview.review}</Body>
@@ -302,7 +425,7 @@ function Session({ questions }: { questions: Question[] }) {
             <Loading label={tr.attempt.uploading} />
           ) : (
             <>
-              <Button label={tr.interview.send} onPress={() => void send()} />
+              <Button label={tr.interview.send} onPress={() => void submitTake()} />
               <Button label={tr.interview.rerecord} variant="secondary" onPress={rerecord} />
             </>
           )}
@@ -326,28 +449,30 @@ export default function InterviewScreen() {
   const me = useMe();
   const requirements = useConsentRequirements();
   const bank = useQuestions(null);
+  const single = useQuestion(questionId);
   const jobQuestions = useJobQuestions(true);
   // The job set is the newest posting's questions, already in order; the bank is the default.
   const all = jobSet ? jobQuestions : bank;
+  const source = questionId ? single : all;
   const [seed] = useState(() => Math.floor(Math.random() * 2 ** 31));
   const role = me.data?.profile?.targetRole ?? null;
   const level = me.data?.profile?.experienceLevel ?? null;
 
   // Picked once per visit: the seed keeps the set stable while the profile query refreshes.
   const questions = useMemo(() => {
+    if (questionId) return single.data ? [single.data] : [];
     if (!all.data) return [];
-    if (questionId) return all.data.filter((q) => q.id === questionId);
     if (jobSet) return all.data;
     return pickQuestions(all.data, role, level, seededRandom(seed));
-  }, [all.data, role, level, questionId, seed, jobSet]);
+  }, [all.data, single.data, role, level, questionId, seed, jobSet]);
 
-  if (me.isPending || requirements.isPending || all.isPending) return <Screen><Loading /></Screen>;
-  if (all.isError || me.isError) {
+  if (me.isPending || requirements.isPending || source.isPending) return <Screen><Loading /></Screen>;
+  if (source.isError || me.isError) {
     return (
       <Screen>
         <ErrorState
           onRetry={() => {
-            void all.refetch();
+            void source.refetch();
             void me.refetch();
           }}
         />

@@ -47,6 +47,10 @@ export default function SettingsScreen() {
   const consented = hasCurrentConsent(account, audio);
   const jobPosting = requirements.data?.find((r) => r.type === 'JOB_POSTING');
   const jobConsented = hasCurrentConsent(account, jobPosting);
+  const followUpConsented = hasCurrentConsent(
+    account,
+    requirements.data?.find((r) => r.type === 'FOLLOW_UP'),
+  );
   const profile = account.profile;
 
   const share = async () => {
@@ -219,6 +223,17 @@ export default function SettingsScreen() {
               variant="secondary"
               disabled={revoke.isPending}
               onPress={() => revoke.mutate('JOB_POSTING')}
+            />
+          </>
+        ) : null}
+        {followUpConsented ? (
+          <>
+            <Body>{tr.settings.followUpConsentActive}</Body>
+            <Button
+              label={tr.settings.followUpRevokeConsent}
+              variant="secondary"
+              disabled={revoke.isPending}
+              onPress={() => revoke.mutate('FOLLOW_UP')}
             />
           </>
         ) : null}

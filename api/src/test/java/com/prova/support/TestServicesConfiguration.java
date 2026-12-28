@@ -27,4 +27,15 @@ public class TestServicesConfiguration {
         return new RecordingMailSender();
     }
 
+    @Bean
+    @Primary
+    ScriptedInterviewer.Generator scriptedFollowUps() {
+        return new ScriptedInterviewer.Generator();
+    }
+
+    @Bean
+    @Primary
+    ScriptedInterviewer.Evaluator scriptedEvaluator() {
+        return new ScriptedInterviewer.Evaluator();
+    }
 }

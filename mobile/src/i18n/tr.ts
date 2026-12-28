@@ -182,6 +182,24 @@ export const tr = {
     draft: 'Taslak soru',
     compare: 'İlk denemenle karşılaştır',
   },
+  voice: {
+    turnOn: 'Sesli görüşmeyi aç',
+    turnOff: 'Sesli görüşmeyi kapat',
+    hint: 'Cevabın bitince kayıt kendiliğinden gönderilir ve görüşmeci cevabına göre sesli bir takip sorusu sorar.',
+    activeHint:
+      'Yaklaşık 2,5 saniye sustuğunda cevabın bitmiş sayılır. Her takip sorusu günlük analiz hakkından bir tane kullanır.',
+    thinking: 'Görüşmeci cevabını dinledi, düşünüyor…',
+    asking: 'Görüşmeci konuşuyor',
+    answerNow: 'Hemen cevapla',
+    stop: 'Takip sorularını bırak',
+    followUpLabel: 'Takip sorusu',
+    repeat: 'Seni tam anlayamadım. Cevabını tekrar eder misin?',
+    nextIntro: 'Teşekkürler. Sıradaki soru:',
+    closing: 'Teşekkürler, görüşmemiz bitti.',
+    consentTitle: 'Cevabına göre soru sorulsun mu?',
+    consentBody:
+      'Cevabının yazıya dökülmüş hali, soru ve hedef rolünle birlikte takip sorusu üretmek için yapay zekâ hizmetine gönderilir. Sağlayıcı yurt dışında olabilir; onay verirsen metin bu amaçla yurt dışına aktarılır. Üretilen soru hesabında saklanır, ilgili cevaplarını sildiğinde o da silinir. Onayı Ayarlar’dan geri alabilirsin.',
+  },
   camera: {
     turnOn: 'Kamerayı aç (isteğe bağlı)',
     turnOff: 'Kamerayı kapat',
@@ -232,6 +250,8 @@ export const tr = {
     privacy: 'Gizlilik ve veriler',
     consentActive: 'Ses işleme onayı verildi.',
     jobConsentActive: 'İlan metnini yapay zekâya gönderme onayı verildi.',
+    followUpConsentActive: 'Cevabına göre takip sorusu üretme onayı verildi.',
+    followUpRevokeConsent: 'Takip sorusu onayını geri al',
     jobRevokeConsent: 'İlan onayını geri al',
     consentMissing: 'Ses işleme onayı yok.',
     revokeConsent: 'Ses işleme onayını geri çek',

@@ -1,6 +1,7 @@
 package com.prova.consent;
 
 import com.prova.evaluation.AnswerEvaluator;
+import com.prova.followup.FollowUpGenerator;
 import com.prova.jobposting.JobQuestionGenerator;
 import com.prova.stt.SpeechToTextProvider;
 import java.util.List;
@@ -15,6 +16,7 @@ public class ProcessorRegistry {
     private final SpeechToTextProvider stt;
     private final AnswerEvaluator evaluator;
     private final JobQuestionGenerator jobQuestions;
+    private final FollowUpGenerator followUps;
 
     public List<String> names() {
         return java.util.stream.Stream.of(stt.processorName(), evaluator.processorName())
@@ -23,7 +25,15 @@ public class ProcessorRegistry {
 
     /** Services that receive a pasted job posting. */
     public List<String> jobPostingNames() {
-        String name = jobQuestions.processorName();
+        return single(jobQuestions.processorName());
+    }
+
+    /** Services that receive an answer's transcript to ask a follow-up. */
+    public List<String> followUpNames() {
+        return single(followUps.processorName());
+    }
+
+    private static List<String> single(String name) {
         return name == null ? List.of() : List.of(name);
     }
 }

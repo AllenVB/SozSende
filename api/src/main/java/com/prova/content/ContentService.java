@@ -1,6 +1,8 @@
 package com.prova.content;
 
+import com.prova.common.ApiException;
 import java.util.List;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,10 +37,18 @@ public class ContentService {
     @Transactional(readOnly = true)
     public List<QuestionDto> questions(Role role, Integer difficulty) {
         return questions.search(role == null ? null : role.name(), difficulty == null ? null : difficulty.shortValue())
-                .stream()
-                .map(q -> new QuestionDto(q.getId(), q.getRole(), q.getDifficulty(), q.getText(),
-                        json.readValue(q.getExpectedPointsJson(), STRING_LIST), q.getPrepSeconds(),
-                        q.getReviewStatus()))
-                .toList();
+                .stream().map(this::dto).toList();
+    }
+
+    /** A bank question or one of the user's own; someone else's is reported as missing. */
+    @Transactional(readOnly = true)
+    public QuestionDto question(UUID userId, String id) {
+        return questions.findById(id).filter(q -> q.getOwnerUserId() == null || q.getOwnerUserId().equals(userId))
+                .map(this::dto).orElseThrow(() -> ApiException.notFound("Question"));
+    }
+
+    private QuestionDto dto(Question q) {
+        return new QuestionDto(q.getId(), q.getRole(), q.getDifficulty(), q.getText(),
+                json.readValue(q.getExpectedPointsJson(), STRING_LIST), q.getPrepSeconds(), q.getReviewStatus());
     }
 }

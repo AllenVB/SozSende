@@ -46,4 +46,24 @@ class AzureSpeechToTextTest {
         assertThat(t.text()).isEmpty();
         assertThat(t.billedMs()).isZero();
     }
+
+    AzureSpeechToText azure(java.util.List<String> phrases) {
+        return new AzureSpeechToText(new SttProperties("azure", "tr-TR", new SttProperties.Azure("test-key",
+                "westeurope", null, "2025-10-15", java.time.Duration.ofSeconds(1), 0.36, phrases)), json);
+    }
+
+    @Test
+    void shouldFavourConfiguredTermsOnlyInFreeSpeech() {
+        AzureSpeechToText azure = azure(java.util.List.of("Spring Boot"));
+
+        assertThat(azure.definition(null)).containsEntry("phraseList",
+                java.util.Map.of("phrases", java.util.List.of("Spring Boot")));
+        assertThat(azure.definition("Okunacak metin")).containsOnlyKeys("locales");
+    }
+
+    @Test
+    void shouldSendNoPhraseListWhenNoneIsConfigured() {
+        assertThat(azure(java.util.List.of()).definition(null)).containsOnlyKeys("locales");
+        assertThat(azure(null).definition(null)).containsOnlyKeys("locales");
+    }
 }

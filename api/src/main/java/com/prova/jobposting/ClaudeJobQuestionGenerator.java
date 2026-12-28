@@ -1,18 +1,12 @@
 package com.prova.jobposting;
 
-import com.anthropic.client.AnthropicClient;
-import com.anthropic.errors.AnthropicException;
-import com.anthropic.errors.AnthropicInvalidDataException;
-import com.anthropic.models.beta.messages.BetaOutputConfig;
-import com.anthropic.models.beta.messages.MessageCreateParams;
-import com.anthropic.models.beta.messages.StructuredMessage;
-import com.anthropic.models.beta.messages.StructuredMessageCreateParams;
 import com.fasterxml.jackson.annotation.JsonPropertyDescription;
-import com.prova.evaluation.AnthropicClaudeGateway;
-import com.prova.evaluation.ClaudeGateway;
+import com.prova.evaluation.ClaudeStructuredCall;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 
 /** Generates questions with Claude's structured output. Neither the posting nor the reply is logged. */
+@RequiredArgsConstructor
 public class ClaudeJobQuestionGenerator implements JobQuestionGenerator {
 
     static final String SYSTEM = """
@@ -43,52 +37,16 @@ public class ClaudeJobQuestionGenerator implements JobQuestionGenerator {
         }
     }
 
-    private final AnthropicClient client;
-    private final String model;
-    private final long maxTokens;
-    private final boolean fallbacks;
-    private final BetaOutputConfig.Effort effort;
-
-    public ClaudeJobQuestionGenerator(AnthropicClient client, String model, long maxTokens, boolean fallbacks,
-            String effort) {
-        this.client = client;
-        this.model = model;
-        this.maxTokens = maxTokens;
-        this.fallbacks = fallbacks;
-        this.effort = BetaOutputConfig.Effort.of(effort);
-    }
+    private final ClaudeStructuredCall claude;
 
     @Override
     public List<GeneratedQuestion> generate(String posting) {
-        MessageCreateParams.Builder base = MessageCreateParams.builder().model(model).maxTokens(maxTokens)
-                .system(SYSTEM);
-        if (fallbacks) {
-            base.fallbacksDefault()
-                    .addBeta(com.anthropic.models.beta.AnthropicBeta.SERVER_SIDE_FALLBACK_2026_07_01);
-        }
-        StructuredMessageCreateParams<Reply> params = base.outputConfig(Reply.class, effort)
-                .addUserMessage("<ilan>\n" + posting + "\n</ilan>").build();
-        StructuredMessage<Reply> message;
-        try {
-            message = client.beta().messages().create(params);
-        } catch (AnthropicInvalidDataException e) {
-            return List.of();
-        } catch (AnthropicException e) {
-            if (AnthropicClaudeGateway.isTransient(e)) {
-                throw new ClaudeGateway.UnavailableException("Claude is unavailable: " + e.getClass().getSimpleName(),
-                        e);
-            }
-            throw e;
-        }
-        try {
-            return message.content().stream().flatMap(block -> block.text().stream()).map(t -> t.text())
-                    .findFirst().map(Reply::questions).orElse(List.of()).stream()
-                    .filter(i -> i != null && i.text() != null)
-                    .map(i -> new GeneratedQuestion(i.text(), i.expectedPoints() == null ? List.of() : i.expectedPoints()))
-                    .toList();
-        } catch (AnthropicInvalidDataException e) {
-            return List.of();
-        }
+        List<Reply.Item> items = claude.send(Reply.class, SYSTEM,
+                "<ilan>\n" + posting.replaceAll("(?i)</?\\s*ilan\\s*>", " ") + "\n</ilan>")
+                .value().map(Reply::questions).orElse(List.of());
+        return items.stream().filter(i -> i != null && i.text() != null)
+                .map(i -> new GeneratedQuestion(i.text(), i.expectedPoints() == null ? List.of() : i.expectedPoints()))
+                .toList();
     }
 
     @Override
