@@ -4,10 +4,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.prova.IntegrationTest;
 import com.prova.analysis.AnalysisWorker;
+import com.prova.attempt.AttemptProperties;
 import com.prova.attempt.AttemptRepository;
 import com.prova.consent.ConsentProperties;
 import com.prova.consent.ConsentType;
 import com.prova.evaluation.ClaudeGateway;
+import com.prova.subscription.SubscriptionProperties;
 import com.prova.support.ApiClient;
 import com.prova.support.Flows;
 import com.prova.support.InMemoryObjectStorage;
@@ -58,6 +60,12 @@ class FollowUpIT {
 
     @Autowired
     ScriptedInterviewer.Evaluator evaluator;
+
+    @Autowired
+    SubscriptionProperties subscription;
+
+    @Autowired
+    AttemptProperties limits;
 
     ApiClient api;
     Flows flows;
@@ -241,5 +249,62 @@ class FollowUpIT {
 
         assertThat(api.delete(token, "/v1/me").status()).isEqualTo(204);
         assertThat(count("select count(*) from questions where id = :id", id)).isZero();
+    }
+
+    /** Uses up part of today's analyses with ordinary readings. */
+    void usedToday(String token, int count) {
+        UUID user = UUID.fromString(api.get(token, "/v1/me").body().get("id").asString());
+        for (int i = 0; i < count; i++) {
+            UUID id = UUID.randomUUID();
+            jdbc.sql("""
+                    insert into attempts (id, user_id, type, reading_text_id, status, idempotency_key, created_at,
+                      submitted_at, completed_at)
+                    values (:id, :user, 'READING', 'rt-1-04', 'COMPLETED', :key, now(), now(), now())
+                    """).param("id", id).param("user", user).param("key", id.toString()).update();
+        }
+    }
+
+    ApiClient.Response submit(String token, String questionId) {
+        String id = api.post(token, "/v1/attempts", Map.of("type", "INTERVIEW", "questionId", questionId,
+                "idempotencyKey", UUID.randomUUID().toString(), "durationMs", 20_000)).body().get("attempt").get("id")
+                .asString();
+        storage.put(attempts.findById(UUID.fromString(id)).orElseThrow().getAudioKey(),
+                TestAudio.builder().speechLike(20_000).wav());
+        return api.post(token, "/v1/attempts/" + id + "/submit", null);
+    }
+
+    @Test
+    void shouldNotUseUpTheFreePlanWithFollowUps() {
+        String token = member();
+        usedToday(token, subscription.freeDailyAnalyses() - 2);
+        String first = followUp(token, answer(token, QUESTION)).get("question").get("id").asString();
+        answer(token, first);
+
+        // The last free analysis is still there, and its follow-up is asked and analysed after it.
+        String last = followUp(token, answer(token, QUESTION)).get("question").get("id").asString();
+        answer(token, last);
+
+        assertThat(submit(token, QUESTION).body().get("code").asString()).isEqualTo("FREE_LIMIT");
+    }
+
+    @Test
+    void shouldCountRetakesOfAFollowUp() {
+        String token = member();
+        usedToday(token, subscription.freeDailyAnalyses() - 2);
+        String question = followUp(token, answer(token, QUESTION)).get("question").get("id").asString();
+        answer(token, question);
+        answer(token, question);
+
+        assertThat(submit(token, question).body().get("code").asString()).isEqualTo("FREE_LIMIT");
+    }
+
+    @Test
+    void shouldNotAskOnceTheAbuseLimitIsReached() {
+        String token = member();
+        usedToday(token, subscription.freeDailyAnalyses() - 1);
+        String attempt = answer(token, QUESTION);
+        usedToday(token, limits.dailyAnalysisLimit() - subscription.freeDailyAnalyses());
+
+        assertThat(followUp(token, attempt).get("status").asString()).isEqualTo("NONE");
     }
 }

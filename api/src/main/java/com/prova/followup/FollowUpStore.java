@@ -1,8 +1,10 @@
 package com.prova.followup;
 
+import com.prova.attempt.AttemptStatus;
 import com.prova.content.ContentService.QuestionDto;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -95,5 +97,33 @@ public class FollowUpStore {
                   and not exists (select 1 from follow_ups f where f.question_id = q.id)
                   and not exists (select 1 from attempts a where a.question_id = q.id)
                 """).param("owner", userId).update();
+    }
+
+    /** Whether this is a follow-up question that has no analysed (or queued) answer yet. */
+    public boolean isUnanswered(UUID userId, String questionId, Collection<AttemptStatus> counted) {
+        return jdbc.sql("""
+                select exists (select 1 from questions q
+                    where q.id = :question and q.owner_user_id = :user and q.source = 'FOLLOW_UP')
+                  and not exists (select 1 from attempts a
+                    where a.question_id = :question and a.user_id = :user and a.status in (:counted))
+                """).param("question", questionId).param("user", userId).param("counted", names(counted))
+                .query(Boolean.class).single();
+    }
+
+    /** First answers to follow-up questions since the given time; these do not use up the free plan. */
+    public long freeAnswersSince(UUID userId, Instant from, Collection<AttemptStatus> counted) {
+        return jdbc.sql("""
+                select count(*) from (
+                  select min(a.submitted_at) as first_answer from attempts a
+                  join questions q on q.id = a.question_id and q.source = 'FOLLOW_UP'
+                  where a.user_id = :user and a.status in (:counted)
+                  group by a.question_id) firsts
+                where first_answer >= :from
+                """).param("user", userId).param("counted", names(counted)).param("from", Timestamp.from(from))
+                .query(Long.class).single();
+    }
+
+    private static List<String> names(Collection<AttemptStatus> statuses) {
+        return statuses.stream().map(Enum::name).toList();
     }
 }

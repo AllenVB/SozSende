@@ -187,7 +187,7 @@ export const tr = {
     turnOff: 'Sesli görüşmeyi kapat',
     hint: 'Cevabın bitince kayıt kendiliğinden gönderilir ve görüşmeci cevabına göre sesli bir takip sorusu sorar.',
     activeHint:
-      'Yaklaşık 2,5 saniye sustuğunda cevabın bitmiş sayılır. Her takip sorusu günlük analiz hakkından bir tane kullanır.',
+      'Yaklaşık 2,5 saniye sustuğunda cevabın bitmiş sayılır. Takip soruları ücretsiz günlük hakkından düşmez.',
     thinking: 'Görüşmeci cevabını dinledi, düşünüyor…',
     asking: 'Görüşmeci konuşuyor',
     answerNow: 'Hemen cevapla',
