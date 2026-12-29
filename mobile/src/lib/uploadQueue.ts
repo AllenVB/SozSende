@@ -27,6 +27,14 @@ export type PendingUpload = {
   blockedBy?: string;
 };
 
+/** The audio is gone (cleared browser data, deleted file); sending it can never succeed. */
+export class RecordingMissingError extends Error {
+  constructor() {
+    super('recording missing');
+    this.name = 'RecordingMissingError';
+  }
+}
+
 export type QueueDeps = {
   createAttempt: (item: PendingUpload) => Promise<AttemptCreated>;
   uploadFile: (fileUri: string, upload: Upload) => Promise<number>;
@@ -70,6 +78,9 @@ export async function processUpload(input: PendingUpload, deps: QueueDeps): Prom
     deps.deleteFile(item.fileUri);
     return { kind: 'submitted', key: item.idempotencyKey, attemptId: item.attemptId as string };
   } catch (e) {
+    if (e instanceof RecordingMissingError) {
+      return { kind: 'dropped', key: item.idempotencyKey, code: 'RECORDING_MISSING' };
+    }
     if (e instanceof NetworkError) {
       return { kind: 'retryLater', key: item.idempotencyKey, item };
     }

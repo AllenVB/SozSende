@@ -6,11 +6,13 @@ import { hasCurrentConsent, useConsentRequirements, useMe } from '../../api/cons
 import { useLesson } from '../../api/progress';
 import { Body, Button, Card, ErrorState, Loading, Screen, Title } from '../../components/ui';
 import { LimitAction } from '../../components/LimitAction';
+import { RecordStage } from '../../components/RecordStage';
 import { tr } from '../../i18n/tr';
+import { queuedOfflineText } from '../../lib/deviceText';
 import { newIdempotencyKey } from '../../lib/feedback';
 import { useRecorder, type Finished } from '../../lib/useRecorder';
 import { useUploads } from '../../state/uploads';
-import { spacing, useTheme } from '../../theme/theme';
+import { fonts, spacing, useTheme } from '../../theme/theme';
 
 export default function LessonScreen() {
   const theme = useTheme();
@@ -46,7 +48,7 @@ export default function LessonScreen() {
           setNotice(tr.errors[outcome.code] ?? tr.common.error);
           setNoticeCode(outcome.code);
         } else {
-          setNotice(tr.attempt.queuedOffline);
+          setNotice(queuedOfflineText);
         }
       } finally {
         setSending(false);
@@ -63,7 +65,6 @@ export default function LessonScreen() {
   const l = lesson.data;
   const audio = requirements.data?.find((r) => r.type === 'AUDIO_PROCESSING');
   const consented = hasCurrentConsent(me.data, audio);
-  const seconds = Math.floor(recorder.durationMs / 1000);
 
   return (
     <Screen>
@@ -92,20 +93,7 @@ export default function LessonScreen() {
         <Loading label={tr.attempt.uploading} />
       ) : (
         <View style={styles.controls}>
-          {recorder.isRecording ? (
-            <Text accessibilityLiveRegion="polite" style={[styles.timer, { color: theme.text }]}>
-              ● {tr.recorder.recording} · {tr.recorder.elapsed(seconds, l.maxSeconds)}
-            </Text>
-          ) : null}
-          <Button
-            label={recorder.isRecording ? tr.recorder.stop : tr.lessons.start}
-            accessibilityHint={recorder.isRecording ? tr.recorder.stopHint : tr.recorder.startHint}
-            onPress={() => void (recorder.isRecording ? recorder.stop() : recorder.start())}
-          />
-          {recorder.autoStopped ? <Body muted>{tr.recorder.autoStopped}</Body> : null}
-          {recorder.error === 'tooShort' ? <Body>{tr.recorder.tooShort(5)}</Body> : null}
-          {recorder.error === 'permission' ? <Body>{tr.consent.micDenied}</Body> : null}
-          {recorder.error === 'start' ? <Body>{tr.recorder.failed}</Body> : null}
+          <RecordStage recorder={recorder} maxMs={maxMs} startLabel={tr.lessons.start} />
           {notice ? <Body>{notice}</Body> : null}
           <LimitAction code={noticeCode} />
         </View>
@@ -115,7 +103,6 @@ export default function LessonScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { fontSize: 20, lineHeight: 30 },
+  content: { fontFamily: fonts.regular, fontSize: 21, lineHeight: 33 },
   controls: { gap: spacing.sm },
-  timer: { fontSize: 18, fontWeight: '600', textAlign: 'center' },
 });

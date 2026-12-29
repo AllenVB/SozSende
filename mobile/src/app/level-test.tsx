@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Body, Button, Card, Screen, Title } from '../components/ui';
+import { Body, Button, Card, Heading, Screen, Title } from '../components/ui';
 import { tr } from '../i18n/tr';
 import { LEVEL_TEST_QUESTION_ID, LEVEL_TEST_READING_ID } from '../lib/interview';
 
@@ -10,14 +10,14 @@ export default function LevelTestScreen() {
       <Title>{tr.levelTest.title}</Title>
       <Body muted>{tr.levelTest.intro}</Body>
       <Card>
-        <Body>{tr.levelTest.readingStep}</Body>
+        <Heading>{tr.levelTest.readingStep}</Heading>
         <Button
           label={tr.levelTest.start}
           onPress={() => router.push({ pathname: '/reading/[id]', params: { id: LEVEL_TEST_READING_ID } })}
         />
       </Card>
       <Card>
-        <Body>{tr.levelTest.questionStep}</Body>
+        <Heading>{tr.levelTest.questionStep}</Heading>
         <Button
           label={tr.levelTest.start}
           onPress={() => router.push({ pathname: '/interview', params: { questionId: LEVEL_TEST_QUESTION_ID } })}

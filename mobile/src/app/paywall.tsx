@@ -1,30 +1,24 @@
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Linking, StyleSheet, Text, View } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
 import type { PurchasesPackage } from 'react-native-purchases';
 import { useMe } from '../api/consents';
 import { useSubscription, useSyncSubscription } from '../api/subscription';
-import { Body, Button, Card, Loading, Screen, Title } from '../components/ui';
+import { Body, Button, Card, Heading, Loading, Screen, Title } from '../components/ui';
 import { tr } from '../i18n/tr';
-import {
-  buy,
-  loadPackages,
-  MANAGE_SUBSCRIPTIONS_URL,
-  PRIVACY_URL,
-  purchasesEnabled,
-  restore,
-  TERMS_URL,
-} from '../lib/purchases';
+import { purchaseUnavailableText } from '../lib/deviceText';
+import { goBack } from '../lib/navigation';
+import { buy, loadPackages, purchasesEnabled, restore } from '../lib/purchases';
+import { MANAGE_SUBSCRIPTIONS_URL, PRIVACY_URL, TERMS_URL } from '../lib/storeLinks';
 import { periodLabel } from '../lib/subscriptionText';
 import { spacing, useTheme } from '../theme/theme';
 
 function PackageRow({ pkg, disabled, onBuy }: { pkg: PurchasesPackage; disabled: boolean; onBuy: () => void }) {
-  const theme = useTheme();
   const period = periodLabel(pkg.product.subscriptionPeriod);
   return (
     <Card>
-      <Text style={[styles.product, { color: theme.text }]}>{pkg.product.title}</Text>
+      <Heading>{pkg.product.title}</Heading>
       <Body>{tr.paywall.price(pkg.product.priceString, period)}</Body>
       {pkg.product.description ? <Body muted>{pkg.product.description}</Body> : null}
       <Button label={tr.paywall.subscribe(pkg.product.title)} disabled={disabled} onPress={onBuy} />
@@ -33,6 +27,7 @@ function PackageRow({ pkg, disabled, onBuy }: { pkg: PurchasesPackage; disabled:
 }
 
 export default function PaywallScreen() {
+  const theme = useTheme();
   const me = useMe();
   const subscription = useSubscription();
   const sync = useSyncSubscription();
@@ -50,7 +45,7 @@ export default function PaywallScreen() {
   const confirm = async (okMessage: string) => {
     const view = await sync.mutateAsync();
     setMessage(view.premium ? okMessage : tr.paywall.pending);
-    if (view.premium && okMessage === tr.paywall.success) router.back();
+    if (view.premium && okMessage === tr.paywall.success) goBack();
   };
 
   const purchase = async (pkg: PurchasesPackage) => {
@@ -85,9 +80,9 @@ export default function PaywallScreen() {
   return (
     <Screen>
       <Title>{tr.paywall.title}</Title>
-      <Card>
+      <Card tone="voice">
         {tr.paywall.benefits.map((b) => (
-          <Body key={b}>{`• ${b}`}</Body>
+          <Body key={b} strong color={theme.onVoiceSoft}>{b}</Body>
         ))}
       </Card>
 
@@ -106,7 +101,7 @@ export default function PaywallScreen() {
           <Button label={tr.signIn.title} onPress={() => router.push('/sign-in')} />
         </Card>
       ) : !purchasesEnabled ? (
-        <Body>{tr.paywall.unavailable}</Body>
+        <Body>{purchaseUnavailableText}</Body>
       ) : packages.isPending ? (
         <Loading />
       ) : (packages.data ?? []).length === 0 ? (
@@ -131,7 +126,7 @@ export default function PaywallScreen() {
           <Button
             label={tr.paywall.privacyLink}
             variant="secondary"
-            onPress={() => void Linking.openURL(PRIVACY_URL)}
+            onPress={() => void Linking.openURL(PRIVACY_URL as string)}
           />
         ) : null}
       </View>
@@ -140,6 +135,5 @@ export default function PaywallScreen() {
 }
 
 const styles = StyleSheet.create({
-  product: { fontSize: 18, fontWeight: '700' },
   legal: { gap: spacing.sm },
 });

@@ -45,6 +45,14 @@ class ProductionGuardTest {
     }
 
     @Test
+    void shouldRejectAnUnencryptedWebOrigin() {
+        Map<String, String> p = real();
+        p.put("prova.web.allowed-origins", "https://app.example.com,http://localhost:8081");
+
+        assertThat(ProductionGuard.problems(p::get)).singleElement().asString().contains("PROVA_WEB_ORIGINS");
+    }
+
+    @Test
     void shouldRejectMissingSettings() {
         Map<String, String> p = real();
         p.remove("prova.security.apple-verifier");

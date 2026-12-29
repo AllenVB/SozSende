@@ -1,8 +1,8 @@
 import type { ExpoConfig } from 'expo/config';
-import { tr } from './src/i18n/tr';
+import native from './src/i18n/native.json';
 
-/** The brand name comes from one place: APP_NAME env or the translation file. */
-const appName = process.env.APP_NAME ?? tr.appName;
+/** The brand name comes from one place: APP_NAME env or src/i18n/native.json. */
+const appName = process.env.APP_NAME ?? native.appName;
 
 /**
  * A store build without an API address would point at localhost and every request would fail. Development
@@ -33,24 +33,31 @@ const config: ExpoConfig = {
     infoPlist: {
       ITSAppUsesNonExemptEncryption: false,
       // Used only by the local face-tracking module (modules/prova-face); no image leaves the phone.
-      NSCameraUsageDescription: tr.permissions.camera,
+      NSCameraUsageDescription: native.permissions.camera,
     },
   },
   android: {
     package: 'com.prova.app',
     adaptiveIcon: {
-      backgroundColor: '#E8EEF3',
+      backgroundColor: '#E6EBD5',
       foregroundImage: './assets/android-icon-foreground.png',
       backgroundImage: './assets/android-icon-background.png',
       monochromeImage: './assets/android-icon-monochrome.png',
     },
+  },
+  web: {
+    bundler: 'metro',
+    output: 'single',
+    lang: 'tr',
+    favicon: './assets/favicon.png',
   },
   plugins: [
     'expo-router',
     'expo-secure-store',
     'expo-apple-authentication',
     'expo-notifications',
-    ['expo-audio', { microphonePermission: tr.permissions.microphone }],
+    'expo-font',
+    ['expo-audio', { microphonePermission: native.permissions.microphone }],
   ],
   experiments: {
     typedRoutes: true,

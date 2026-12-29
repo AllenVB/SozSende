@@ -1,16 +1,16 @@
 import { useQueryClient } from '@tanstack/react-query';
 import * as AppleAuthentication from 'expo-apple-authentication';
-import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { StyleSheet, TextInput } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { requestEmailCode, signInWithApple, verifyEmailCode } from '../api/account';
 import { ApiError } from '../api/client';
 import type { TokenPair } from '../api/types';
-import { Body, Button, Card, Loading, Screen, Title } from '../components/ui';
+import { Body, Button, Card, Field, Loading, Screen, Title } from '../components/ui';
 import { tr } from '../i18n/tr';
+import { signInIntroText } from '../lib/deviceText';
+import { goBack } from '../lib/navigation';
 import { useSession } from '../state/session';
 import { useUploads } from '../state/uploads';
-import { MIN_TOUCH, spacing, useTheme } from '../theme/theme';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -21,7 +21,6 @@ function errorText(e: unknown): string {
 
 /** Sign in with Apple or an e-mail code; the guest's attempts move to the account (SPEC 3, 10). */
 export default function SignInScreen() {
-  const theme = useTheme();
   const signedIn = useSession((s) => s.signedIn);
   const flush = useUploads((s) => s.flush);
   const queryClient = useQueryClient();
@@ -41,7 +40,7 @@ export default function SignInScreen() {
     await queryClient.invalidateQueries();
     // Recordings blocked by the guest limit can go now.
     void flush(true);
-    router.back();
+    goBack();
   };
 
   const run = async (work: () => Promise<void>) => {
@@ -89,17 +88,15 @@ export default function SignInScreen() {
       await complete(await verifyEmailCode(codeSentTo, code.trim()));
     });
 
-  const inputStyle = [styles.input, { color: theme.text, borderColor: theme.border }];
-
   return (
     <Screen>
       <Title>{tr.signIn.title}</Title>
-      <Body muted>{tr.signIn.intro}</Body>
+      <Body muted>{signInIntroText}</Body>
       {appleAvailable ? (
         <AppleAuthentication.AppleAuthenticationButton
           buttonType={AppleAuthentication.AppleAuthenticationButtonType.SIGN_IN}
           buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
-          cornerRadius={10}
+          cornerRadius={26}
           style={styles.apple}
           onPress={() => void apple()}
         />
@@ -107,34 +104,28 @@ export default function SignInScreen() {
       <Card>
         {codeSentTo === null ? (
           <>
-            <TextInput
-              accessibilityLabel={tr.signIn.emailLabel}
-              placeholder={tr.signIn.emailLabel}
-              placeholderTextColor={theme.textMuted}
+            <Field
+              label={tr.signIn.emailLabel}
               value={email}
               onChangeText={setEmail}
               autoCapitalize="none"
               autoComplete="email"
               keyboardType="email-address"
               textContentType="emailAddress"
-              style={inputStyle}
             />
             <Button label={tr.signIn.sendCode} disabled={busy} onPress={() => void sendCode()} />
           </>
         ) : (
           <>
             <Body>{tr.signIn.codeSent(codeSentTo)}</Body>
-            <TextInput
-              accessibilityLabel={tr.signIn.codeLabel}
-              placeholder={tr.signIn.codeLabel}
-              placeholderTextColor={theme.textMuted}
+            <Field
+              label={tr.signIn.codeLabel}
               value={code}
               onChangeText={setCode}
               keyboardType="number-pad"
               textContentType="oneTimeCode"
               autoComplete="one-time-code"
               maxLength={6}
-              style={inputStyle}
             />
             <Button label={tr.signIn.verify} disabled={busy || code.trim().length !== 6} onPress={() => void verify()} />
             <Button label={tr.signIn.sendCode} variant="secondary" disabled={busy} onPress={() => void sendCode()} />
@@ -148,6 +139,5 @@ export default function SignInScreen() {
 }
 
 const styles = StyleSheet.create({
-  apple: { height: MIN_TOUCH + 4 },
-  input: { minHeight: MIN_TOUCH, borderWidth: 1, borderRadius: 10, paddingHorizontal: spacing.md, fontSize: 17 },
+  apple: { height: 52 },
 });

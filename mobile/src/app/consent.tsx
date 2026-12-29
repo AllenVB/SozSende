@@ -1,10 +1,11 @@
 import { AudioModule } from 'expo-audio';
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { Linking } from 'react-native';
 import { useConsentRequirements, useGrantConsent } from '../api/consents';
-import { Body, Button, Card, ErrorState, Loading, Screen, Title } from '../components/ui';
+import { Body, Button, Card, ErrorState, Heading, Loading, Screen, Title } from '../components/ui';
 import { tr } from '../i18n/tr';
+import { micBodyText, micDeniedText, onWeb } from '../lib/deviceText';
+import { goBack } from '../lib/navigation';
 
 /**
  * Two separate steps (SPEC 8): consent to processing the audio by named providers, then the OS
@@ -28,7 +29,7 @@ export default function ConsentScreen() {
   const askMic = async () => {
     const result = await AudioModule.requestRecordingPermissionsAsync();
     if (result.granted) {
-      router.back();
+      goBack();
     } else {
       setStep('micDenied');
     }
@@ -38,13 +39,13 @@ export default function ConsentScreen() {
     return (
       <Screen>
         <Title>{tr.consent.micTitle}</Title>
-        <Body>{step === 'mic' ? tr.consent.micBody : tr.consent.micDenied}</Body>
+        <Body>{step === 'mic' ? micBodyText : micDeniedText}</Body>
         {step === 'mic' ? (
           <Button label={tr.consent.micAsk} onPress={() => void askMic()} />
-        ) : (
+        ) : onWeb ? null : (
           <Button label={tr.consent.openSettings} onPress={() => void Linking.openSettings()} />
         )}
-        <Button label={tr.common.close} variant="secondary" onPress={() => router.back()} />
+        <Button label={tr.common.close} variant="secondary" onPress={goBack} />
       </Screen>
     );
   }
@@ -54,7 +55,7 @@ export default function ConsentScreen() {
       <Title>{tr.consent.title}</Title>
       <Body>{tr.consent.intro}</Body>
       <Card>
-        <Body>{tr.consent.processorsTitle}</Body>
+        <Heading>{tr.consent.processorsTitle}</Heading>
         {audio.processors.length > 0 ? (
           audio.processors.map((p) => <Body key={p}>• {p}</Body>)
         ) : (

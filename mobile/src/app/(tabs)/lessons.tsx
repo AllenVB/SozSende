@@ -2,11 +2,12 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useProgress, useUnits } from '../../api/progress';
 import type { Lesson, Unit } from '../../api/types';
-import { Body, Card, EmptyState, ErrorState, Loading, Screen, Title } from '../../components/ui';
+import { Icon, type IconName } from '../../components/Icon';
+import { Body, Card, EmptyState, ErrorState, Heading, Loading, Screen, Title } from '../../components/ui';
 import { tr } from '../../i18n/tr';
-import { MIN_TOUCH, spacing, useTheme } from '../../theme/theme';
+import { fonts, MIN_TOUCH, spacing, useTheme } from '../../theme/theme';
 
-const MARK: Record<Lesson['status'], string> = { LOCKED: '🔒', OPEN: '○', COMPLETED: '✓' };
+const MARK: Record<Lesson['status'], IconName> = { LOCKED: 'locked', OPEN: 'open', COMPLETED: 'done' };
 
 function LessonRow({ lesson, due }: { lesson: Lesson; due: boolean }) {
   const theme = useTheme();
@@ -24,7 +25,18 @@ function LessonRow({ lesson, due }: { lesson: Lesson; due: boolean }) {
       onPress={() => router.push({ pathname: '/lesson/[id]', params: { id: lesson.id } })}
       style={({ pressed }) => [styles.lesson, { opacity: locked ? 0.5 : pressed ? 0.7 : 1 }]}
     >
-      <Text style={[styles.mark, { color: theme.primary }]}>{MARK[lesson.status]}</Text>
+      <View
+        style={[
+          styles.mark,
+          { backgroundColor: due ? theme.voice : lesson.status === 'COMPLETED' ? theme.primary : theme.soft },
+        ]}
+      >
+        <Icon
+          name={MARK[lesson.status]}
+          color={due ? theme.onVoice : lesson.status === 'COMPLETED' ? theme.onPrimary : theme.text}
+          size={20}
+        />
+      </View>
       <View style={styles.lessonText}>
         <Text style={[styles.lessonTitle, { color: theme.text }]}>{lesson.title}</Text>
         <Body muted>{[status, best, due ? tr.lessons.reviewToday : null].filter(Boolean).join(' · ')}</Body>
@@ -34,12 +46,9 @@ function LessonRow({ lesson, due }: { lesson: Lesson; due: boolean }) {
 }
 
 function UnitCard({ unit, due }: { unit: Unit; due: Set<string> }) {
-  const theme = useTheme();
   return (
     <Card>
-      <Text accessibilityRole="header" style={[styles.unitTitle, { color: theme.text }]}>
-        {`${unit.position}. ${unit.title}`}
-      </Text>
+      <Heading>{`${unit.position}. ${unit.title}`}</Heading>
       <Body muted>{unit.description}</Body>
       <Body muted>{tr.lessons.unitProgress(unit.completedCount, unit.lessons.length)}</Body>
       {unit.lessons.map((l) => (
@@ -68,9 +77,8 @@ export default function LessonsScreen() {
 }
 
 const styles = StyleSheet.create({
-  unitTitle: { fontSize: 19, fontWeight: '700' },
-  lesson: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: MIN_TOUCH, paddingVertical: spacing.xs },
-  mark: { fontSize: 18, width: 24, textAlign: 'center' },
+  lesson: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: MIN_TOUCH, paddingVertical: spacing.xs },
+  mark: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   lessonText: { flex: 1 },
-  lessonTitle: { fontSize: 16, fontWeight: '600' },
+  lessonTitle: { fontFamily: fonts.medium, fontSize: 16, lineHeight: 22 },
 });

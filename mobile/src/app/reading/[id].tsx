@@ -4,13 +4,15 @@ import { useCallback, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { hasCurrentConsent, useConsentRequirements, useMe } from '../../api/consents';
 import { useReadingText } from '../../api/content';
-import { Body, Button, Card, ErrorState, Loading, Screen } from '../../components/ui';
+import { Body, Button, Card, ErrorState, Heading, Loading, Screen } from '../../components/ui';
 import { LimitAction } from '../../components/LimitAction';
+import { RecordStage } from '../../components/RecordStage';
 import { tr } from '../../i18n/tr';
+import { queuedOfflineText } from '../../lib/deviceText';
 import { newIdempotencyKey } from '../../lib/feedback';
 import { useRecorder, type Finished } from '../../lib/useRecorder';
 import { useUploads } from '../../state/uploads';
-import { spacing, useTheme } from '../../theme/theme';
+import { fonts, spacing, useTheme } from '../../theme/theme';
 
 /** SPEC 3.1: reading takes last at most 90 s. */
 const MAX_READING_MS = 90_000;
@@ -50,7 +52,7 @@ export default function ReadingScreen() {
         } else if (outcome?.kind === 'dropped') {
           setNotice(tr.common.error);
         } else {
-          setNotice(tr.attempt.queuedOffline);
+          setNotice(queuedOfflineText);
         }
       } finally {
         setSending(false);
@@ -66,22 +68,11 @@ export default function ReadingScreen() {
 
   const audio = requirements.data?.find((r) => r.type === 'AUDIO_PROCESSING');
   const consented = hasCurrentConsent(me.data, audio);
-  const seconds = Math.floor(recorder.durationMs / 1000);
-  const recorderError =
-    recorder.error === 'tooShort'
-      ? tr.recorder.tooShort(5)
-      : recorder.error === 'permission'
-        ? tr.consent.micDenied
-        : recorder.error === 'start'
-          ? tr.recorder.failed
-          : null;
 
   return (
     <Screen>
       <Card>
-        <Text accessibilityRole="header" style={[styles.title, { color: theme.text }]}>
-          {text.data.title}
-        </Text>
+        <Heading>{text.data.title}</Heading>
         {text.data.reviewStatus === 'DRAFT' ? <Body muted>{tr.reading.draft}</Body> : null}
         <Text style={[styles.text, { color: theme.text }]}>{text.data.text}</Text>
       </Card>
@@ -96,21 +87,7 @@ export default function ReadingScreen() {
       ) : (
         <View style={styles.controls}>
           {!recorder.isRecording ? <Body muted>{tr.reading.instructions}</Body> : null}
-          {recorder.isRecording ? (
-            <Text
-              accessibilityLiveRegion="polite"
-              style={[styles.timer, { color: theme.text }]}
-            >
-              ● {tr.recorder.recording} · {tr.recorder.elapsed(seconds, MAX_READING_MS / 1000)}
-            </Text>
-          ) : null}
-          <Button
-            label={recorder.isRecording ? tr.recorder.stop : tr.recorder.start}
-            accessibilityHint={recorder.isRecording ? tr.recorder.stopHint : tr.recorder.startHint}
-            onPress={() => void (recorder.isRecording ? recorder.stop() : recorder.start())}
-          />
-          {recorder.autoStopped ? <Body muted>{tr.recorder.autoStopped}</Body> : null}
-          {recorderError ? <Body>{recorderError}</Body> : null}
+          <RecordStage recorder={recorder} maxMs={MAX_READING_MS} />
           {notice ? <Body>{notice}</Body> : null}
           <LimitAction code={noticeCode} />
         </View>
@@ -120,8 +97,6 @@ export default function ReadingScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: { fontSize: 20, fontWeight: '700' },
-  text: { fontSize: 20, lineHeight: 30 },
+  text: { fontFamily: fonts.regular, fontSize: 21, lineHeight: 33 },
   controls: { gap: spacing.sm },
-  timer: { fontSize: 18, fontWeight: '600', textAlign: 'center' },
 });

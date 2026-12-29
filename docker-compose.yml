@@ -69,6 +69,7 @@ services:
       PROVA_S3_SECRET_KEY: ${PROVA_S3_SECRET_KEY:-prova-local-secret}
       PROVA_S3_BUCKET: ${PROVA_S3_BUCKET:-prova-audio}
       PROVA_APP_NAME: ${PROVA_APP_NAME:-prova}
+      PROVA_WEB_ORIGINS: ${PROVA_WEB_ORIGINS-http://localhost:8081}
       PROVA_JWT_SECRET: ${PROVA_JWT_SECRET:-}
       PROVA_STT_PROVIDER: ${PROVA_STT_PROVIDER:-mock}
       AZURE_SPEECH_KEY: ${AZURE_SPEECH_KEY:-}

@@ -1,16 +1,14 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, TextInput } from 'react-native';
 import { useUpdateProfile } from '../api/account';
 import { useMe } from '../api/consents';
 import { EXPERIENCE_LEVELS, ROLES, type ExperienceLevel, type Me, type Role } from '../api/types';
-import { Body, Button, Card, Choice, ChoiceRow, ErrorState, Loading, Screen, Title } from '../components/ui';
+import { Body, Button, Card, Choice, ChoiceRow, ErrorState, Field, Heading, Loading, Screen, Title } from '../components/ui';
 import { tr } from '../i18n/tr';
+import { goBack } from '../lib/navigation';
 import { daysUntil, formatTrDate, parseTrDate } from '../lib/interview';
-import { MIN_TOUCH, spacing, useTheme } from '../theme/theme';
 
 function SetupForm({ me, first }: { me: Me; first: boolean }) {
-  const theme = useTheme();
   const update = useUpdateProfile();
   const [role, setRole] = useState<Role | null>(me.profile?.targetRole ?? null);
   const [level, setLevel] = useState<ExperienceLevel | null>(me.profile?.experienceLevel ?? null);
@@ -32,7 +30,7 @@ function SetupForm({ me, first }: { me: Me; first: boolean }) {
         interviewDate: iso,
         dailyReminder: me.profile?.dailyReminder ?? null,
       },
-      { onSuccess: () => (first ? router.replace('/level-test') : router.back()) },
+      { onSuccess: () => (first ? router.replace('/level-test') : goBack()) },
     );
   };
 
@@ -41,9 +39,7 @@ function SetupForm({ me, first }: { me: Me; first: boolean }) {
       <Title>{tr.setup.title}</Title>
       <Body muted>{tr.setup.intro}</Body>
       <Card>
-        <Text accessibilityRole="header" style={[styles.heading, { color: theme.text }]}>
-          {tr.setup.roleTitle}
-        </Text>
+        <Heading>{tr.setup.roleTitle}</Heading>
         <ChoiceRow>
           {ROLES.map((r) => (
             <Choice key={r} label={tr.setup.roles[r] ?? r} selected={role === r} onPress={() => setRole(r)} />
@@ -51,9 +47,7 @@ function SetupForm({ me, first }: { me: Me; first: boolean }) {
         </ChoiceRow>
       </Card>
       <Card>
-        <Text accessibilityRole="header" style={[styles.heading, { color: theme.text }]}>
-          {tr.setup.levelTitle}
-        </Text>
+        <Heading>{tr.setup.levelTitle}</Heading>
         <ChoiceRow>
           {EXPERIENCE_LEVELS.map((l) => (
             <Choice key={l} label={tr.setup.levels[l] ?? l} selected={level === l} onPress={() => setLevel(l)} />
@@ -61,15 +55,14 @@ function SetupForm({ me, first }: { me: Me; first: boolean }) {
         </ChoiceRow>
       </Card>
       <Card>
-        <Text style={[styles.heading, { color: theme.text }]}>{tr.setup.dateTitle}</Text>
-        <TextInput
-          accessibilityLabel={tr.setup.dateTitle}
+        <Heading>{tr.setup.dateTitle}</Heading>
+        <Field
+          label={tr.setup.dateTitle}
           value={date}
           onChangeText={setDate}
           placeholder={tr.setup.datePlaceholder}
-          placeholderTextColor={theme.textMuted}
           keyboardType="numbers-and-punctuation"
-          style={[styles.input, { color: theme.text, borderColor: dateError ? '#B3261E' : theme.border }]}
+          invalid={dateError}
         />
         {dateError ? <Body>{tr.setup.dateInvalid}</Body> : null}
       </Card>
@@ -91,8 +84,3 @@ export default function SetupScreen() {
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  heading: { fontSize: 17, fontWeight: '700' },
-  input: { minHeight: MIN_TOUCH, borderWidth: 1, borderRadius: 10, paddingHorizontal: spacing.md, fontSize: 17 },
-});

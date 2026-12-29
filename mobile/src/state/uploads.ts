@@ -1,11 +1,8 @@
 import NetInfo from '@react-native-community/netinfo';
-import { Directory, File, Paths } from 'expo-file-system';
 import { create } from 'zustand';
 import { createAttempt, submitAttempt } from '../api/attempts';
+import { clearRecordings, discardRecording, readQueue, uploadRecording, writeQueue } from '../lib/recordings';
 import { processUpload, type Outcome, type PendingUpload, type QueueDeps } from '../lib/uploadQueue';
-
-const queueFile = () => new File(Paths.document, 'upload-queue.json');
-export const recordingsDir = () => new Directory(Paths.document, 'recordings');
 
 const deps: QueueDeps = {
   createAttempt: (item) =>
@@ -19,15 +16,9 @@ const deps: QueueDeps = {
       durationMs: item.durationMs,
       cameraEnabled: item.cameraEnabled ?? false,
     }),
-  uploadFile: async (fileUri, upload) => {
-    const result = await new File(fileUri).upload(upload.url, { httpMethod: 'PUT', headers: upload.headers });
-    return result.status;
-  },
+  uploadFile: uploadRecording,
   submitAttempt,
-  deleteFile: (fileUri) => {
-    const file = new File(fileUri);
-    if (file.exists) file.delete();
-  },
+  deleteFile: discardRecording,
 };
 
 type UploadsState = {
@@ -43,10 +34,18 @@ type UploadsState = {
   clearAll: () => Promise<void>;
 };
 
-function persist(items: PendingUpload[]): void {
-  const file = queueFile();
-  if (!file.exists) file.create();
-  file.write(JSON.stringify(items));
+/** The stored queue is the truth: in the browser another tab may have added to it. */
+function stored(): PendingUpload[] {
+  try {
+    return JSON.parse(readQueue() ?? '[]') as PendingUpload[];
+  } catch {
+    return [];
+  }
+}
+
+function save(items: PendingUpload[]): void {
+  writeQueue(JSON.stringify(items));
+  useUploads.setState({ items });
 }
 
 let running: Promise<Outcome[]> | null = null;
@@ -55,17 +54,13 @@ async function drain(includeBlocked: boolean): Promise<Outcome[]> {
   const outcomes: Outcome[] = [];
   const seen = new Set<string>();
   for (;;) {
-    const item = useUploads
-      .getState()
-      .items.find((i) => !seen.has(i.idempotencyKey) && (includeBlocked || !i.blockedBy));
+    const item = stored().find((i) => !seen.has(i.idempotencyKey) && (includeBlocked || !i.blockedBy));
     if (!item) break;
     seen.add(item.idempotencyKey);
     const outcome = await processUpload(item, deps);
     outcomes.push(outcome);
-    const rest = useUploads.getState().items.filter((i) => i.idempotencyKey !== item.idempotencyKey);
-    const next = 'item' in outcome ? [...rest, outcome.item] : rest;
-    persist(next);
-    useUploads.setState({ items: next });
+    const rest = stored().filter((i) => i.idempotencyKey !== item.idempotencyKey);
+    save('item' in outcome ? [...rest, outcome.item] : rest);
     if (outcome.kind === 'retryLater') break; // offline: the rest would fail the same way
   }
   return outcomes;
@@ -78,23 +73,12 @@ export const useUploads = create<UploadsState>((set, get) => ({
 
   load: () => {
     if (get().loaded) return;
-    const file = queueFile();
-    let items: PendingUpload[] = [];
-    if (file.exists) {
-      try {
-        items = JSON.parse(file.textSync()) as PendingUpload[];
-      } catch {
-        items = [];
-      }
-    }
-    set({ items, loaded: true });
+    set({ items: stored(), loaded: true });
   },
 
   enqueue: async (item) => {
     get().load();
-    const items = [...get().items.filter((i) => i.idempotencyKey !== item.idempotencyKey), item];
-    persist(items);
-    set({ items });
+    save([...stored().filter((i) => i.idempotencyKey !== item.idempotencyKey), item]);
     const outcomes = await get().flush();
     // Undefined when an older item could not be sent either: this one stays queued.
     return outcomes.find((o) => o.key === item.idempotencyKey);
@@ -118,10 +102,7 @@ export const useUploads = create<UploadsState>((set, get) => ({
 
   clearAll: async () => {
     await (running ?? Promise.resolve([])).catch(() => []);
-    const dir = recordingsDir();
-    if (dir.exists) dir.delete();
-    const file = queueFile();
-    if (file.exists) file.delete();
+    await clearRecordings();
     set({ items: [], loaded: true });
   },
 }));

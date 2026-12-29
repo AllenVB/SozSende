@@ -1,10 +1,11 @@
-import * as SecureStore from 'expo-secure-store';
 import { create } from 'zustand';
 import { ApiError, apiFetch, configureAuth } from '../api/client';
 import type { TokenPair } from '../api/types';
+import { deleteItem, exclusively, getItem, onChangedElsewhere, setItem } from '../lib/tokenStore';
 
 const REFRESH_KEY = 'prova.refreshToken';
 const ONBOARDED_KEY = 'prova.onboarded';
+const USER_KEY = 'prova.userId';
 
 type SessionState = {
   status: 'idle' | 'loading' | 'ready' | 'error';
@@ -27,8 +28,9 @@ type SessionState = {
 let refreshing: Promise<boolean> | null = null;
 
 async function storeTokens(pair: TokenPair, set: (s: Partial<SessionState>) => void): Promise<void> {
-  // Only the refresh token is persisted, in the Keychain; the access token lives in memory.
-  await SecureStore.setItemAsync(REFRESH_KEY, pair.refreshToken);
+  // The refresh token is persisted (Keychain, or localStorage on the web); the access token lives in memory.
+  await setItem(REFRESH_KEY, pair.refreshToken);
+  await setItem(USER_KEY, pair.userId);
   set({ accessToken: pair.accessToken, userId: pair.userId, guest: pair.guest, status: 'ready' });
 }
 
@@ -43,8 +45,8 @@ export const useSession = create<SessionState>((set, get) => ({
     if (get().status === 'loading') return;
     set({ status: 'loading' });
     try {
-      set({ onboarded: (await SecureStore.getItemAsync(ONBOARDED_KEY)) === '1' });
-      const stored = await SecureStore.getItemAsync(REFRESH_KEY);
+      set({ onboarded: (await getItem(ONBOARDED_KEY)) === '1' });
+      const stored = await getItem(REFRESH_KEY);
       if (stored && (await get().refresh())) return;
       const pair = await apiFetch<TokenPair>('/v1/auth/guest', { method: 'POST', auth: false });
       await storeTokens(pair, set);
@@ -56,8 +58,8 @@ export const useSession = create<SessionState>((set, get) => ({
   refresh: () => {
     // One refresh at a time: refresh tokens rotate, a parallel second call would look like reuse.
     if (refreshing) return refreshing;
-    refreshing = (async () => {
-      const stored = await SecureStore.getItemAsync(REFRESH_KEY);
+    refreshing = exclusively(async () => {
+      const stored = await getItem(REFRESH_KEY);
       if (!stored) return false;
       try {
         const pair = await apiFetch<TokenPair>('/v1/auth/refresh', {
@@ -69,19 +71,19 @@ export const useSession = create<SessionState>((set, get) => ({
         return true;
       } catch (e) {
         if (e instanceof ApiError && e.status === 401) {
-          await SecureStore.deleteItemAsync(REFRESH_KEY);
+          await deleteItem(REFRESH_KEY);
           set({ accessToken: null, userId: null });
         }
         return false;
       }
-    })().finally(() => {
+    }).finally(() => {
       refreshing = null;
     });
     return refreshing;
   },
 
   signOut: async () => {
-    await SecureStore.deleteItemAsync(REFRESH_KEY);
+    await deleteItem(REFRESH_KEY);
     set({ accessToken: null, userId: null, guest: true, status: 'idle' });
   },
 
@@ -93,7 +95,7 @@ export const useSession = create<SessionState>((set, get) => ({
   },
 
   finishOnboarding: async () => {
-    await SecureStore.setItemAsync(ONBOARDED_KEY, '1');
+    await setItem(ONBOARDED_KEY, '1');
     set({ onboarded: true });
   },
 }));
@@ -101,4 +103,10 @@ export const useSession = create<SessionState>((set, get) => ({
 configureAuth({
   getAccessToken: async () => useSession.getState().accessToken,
   refresh: () => useSession.getState().refresh(),
+});
+
+// Another browser tab signed in as someone else: start over, so two accounts are never mixed on one page.
+onChangedElsewhere(USER_KEY, (userId) => {
+  const mine = useSession.getState().userId;
+  if (userId && mine && userId !== mine) globalThis.location.reload();
 });

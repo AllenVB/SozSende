@@ -1,5 +1,4 @@
 import { useQueries, useQueryClient } from '@tanstack/react-query';
-import { File } from 'expo-file-system';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -9,24 +8,31 @@ import { useQuestion, useQuestions } from '../../api/content';
 import { waitForFollowUp } from '../../api/followUp';
 import { useJobQuestions } from '../../api/jobQuestions';
 import type { Question } from '../../api/types';
-import { Body, Button, Card, EmptyState, ErrorState, Loading, Screen, Title } from '../../components/ui';
+import { Icon } from '../../components/Icon';
+import { RecordStage } from '../../components/RecordStage';
+import { TopBar } from '../../components/TopBar';
+import { Body, Button, Card, Columns, EmptyState, ErrorState, Heading, Loading, Screen, Title } from '../../components/ui';
 import { LimitAction } from '../../components/LimitAction';
+import { VoiceShape } from '../../components/VoiceShape';
 import { VoiceModeCard } from '../../components/VoiceModeCard';
 import { tr } from '../../i18n/tr';
 import { summarizeCamera, type CameraSummary, type FaceSample } from '../../lib/camera';
+import { queuedOfflineText } from '../../lib/deviceText';
 import { failureText, fixText, newIdempotencyKey, newSessionId, seededRandom } from '../../lib/feedback';
+import { goBack } from '../../lib/navigation';
 import { average, MAX_ANSWER_MS, pickQuestions } from '../../lib/interview';
+import { discardRecording } from '../../lib/recordings';
 import { useRecorder, type Finished } from '../../lib/useRecorder';
 import { speak, stopSpeaking } from '../../lib/voice';
 import { useUploads } from '../../state/uploads';
-import { spacing, useTheme } from '../../theme/theme';
+import { fonts, spacing, useTheme, useWide } from '../../theme/theme';
 import { FaceCamera, faceTrackingAvailable, requestCameraPermission } from '../../../modules/prova-face';
 
 /** One sent answer: an attempt id, or the problem code that kept it on the phone. */
 type Answer = { questionId: string; attemptId: string | null; code: string | null };
 
 function noticeFor(answer: Answer): string {
-  if (answer.code === 'OFFLINE') return tr.attempt.queuedOffline;
+  if (answer.code === 'OFFLINE') return queuedOfflineText;
   return answer.code ? (tr.errors[answer.code] ?? tr.common.error) : tr.common.error;
 }
 
@@ -76,19 +82,20 @@ function Summary({ main, followUps, answers }: { main: Question[]; followUps: Fo
   const avg = average(questions.map((q) => totalOf(q.id)));
   return (
     <>
+      <TopBar />
       <Title>{tr.interview.summaryTitle}</Title>
-      {avg !== null ? <Body>{tr.interview.summaryAverage(avg.toLocaleString('tr-TR'))}</Body> : null}
+      {avg !== null ? <Body strong>{tr.interview.summaryAverage(avg.toLocaleString('tr-TR'))}</Body> : null}
       {questions.map((q) => {
         const total = totalOf(q.id);
         return (
-          <Card key={q.id}>
+          <Card key={q.id} from="me">
             <Body muted>{q.label}</Body>
             <Body>{q.text}</Body>
-            <Body>{total !== null ? total.toLocaleString('tr-TR') : tr.interview.pendingScore}</Body>
+            <Body strong>{total !== null ? total.toLocaleString('tr-TR') : tr.interview.pendingScore}</Body>
           </Card>
         );
       })}
-      <Button label={tr.common.close} onPress={() => router.back()} />
+      <Button label={tr.common.close} onPress={goBack} />
     </>
   );
 }
@@ -97,13 +104,12 @@ function Summary({ main, followUps, answers }: { main: Question[]; followUps: Fo
 type Phase = 'prep' | 'answer' | 'review' | 'sent' | 'thinking' | 'asking';
 
 function deleteTake(take: Finished | null): void {
-  if (!take) return;
-  const file = new File(take.fileUri);
-  if (file.exists) file.delete();
+  if (take) discardRecording(take.fileUri);
 }
 
 function Session({ questions }: { questions: Question[] }) {
   const theme = useTheme();
+  const wide = useWide();
   const enqueue = useUploads((s) => s.enqueue);
   const queryClient = useQueryClient();
   const [sessionId] = useState(() => newSessionId());
@@ -319,28 +325,42 @@ function Session({ questions }: { questions: Question[] }) {
     setPhase(phase === 'asking' ? 'answer' : 'sent');
   };
 
-  if (!question) return <EmptyState message={tr.interview.noQuestions} />;
+  if (!question) {
+    return (
+      <>
+        <TopBar />
+        <EmptyState message={tr.interview.noQuestions} />
+      </>
+    );
+  }
 
   if (finished) return <Summary main={questions} followUps={followUps} answers={answers} />;
 
   const answer = answers.find((a) => a.questionId === question.id);
-  const seconds = Math.floor(recorder.durationMs / 1000);
   const prepLeft = Math.max(0, Math.ceil((prepEndsAt - now) / 1000));
 
-  return (
+  const shapeSize = wide ? 300 : 200;
+  const voiceCard =
+    phase === 'prep' ? <VoiceModeCard on={voice} onChange={changeVoice} onReading={pausePrep} /> : null;
+  const questionSide = (
     <>
-      {questions.length > 1 ? <Body muted>{tr.interview.progress(index + 1, questions.length)}</Body> : null}
-      {followUp ? <Body muted>{tr.voice.followUpLabel}</Body> : null}
       <Card>
-        <Text accessibilityRole="header" style={[styles.question, { color: theme.text }]}>
+        <Body muted>{followUp ? tr.voice.followUpLabel : tr.interview.interviewer}</Body>
+        <Text
+          accessibilityRole="header"
+          style={[styles.question, wide && styles.questionWide, { color: theme.text }]}
+        >
           {question.text}
         </Text>
         {question.reviewStatus === 'DRAFT' ? <Body muted>{tr.interview.draft}</Body> : null}
-        <Button
-          label={tr.interview.listen}
-          variant="secondary"
-          onPress={() => void speak(question.text)}
-        />
+        <View style={styles.listen}>
+          <Button
+            label={tr.interview.listen}
+            icon="wave"
+            variant="secondary"
+            onPress={() => void speak(question.text)}
+          />
+        </View>
       </Card>
 
       {cameraOn && (phase === 'prep' || phase === 'answer') ? (
@@ -357,7 +377,7 @@ function Session({ questions }: { questions: Question[] }) {
         </View>
       ) : null}
 
-      {phase === 'prep' ? <VoiceModeCard on={voice} onChange={changeVoice} onReading={pausePrep} /> : null}
+      {wide ? voiceCard : null}
 
       {phase === 'prep' && faceTrackingAvailable ? (
         <Card>
@@ -371,54 +391,53 @@ function Session({ questions }: { questions: Question[] }) {
       ) : null}
       {cameraNote ? <Body>{cameraNote}</Body> : null}
 
+    </>
+  );
+
+  const stage = (
+    <>
       {phase === 'prep' ? (
-        <Card>
-          <Text accessibilityLiveRegion="polite" style={[styles.timer, { color: theme.text }]}>
-            {tr.interview.prepCountdown(prepLeft)}
-          </Text>
-          <Body muted>{tr.interview.answerHint}</Body>
+        <View style={styles.stage}>
+          <VoiceShape size={shapeSize} alive>
+            <Text
+              accessibilityLiveRegion="polite"
+              accessibilityLabel={tr.interview.prepCountdown(prepLeft)}
+              style={[styles.countdown, { color: theme.onVoice }]}
+            >
+              {prepLeft}
+            </Text>
+          </VoiceShape>
+          <Heading>{tr.interview.prepTitle}</Heading>
+          <Body muted style={styles.centered}>{tr.interview.answerHint}</Body>
           <Button label={tr.interview.skipPrep} onPress={beginAnswer} />
-        </Card>
+        </View>
       ) : null}
 
       {phase === 'answer' ? (
-        <Card>
-          {recorder.isRecording ? (
-            <Text accessibilityLiveRegion="polite" style={[styles.timer, { color: theme.text }]}>
-              ● {tr.recorder.recording} · {tr.recorder.elapsed(seconds, MAX_ANSWER_MS / 1000)}
-            </Text>
-          ) : null}
-          <Button
-            label={recorder.isRecording ? tr.recorder.stop : tr.recorder.start}
-            accessibilityHint={recorder.isRecording ? tr.recorder.stopHint : tr.recorder.startHint}
-            onPress={() => void (recorder.isRecording ? recorder.stop() : recorder.start())}
-          />
-          {recorder.error === 'tooShort' ? <Body>{tr.recorder.tooShort(5)}</Body> : null}
-          {recorder.error === 'permission' ? <Body>{tr.consent.micDenied}</Body> : null}
-          {recorder.error === 'start' ? <Body>{tr.recorder.failed}</Body> : null}
-          {recorder.autoStopped ? <Body muted>{tr.recorder.autoStopped}</Body> : null}
-        </Card>
+        <RecordStage recorder={recorder} maxMs={MAX_ANSWER_MS} hint={voice ? tr.voice.stopHint : undefined} />
       ) : null}
 
       {phase === 'thinking' ? (
-        <Card>
+        <View style={styles.stage}>
+          <VoiceShape size={shapeSize} alive />
           <Loading label={sending ? tr.attempt.uploading : tr.voice.thinking} />
           {sending ? null : <Button label={tr.voice.stop} variant="secondary" onPress={stopVoice} />}
-        </Card>
+        </View>
       ) : null}
 
       {phase === 'asking' ? (
-        <Card>
-          <Text accessibilityLiveRegion="polite" style={[styles.timer, { color: theme.text }]}>
-            {tr.voice.asking}
-          </Text>
+        <View style={styles.stage}>
+          <VoiceShape size={shapeSize} alive level={0.4}>
+            <Icon name="wave" color={theme.onVoice} size={shapeSize * 0.2} />
+          </VoiceShape>
+          <Heading>{tr.voice.asking}</Heading>
           <Button label={tr.voice.answerNow} onPress={stopSpeaking} />
           <Button label={tr.voice.stop} variant="secondary" onPress={stopVoice} />
-        </Card>
+        </View>
       ) : null}
 
       {phase === 'review' ? (
-        <Card>
+        <Card from="me">
           <Body>{tr.interview.review}</Body>
           {cameraOn && cameraSummary === null ? <Body muted>{tr.camera.notMeasured}</Body> : null}
           {sending ? (
@@ -433,12 +452,20 @@ function Session({ questions }: { questions: Question[] }) {
       ) : null}
 
       {phase === 'sent' && answer ? (
-        <Card>
+        <Card from="me">
           <AnswerScore answer={answer} />
           <LimitAction code={answer.code} />
           <Button label={questions[index + 1] ? tr.interview.next : tr.interview.finish} onPress={next} />
         </Card>
       ) : null}
+    </>
+  );
+
+  return (
+    <>
+      <TopBar index={index} count={questions.length} />
+      <Columns left={questionSide} right={stage} center />
+      {wide ? null : voiceCard}
     </>
   );
 }
@@ -466,10 +493,11 @@ export default function InterviewScreen() {
     return pickQuestions(all.data, role, level, seededRandom(seed));
   }, [all.data, single.data, role, level, questionId, seed, jobSet]);
 
-  if (me.isPending || requirements.isPending || source.isPending) return <Screen><Loading /></Screen>;
+  if (me.isPending || requirements.isPending || source.isPending) return <Screen><TopBar /><Loading /></Screen>;
   if (source.isError || me.isError) {
     return (
       <Screen>
+        <TopBar />
         <ErrorState
           onRetry={() => {
             void source.refetch();
@@ -483,6 +511,7 @@ export default function InterviewScreen() {
   if (!hasCurrentConsent(me.data, audio)) {
     return (
       <Screen>
+        <TopBar />
         <Card>
           <Body>{tr.errors.CONSENT_REQUIRED}</Body>
           <Button label={tr.common.continue} onPress={() => router.push('/consent')} />
@@ -491,15 +520,19 @@ export default function InterviewScreen() {
     );
   }
   return (
-    <Screen>
+    <Screen wide>
       <Session questions={questions} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  question: { fontSize: 21, fontWeight: '700', lineHeight: 28 },
-  timer: { fontSize: 18, fontWeight: '600', textAlign: 'center' },
+  question: { fontFamily: fonts.medium, fontSize: 23, lineHeight: 31 },
+  questionWide: { fontSize: 31, lineHeight: 41 },
+  listen: { alignItems: 'flex-start' },
+  stage: { alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md },
+  countdown: { fontFamily: fonts.medium, fontSize: 40, fontVariant: ['tabular-nums'] },
+  centered: { textAlign: 'center' },
   score: { gap: spacing.sm },
-  preview: { height: 180, borderRadius: 12, overflow: 'hidden' },
+  preview: { height: 200, borderRadius: 28, borderBottomRightRadius: 8, overflow: 'hidden' },
 });

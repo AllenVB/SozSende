@@ -31,3 +31,9 @@ export function createEndOfSpeechDetector(minDurationMs: number) {
     },
   };
 }
+
+/** Maps normal speech (about -50 to -10 dBFS) to 0..1. */
+export function loudness(dbfs: number | undefined): number {
+  if (dbfs === undefined) return 0;
+  return Math.max(0, Math.min(1, (dbfs + 50) / 40));
+}

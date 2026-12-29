@@ -18,10 +18,10 @@ jest.mock('../../api/subscription', () => ({ useSubscription: () => ({ data: und
 jest.mock('../../lib/reminders', () => ({
   cancelDailyReminder: jest.fn(() => Promise.resolve()),
   scheduleDailyReminder: jest.fn(() => Promise.resolve(true)),
-  formatClockTime: () => null,
-  toApiTime: (v: string) => v,
+  remindersAvailable: true,
 }));
-jest.mock('expo-file-system', () => ({ File: jest.fn(), Paths: { cache: '' } }));
+jest.mock('../../lib/saveExport', () => ({ saveExport: jest.fn() }));
+jest.mock('../../components/ApiStatus', () => ({ ApiStatus: () => null }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), replace: jest.fn() } }));
 jest.mock('expo-apple-authentication', () => ({ signInAsync: jest.fn() }));
 const mockSignIn = (jest.requireMock('expo-apple-authentication') as { signInAsync: jest.Mock }).signInAsync;

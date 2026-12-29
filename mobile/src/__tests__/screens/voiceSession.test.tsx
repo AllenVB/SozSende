@@ -37,10 +37,10 @@ jest.mock('../../api/attempts', () => ({
   fetchAttempt: () => Promise.resolve({ attempt: { status: 'PROCESSING' } }),
 }));
 jest.mock('expo-router', () => ({
-  router: { back: jest.fn(), push: jest.fn() },
+  router: { back: jest.fn(), push: jest.fn(), canGoBack: () => true },
   useLocalSearchParams: () => ({ questionId: 'q1' }),
 }));
-jest.mock('expo-file-system', () => ({ File: jest.fn(() => ({ exists: false })) }));
+jest.mock('../../lib/recordings', () => ({ discardRecording: jest.fn() }));
 jest.mock('../../../modules/prova-face', () => ({
   FaceCamera: () => null, faceTrackingAvailable: false, requestCameraPermission: jest.fn(),
 }));
@@ -60,7 +60,7 @@ const mockRecorder: { finish: (t: Finished) => void; endOnSilence: boolean } = {
 jest.mock('../../lib/useRecorder', () => ({
   useRecorder: (_max: number, onFinished: (t: Finished) => void, endOnSilence: boolean) => {
     Object.assign(mockRecorder, { finish: onFinished, endOnSilence });
-    return { isRecording: true, durationMs: 0, error: null, autoStopped: false, start: mockStart, stop: jest.fn() };
+    return { isRecording: true, durationMs: 0, error: null, autoStopped: false, level: 0, start: mockStart, stop: jest.fn() };
   },
 }));
 
