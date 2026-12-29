@@ -14,6 +14,8 @@ Kararlar: `docs/DECISIONS.md` (her küçük karar tek satır). Puanlama: `docs/S
 | Mobil bağımlılık | `cd mobile && npm install` |
 | Mobil test/lint/tip | `cd mobile && npm test && npm run lint && npm run typecheck` |
 | Mobil çalıştır | `cd mobile && npx expo start --dev-client` (development build gerekir) |
+| Web çalıştır | `cd mobile && npm run web` (http://localhost:8081; API compose'dan) |
+| Web paketi | `cd mobile && npm run build:web` (`dist/`; sunucu bilinmeyen adreste `index.html` dönmeli) |
 | iOS derleme | `cd mobile && eas build --profile development --platform ios` (Mac gerekmez) |
 
 ## Mimari özeti
@@ -26,6 +28,8 @@ Kararlar: `docs/DECISIONS.md` (her küçük karar tek satır). Puanlama: `docs/S
   - `auth`, `consent`, `content` (seed JSON → DB), `attempt`, `progress`, `privacy`, `subscription`, `jobposting` (ilandan soru), `followup` (cevaba göre takip sorusu).
 - `mobile/` Expo SDK 58 + Expo Router + TanStack Query + Zustand. Tüm kullanıcı metinleri `mobile/src/i18n/tr.ts`.
   - `mobile/modules/prova-face` yerel Expo modülü (Swift, Apple Vision): kamera önizlemesi + yüz örnekleri; görüntü saklanmaz. Expo Go/Jest/Android'de yok sayılır (`faceTrackingAvailable`).
+  - Web sürümü aynı ekranları kullanır; tarayıcıda çalışmayan parçaların karşılığı `X.web.ts(x)` dosyasında (kayıt, saklama, onay penceresi, satın alma, hatırlatma). Jest `.web` dosyalarını kendisi seçmez, testte açıkça içe aktarılır.
+  - Tasarım: renk/yazı `theme/theme.ts`, ortak parçalar `components/ui.tsx`. `fontWeight` kullanma (her ağırlık ayrı font), geniş ekran `useWide()`.
 - Hatalar RFC 9457 Problem Details. Tüm uç noktalar `/v1`.
 
 ## Kurallar

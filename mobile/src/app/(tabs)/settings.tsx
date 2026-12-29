@@ -1,31 +1,25 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { File, Paths } from 'expo-file-system';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Linking, Share, StyleSheet, Text } from 'react-native';
+import { Linking } from 'react-native';
 import { deleteAccount, exportData, useUpdateProfile } from '../../api/account';
 import { ApiError } from '../../api/client';
 import { hasCurrentConsent, useConsentRequirements, useMe, useRevokeConsent } from '../../api/consents';
 import { useDeleteRecordings } from '../../api/progress';
 import { useSubscription } from '../../api/subscription';
-import { Body, Button, Card, Choice, ChoiceRow, ErrorState, Loading, Screen, Title } from '../../components/ui';
+import { ApiStatus } from '../../components/ApiStatus';
+import { Body, Button, Card, Choice, ChoiceRow, ErrorState, Heading, Loading, Screen, Title } from '../../components/ui';
 import { tr } from '../../i18n/tr';
 import { appleAuthorizationCode } from '../../lib/appleReauth';
+import { formatClockTime, toApiTime } from '../../lib/clockTime';
+import { confirm, notify } from '../../lib/confirm';
+import { onWeb } from '../../lib/deviceText';
 import { formatTrDate } from '../../lib/interview';
-import { MANAGE_SUBSCRIPTIONS_URL } from '../../lib/purchases';
-import { cancelDailyReminder, formatClockTime, scheduleDailyReminder, toApiTime } from '../../lib/reminders';
+import { cancelDailyReminder, remindersAvailable, scheduleDailyReminder } from '../../lib/reminders';
+import { saveExport } from '../../lib/saveExport';
+import { MANAGE_SUBSCRIPTIONS_URL } from '../../lib/storeLinks';
 import { useSession } from '../../state/session';
 import { useUploads } from '../../state/uploads';
-import { spacing, useTheme } from '../../theme/theme';
-
-function Heading({ children }: { children: string }) {
-  const theme = useTheme();
-  return (
-    <Text accessibilityRole="header" style={[styles.heading, { color: theme.text }]}>
-      {children}
-    </Text>
-  );
-}
 
 export default function SettingsScreen() {
   const me = useMe();
@@ -56,18 +50,11 @@ export default function SettingsScreen() {
   const share = async () => {
     setBusy(true);
     setMessage(null);
-    // The copy is written to the cache only for the share sheet and removed right after.
-    const file = new File(Paths.cache, 'prova-verilerim.json');
     try {
-      const json = await exportData();
-      if (file.exists) file.delete();
-      file.create();
-      file.write(json);
-      await Share.share({ url: file.uri, title: tr.settings.export });
+      await saveExport(await exportData(), tr.settings.export);
     } catch {
       setMessage(tr.settings.exportFailed);
     } finally {
-      if (file.exists) file.delete();
       setBusy(false);
     }
   };
@@ -91,24 +78,24 @@ export default function SettingsScreen() {
   };
 
   const confirmDeleteRecordings = () =>
-    Alert.alert(tr.settings.deleteRecordingsTitle, tr.settings.deleteRecordingsBody, [
-      { text: tr.common.cancel, style: 'cancel' },
-      {
-        text: tr.settings.deleteRecordings,
-        style: 'destructive',
-        onPress: () =>
-          deleteRecordings.mutate(undefined, {
-            onSuccess: () => setMessage(tr.settings.recordingsDeleted),
-            onError: () => setMessage(tr.common.error),
-          }),
-      },
-    ]);
+    confirm({
+      title: tr.settings.deleteRecordingsTitle,
+      body: tr.settings.deleteRecordingsBody,
+      action: tr.settings.deleteRecordings,
+      onConfirm: () =>
+        deleteRecordings.mutate(undefined, {
+          onSuccess: () => setMessage(tr.settings.recordingsDeleted),
+          onError: () => setMessage(tr.common.error),
+        }),
+    });
 
   const confirmRevoke = () =>
-    Alert.alert(tr.settings.revokeConfirmTitle, tr.settings.revokeConfirmBody, [
-      { text: tr.common.cancel, style: 'cancel' },
-      { text: tr.settings.revokeConsent, style: 'destructive', onPress: () => revoke.mutate('AUDIO_PROCESSING') },
-    ]);
+    confirm({
+      title: tr.settings.revokeConfirmTitle,
+      body: tr.settings.revokeConfirmBody,
+      action: tr.settings.revokeConsent,
+      onConfirm: () => revoke.mutate('AUDIO_PROCESSING'),
+    });
 
   const removeAccount = async () => {
     setBusy(true);
@@ -125,7 +112,7 @@ export default function SettingsScreen() {
       await clearUploads();
       await cancelDailyReminder();
       await restartAsGuest();
-      Alert.alert(tr.settings.deleted);
+      notify(tr.settings.deleted);
     } catch (e) {
       const code = e instanceof ApiError ? e.problem?.code : undefined;
       setMessage((code && tr.errors[code]) || tr.common.error);
@@ -134,17 +121,21 @@ export default function SettingsScreen() {
     }
   };
 
-  const confirmDelete = () =>
-    Alert.alert(
-      tr.settings.deleteConfirmTitle,
-      account.appleLinked
+  // Deleting an Apple account needs Apple's own sheet, which only the phone has.
+  const confirmDelete = () => {
+    if (onWeb && account.appleLinked) {
+      setMessage(tr.web.deleteAppleAccount);
+      return;
+    }
+    confirm({
+      title: tr.settings.deleteConfirmTitle,
+      body: account.appleLinked
         ? `${tr.settings.deleteConfirmBody}\n\n${tr.settings.deleteAppleNote}`
         : tr.settings.deleteConfirmBody,
-      [
-        { text: tr.common.cancel, style: 'cancel' },
-        { text: tr.settings.deleteConfirm, style: 'destructive', onPress: () => void removeAccount() },
-      ],
-    );
+      action: tr.settings.deleteConfirm,
+      onConfirm: () => void removeAccount(),
+    });
+  };
 
   return (
     <Screen>
@@ -189,18 +180,20 @@ export default function SettingsScreen() {
         </Card>
       ) : null}
 
-      <Card>
-        <Heading>{tr.reminders.title}</Heading>
-        <Body muted>{reminder ? tr.reminders.at(reminder) : tr.reminders.off}</Body>
-        <ChoiceRow>
-          {tr.reminders.times.map((t) => (
-            <Choice key={t} label={t} selected={reminder === t} onPress={() => void setReminder(t)} />
-          ))}
-        </ChoiceRow>
-        {reminder ? (
-          <Button label={tr.reminders.disable} variant="secondary" onPress={() => void setReminder(null)} />
-        ) : null}
-      </Card>
+      {remindersAvailable ? (
+        <Card>
+          <Heading>{tr.reminders.title}</Heading>
+          <Body muted>{reminder ? tr.reminders.at(reminder) : tr.reminders.off}</Body>
+          <ChoiceRow>
+            {tr.reminders.times.map((t) => (
+              <Choice key={t} label={t} selected={reminder === t} onPress={() => void setReminder(t)} />
+            ))}
+          </ChoiceRow>
+          {reminder ? (
+            <Button label={tr.reminders.disable} variant="secondary" onPress={() => void setReminder(null)} />
+          ) : null}
+        </Card>
+      ) : null}
 
       <Card>
         <Heading>{tr.settings.privacy}</Heading>
@@ -248,10 +241,8 @@ export default function SettingsScreen() {
         {busy ? <Loading /> : null}
         {message ? <Body>{message}</Body> : null}
       </Card>
+
+      <ApiStatus />
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  heading: { fontSize: 18, fontWeight: '700', marginBottom: spacing.xs },
-});

@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import SignInScreen from '../../app/sign-in';
 import { tr } from '../../i18n/tr';
 
-jest.mock('expo-router', () => ({ router: { replace: jest.fn(), back: jest.fn(), push: jest.fn() } }));
+jest.mock('expo-router', () => ({ router: { replace: jest.fn(), back: jest.fn(), push: jest.fn(), canGoBack: () => true } }));
 const mockRouter = (jest.requireMock('expo-router') as { router: Record<string, jest.Mock> }).router;
 jest.mock('expo-apple-authentication', () => ({
   isAvailableAsync: () => Promise.resolve(false),

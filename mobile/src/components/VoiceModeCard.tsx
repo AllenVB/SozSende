@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { hasCurrentConsent, useConsentRequirements, useGrantConsent, useMe } from '../api/consents';
 import { tr } from '../i18n/tr';
-import { Body, Button, Card } from './ui';
+import { Body, Button, Card, Heading } from './ui';
 
 type Props = {
   on: boolean;
@@ -25,7 +25,7 @@ export function VoiceModeCard({ on, onChange, onReading }: Props) {
   if (asking) {
     return (
       <Card>
-        <Body>{tr.voice.consentTitle}</Body>
+        <Heading>{tr.voice.consentTitle}</Heading>
         <Body>{tr.voice.consentBody}</Body>
         <Body muted>
           {requirement.processors.length > 0

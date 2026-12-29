@@ -1,6 +1,6 @@
 import { ApiError, NetworkError } from '../api/client';
 import type { AttemptCreated, AttemptStatus, AttemptSummary } from '../api/types';
-import { processUpload, type PendingUpload, type QueueDeps } from '../lib/uploadQueue';
+import { processUpload, RecordingMissingError, type PendingUpload, type QueueDeps } from '../lib/uploadQueue';
 
 function summary(status: AttemptStatus): AttemptSummary {
   return {
@@ -148,6 +148,15 @@ describe('processUpload', () => {
     const outcome = await processUpload(item, d);
 
     expect(outcome.kind).toBe('retryLater');
+    expect(d.submitAttempt).not.toHaveBeenCalled();
+  });
+
+  it('shouldDropTheItemWhenItsAudioIsGone', async () => {
+    const d = deps({ uploadFile: jest.fn().mockRejectedValue(new RecordingMissingError()) });
+
+    const outcome = await processUpload(item, d);
+
+    expect(outcome).toEqual({ kind: 'dropped', key: 'k1', code: 'RECORDING_MISSING' });
     expect(d.submitAttempt).not.toHaveBeenCalled();
   });
 });

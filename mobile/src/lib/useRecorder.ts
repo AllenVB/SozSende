@@ -6,10 +6,10 @@ import {
   useAudioRecorderState,
   type RecordingOptions,
 } from 'expo-audio';
-import { File } from 'expo-file-system';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { createEndOfSpeechDetector } from './endOfSpeech';
-import { recordingsDir } from '../state/uploads';
+import { Platform } from 'react-native';
+import { createEndOfSpeechDetector, loudness } from './endOfSpeech';
+import { discardRecording, keepRecording } from './recordings';
 
 /** AAC in .m4a, mono: speech needs one channel and it halves the upload (SPEC 2). */
 export const SPEECH_PRESET: RecordingOptions = {
@@ -18,6 +18,8 @@ export const SPEECH_PRESET: RecordingOptions = {
   bitRate: 64_000,
   directory: 'document',
   isMeteringEnabled: true,
+  // Same format as the phone where the browser can (iPhones cannot play WebM); expo-audio falls back by itself.
+  web: { mimeType: 'audio/mp4;codecs=mp4a.40.2' },
 };
 
 export const MIN_RECORDING_MS = 5_000;
@@ -70,16 +72,17 @@ export function useRecorder(maxMs: number, onFinished: (take: Finished) => void,
         setError('start');
         return;
       }
-      const file = new File(uri);
       if (durationMs < MIN_RECORDING_MS) {
-        if (file.exists) file.delete();
+        discardRecording(uri);
         setError('tooShort');
         return;
       }
-      const dir = recordingsDir();
-      if (!dir.exists) dir.create({ intermediates: true, idempotent: true });
-      await file.move(dir);
-      onFinished({ fileUri: file.uri, durationMs: Math.min(Math.round(durationMs), maxMs) });
+      const fileUri = await keepRecording(uri).catch(() => null);
+      if (!fileUri) {
+        setError('start');
+        return;
+      }
+      onFinished({ fileUri, durationMs: Math.min(Math.round(durationMs), maxMs) });
     } finally {
       stopping.current = false;
     }
@@ -96,7 +99,17 @@ export function useRecorder(maxMs: number, onFinished: (take: Finished) => void,
     if (detector.current.push(state.metering, state.durationMillis)) void stop(false);
   }, [endOnSilence, state.isRecording, state.metering, state.durationMillis, stop]);
 
+  // Leaving mid-recording: phones release the microphone with the recorder, the browser only when it stops.
+  useEffect(
+    () => () => {
+      if (Platform.OS === 'web' && recorder.isRecording) recorder.stop().catch(() => undefined);
+    },
+    [recorder],
+  );
+
   return {
+    /** Loudness 0..1 for the breathing shape; 0 when not measured. */
+    level: state.isRecording ? loudness(state.metering) : 0,
     isRecording: state.isRecording,
     durationMs: state.durationMillis,
     error,

@@ -1,19 +1,19 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, TextInput } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { useConsentRequirements, useGrantConsent, useMe, hasCurrentConsent } from '../api/consents';
 import { ApiError } from '../api/client';
 import { useCreateJobQuestions } from '../api/jobQuestions';
-import { Body, Button, Card, ErrorState, Loading, Screen, Title } from '../components/ui';
+import { Body, Button, Card, ErrorState, Field, Heading, Loading, Screen, Title } from '../components/ui';
 import { tr } from '../i18n/tr';
-import { MIN_TOUCH, spacing, useTheme } from '../theme/theme';
+import { goBack } from '../lib/navigation';
+import { MIN_TOUCH } from '../theme/theme';
 
 /** Server limits (prova.job-posting); the server stays the authority, this only avoids pointless requests. */
 export const POSTING_MIN_CHARS = 200;
 export const POSTING_MAX_CHARS = 8000;
 
 export default function JobPostingScreen() {
-  const theme = useTheme();
   const me = useMe();
   const requirements = useConsentRequirements();
   const grant = useGrantConsent();
@@ -41,7 +41,7 @@ export default function JobPostingScreen() {
         <Title>{tr.jobPosting.consentTitle}</Title>
         <Body>{tr.jobPosting.consentBody}</Body>
         <Card>
-          <Body>{tr.consent.processorsTitle}</Body>
+          <Heading>{tr.consent.processorsTitle}</Heading>
           {requirement.processors.length > 0 ? (
             requirement.processors.map((p) => <Body key={p}>• {p}</Body>)
           ) : (
@@ -55,7 +55,7 @@ export default function JobPostingScreen() {
           disabled={grant.isPending}
           onPress={() => grant.mutate({ type: requirement.type, textVersion: requirement.currentVersion })}
         />
-        <Button label={tr.consent.decline} variant="secondary" onPress={() => router.back()} />
+        <Button label={tr.consent.decline} variant="secondary" onPress={goBack} />
       </Screen>
     );
   }
@@ -69,23 +69,23 @@ export default function JobPostingScreen() {
     <Screen>
       <Title>{tr.jobPosting.title}</Title>
       <Body>{tr.jobPosting.intro}</Body>
-      <TextInput
-        accessibilityLabel={tr.jobPosting.inputLabel}
-        placeholder={tr.jobPosting.inputLabel}
-        placeholderTextColor={theme.textMuted}
-        value={posting}
-        onChangeText={setPosting}
-        multiline
-        textAlignVertical="top"
-        style={[styles.input, { color: theme.text, borderColor: theme.border }]}
-      />
-      <Body muted>
-        {tooLong
-          ? tr.jobPosting.tooLong(POSTING_MAX_CHARS)
-          : tooShort && length > 0
-            ? tr.jobPosting.tooShort(POSTING_MIN_CHARS)
-            : tr.jobPosting.counter(length)}
-      </Body>
+      <Card>
+        <Field
+          label={tr.jobPosting.inputLabel}
+          value={posting}
+          onChangeText={setPosting}
+          multiline
+          textAlignVertical="top"
+          style={styles.input}
+        />
+        <Body muted>
+          {tooLong
+            ? tr.jobPosting.tooLong(POSTING_MAX_CHARS)
+            : tooShort && length > 0
+              ? tr.jobPosting.tooShort(POSTING_MIN_CHARS)
+              : tr.jobPosting.counter(length)}
+        </Body>
+      </Card>
       {create.isError ? <Body>{(code && tr.errors[code]) || tr.common.error}</Body> : null}
       <Button
         label={create.isPending ? tr.jobPosting.generating : tr.jobPosting.generate}
@@ -102,11 +102,5 @@ export default function JobPostingScreen() {
 }
 
 const styles = StyleSheet.create({
-  input: {
-    minHeight: MIN_TOUCH * 4,
-    borderWidth: 1,
-    borderRadius: 10,
-    padding: spacing.md,
-    fontSize: 16,
-  },
+  input: { minHeight: MIN_TOUCH * 4 },
 });

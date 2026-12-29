@@ -40,6 +40,10 @@ public class ProductionGuard {
         if (secret == null || secret.isBlank()) {
             problems.add("PROVA_JWT_SECRET is empty: tokens would be signed with a key that changes on restart");
         }
+        String origins = property.apply("prova.web.allowed-origins");
+        if (origins != null && origins.contains("http://")) {
+            problems.add("PROVA_WEB_ORIGINS lists an http:// origin; the web app must be served over https");
+        }
         return problems;
     }
 

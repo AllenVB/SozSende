@@ -1,8 +1,6 @@
 import type { TrendPoint } from '../api/types';
-import { seriesByCriterion } from '../lib/progressChart';
-import { formatClockTime, parseClockTime, toApiTime } from '../lib/reminders';
-
-jest.mock('expo-notifications', () => ({}));
+import { lastInterviewScores, seriesByCriterion } from '../lib/progressChart';
+import { formatClockTime, parseClockTime, toApiTime } from '../lib/clockTime';
 
 function point(criteria: TrendPoint['criteria']): TrendPoint {
   return { attemptId: 'a', type: 'INTERVIEW', completedAt: '2026-12-16T10:00:00Z', total: 70, criteria };
@@ -37,5 +35,14 @@ describe('clock times', () => {
     expect(parseClockTime('24:00')).toBeNull();
     expect(parseClockTime(null)).toBeNull();
     expect(formatClockTime('x')).toBeNull();
+  });
+});
+
+describe('lastInterviewScores', () => {
+  it('shouldKeepTheNewestSevenScoredInterviewAnswers', () => {
+    const scored = (total: number | null, type: TrendPoint['type'] = 'INTERVIEW') => ({ ...point({}), total, type });
+    const trend = [10, 52.4, 58, 55, 63, 61, 68, 71.6].map((t) => scored(t));
+
+    expect(lastInterviewScores([...trend, scored(null), scored(90, 'READING')])).toEqual([52, 58, 55, 63, 61, 68, 72]);
   });
 });

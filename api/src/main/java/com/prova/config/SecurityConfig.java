@@ -10,7 +10,9 @@ import com.prova.user.UserRepository;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.time.Clock;
+import java.time.Duration;
 import java.util.Base64;
+import java.util.List;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import lombok.extern.slf4j.Slf4j;
@@ -29,6 +31,9 @@ import org.springframework.security.oauth2.server.resource.web.BearerTokenResolv
 import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
 import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 @Configuration
 @Slf4j
@@ -38,11 +43,12 @@ public class SecurityConfig {
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http, ProblemAuthenticationEntryPoint entryPoint,
-            RateLimitProperties rateLimits, UserRepository users, Clock clock) throws Exception {
+            RateLimitProperties rateLimits, WebProperties web, UserRepository users, Clock clock) throws Exception {
         // Not a bean on purpose: as a bean Spring Boot would also register it as a plain servlet filter.
         RequestGuardFilter guard = new RequestGuardFilter(new FixedWindowLimiter(clock), rateLimits, users);
         http
                 .csrf(csrf -> csrf.disable())
+                .cors(cors -> cors.configurationSource(corsConfiguration(web)))
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/v1/health", "/actuator/health/**", "/v3/api-docs/**", "/swagger-ui/**",
@@ -58,6 +64,20 @@ public class SecurityConfig {
                 .exceptionHandling(e -> e.authenticationEntryPoint(entryPoint))
                 .addFilterAfter(guard, BearerTokenAuthenticationFilter.class);
         return http.build();
+    }
+
+    /** Tokens travel in the Authorization header, never in cookies, so credentials stay off. */
+    private static CorsConfigurationSource corsConfiguration(WebProperties web) {
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        if (!web.allowedOrigins().isEmpty()) {
+            CorsConfiguration cors = new CorsConfiguration();
+            cors.setAllowedOrigins(web.allowedOrigins());
+            cors.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE"));
+            cors.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept"));
+            cors.setMaxAge(Duration.ofHours(1));
+            source.registerCorsConfiguration("/v1/**", cors);
+        }
+        return source;
     }
 
     /**

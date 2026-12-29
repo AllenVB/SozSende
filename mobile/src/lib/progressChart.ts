@@ -25,3 +25,15 @@ export function seriesByCriterion(trend: readonly TrendPoint[]): Series[] {
   }
   return result;
 }
+
+const TREND_LENGTH = 7;
+
+/** Rounded totals of the newest scored interview answers, oldest first; other types are not comparable. */
+export function lastInterviewScores(trend: readonly TrendPoint[]): number[] {
+  return trend
+    .filter((p) => p.type === 'INTERVIEW')
+    .map((p) => p.total)
+    .filter((v): v is number => v !== null)
+    .slice(-TREND_LENGTH)
+    .map(Math.round);
+}

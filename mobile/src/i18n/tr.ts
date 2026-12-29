@@ -1,9 +1,11 @@
+import native from './native.json';
+
 /**
- * Every user-visible string lives here (SPEC 0.6). Native permission strings
- * are read from this file by app.config.ts as well.
+ * Every user-visible string lives here (SPEC 0.6). The app name and the native permission texts come from
+ * native.json, because app.config.ts is run by plain Node, which cannot load a TypeScript import.
  */
 export const tr = {
-  appName: 'prova',
+  appName: native.appName,
   beta: 'beta',
   common: {
     loading: 'Yükleniyor…',
@@ -19,12 +21,7 @@ export const tr = {
     back: 'Geri',
     notMeasured: 'ölçülmedi',
   },
-  permissions: {
-    microphone:
-      'Prova cevaplarını kaydedip puanlayabilmek için mikrofonunu kullanır. Kayıt yalnızca sen başlattığında alınır.',
-    camera:
-      'İsteğe bağlı kamera modunda göz teması ve kadrajı telefonunda ölçmek için ön kamerayı kullanır. Görüntü kaydedilmez ve telefondan çıkmaz.',
-  },
+  permissions: native.permissions,
   tabs: {
     home: 'Ana sayfa',
     lessons: 'Dersler',
@@ -162,6 +159,8 @@ export const tr = {
   },
   interview: {
     title: 'Mülakat provası',
+    exit: 'Çık',
+    interviewer: 'Görüşmeci',
     progress: (i: number, n: number) => `Soru ${i} / ${n}`,
     questionLabel: (i: number) => `Soru ${i}`,
     listen: 'Soruyu sesli dinle',
@@ -190,6 +189,7 @@ export const tr = {
       'Yaklaşık 2,5 saniye sustuğunda cevabın bitmiş sayılır. Takip soruları ücretsiz günlük hakkından düşmez.',
     thinking: 'Görüşmeci cevabını dinledi, düşünüyor…',
     asking: 'Görüşmeci konuşuyor',
+    stopHint: 'Bitirdiğinde sus ya da ortadaki şekle dokun.',
     answerNow: 'Hemen cevapla',
     stop: 'Takip sorularını bırak',
     followUpLabel: 'Takip sorusu',
@@ -313,18 +313,28 @@ export const tr = {
   },
   home: {
     greeting: 'Bugün ne çalışalım?',
-    interviewTitle: 'Mülakat provası',
     interviewBody: 'Rolüne uygun 5 soru; her cevaba puan ve öneri.',
     interviewCta: 'Provaya başla',
     setupCta: 'Önce seni tanıyalım',
-    daysLeft: (n: number) => (n === 0 ? 'Mülakatın bugün. Başarılar!' : `Mülakatına ${n} gün kaldı.`),
+    daysLeft: (n: number) => (n === 0 ? 'Mülakatın bugün. Başarılar!' : `Mülakatına ${n} gün var`),
     lastScore: (n: string) => `Son puanın: ${n}`,
     levelTestCta: 'Seviye testini yap',
     readingTitle: 'Sesli okuma',
     readingBody: 'Kısa bir metni sesli oku; doğruluk, netlik, akıcılık ve hızına bak.',
     readingCta: 'Okumaya başla',
+    trendTitle: 'Son mülakat cevapların',
+    trendChange: (d: string) => `İlkine göre ${d} puan`,
     pending: (n: number) => `${n} kayıt gönderilmeyi bekliyor.`,
     sendPending: 'Şimdi gönder',
+  },
+  /** Browser wording where the phone text would be wrong. */
+  web: {
+    micDenied: 'Mikrofon izni verilmedi. Tarayıcının adres çubuğundaki site izinlerinden açabilirsin.',
+    micBody: 'Şimdi tarayıcı mikrofon iznini soracak. Kayıt yalnızca sen başlattığında alınır.',
+    queuedOffline: 'İnternet yok. Kaydın bu tarayıcıda saklandı; bağlantı gelince otomatik gönderilecek.',
+    signInIntro: 'Giriş yaptığında bu tarayıcıdaki denemelerin hesabına taşınır.',
+    purchaseUnavailable: 'Abonelik yalnızca iPhone uygulamasından alınabilir. Aldığında burada da geçerli olur.',
+    deleteAppleAccount: 'Apple ile açılan hesap iPhone uygulamasından silinebilir; Apple orada bir kez daha onay ister.',
   },
   session: {
     starting: 'Hazırlanıyor…',
@@ -359,12 +369,13 @@ export const tr = {
     start: 'Kayda başla',
     stop: 'Bitir',
     recording: 'Kaydediliyor',
-    elapsed: (s: number, max: number) => `${s} / ${max} sn`,
+    listening: 'Seni dinliyorum',
+    limit: (max: string) => `En fazla ${max}.`,
     tooShort: (min: number) => `Kayıt en az ${min} saniye olmalı. Tekrar dene.`,
     autoStopped: 'Süre doldu, kayıt durduruldu.',
     failed: 'Kayıt başlatılamadı. Mikrofon iznini kontrol et.',
-    startHint: 'Mikrofonla kaydı başlatır',
-    stopHint: 'Kaydı bitirir ve gönderir',
+    startHint: 'Mikrofonla kaydı başlatır.',
+    stopHint: 'Bitirdiğinde ortadaki şekle dokun.',
   },
   attempt: {
     waitingTitle: 'Kaydın inceleniyor',
@@ -394,6 +405,7 @@ export const tr = {
   result: {
     title: 'Sonucun',
     total: 'Toplam puan',
+    betterThanFirst: (n: string) => `İlk denemenden ${n} puan iyi`,
     betaNote: 'Puanlar beta: henüz eğitmen değerlendirmeleriyle kalibre edilmedi, yaklaşık kabul et.',
     criteriaTitle: 'Ölçütler',
     priorityTitle: 'Önce şunu düzelt',
@@ -481,6 +493,7 @@ export const tr = {
     RATE_LIMITED: 'Çok hızlı istek gönderildi. Biraz bekleyip tekrar dene.',
     FREE_LIMIT: 'Ücretsiz planın bugünkü analiz hakkı doldu. Yarın devam edebilir ya da Premium’a geçebilirsin.',
     STORE_UNAVAILABLE: 'Abonelik durumu şu an kontrol edilemedi. Biraz sonra tekrar dene.',
+    RECORDING_MISSING: 'Bu kaydın sesi artık cihazda yok. Lütfen yeniden kaydet.',
     LESSON_LOCKED: 'Bu ders henüz kilitli. Önce ünitedeki önceki dersi tamamla.',
     CONSENT_REQUIRED: 'Kaydın puanlanabilmesi için ses işleme onayı gerekiyor.',
     APPLE_REAUTH_REQUIRED: 'Hesabı silmek için Apple ile bir kez daha onay vermen gerekiyor.',

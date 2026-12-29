@@ -54,6 +54,14 @@ EXPO_PUBLIC_API_URL=http://<bilgisayar-ip>:8080 npx expo start --dev-client
 
 `.env` içinde `PROVA_S3_PUBLIC_ENDPOINT=http://<bilgisayar-ip>:9000` olmalı, yoksa telefon sesi MinIO'ya yükleyemez.
 
+Tarayıcıda (telefon gerekmez):
+
+```bash
+cd mobile && npm run web   # http://localhost:8081
+```
+
+Yayında `PROVA_WEB_ORIGINS` web adresine ayarlanır (yalnız https) ve ses deposu bu adresten PUT/GET kabul etmelidir (CORS).
+
 TestFlight için: `npx eas-cli@latest build --profile production --platform ios` ve `npx eas-cli@latest submit --platform ios` (Apple Developer hesabı gerekir).
 
 #### Mac varsa

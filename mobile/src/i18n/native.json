@@ -1,0 +1,7 @@
+{
+  "appName": "prova",
+  "permissions": {
+    "microphone": "Prova cevaplarını kaydedip puanlayabilmek için mikrofonunu kullanır. Kayıt yalnızca sen başlattığında alınır.",
+    "camera": "İsteğe bağlı kamera modunda göz teması ve kadrajı telefonunda ölçmek için ön kamerayı kullanır. Görüntü kaydedilmez ve telefondan çıkmaz."
+  }
+}
