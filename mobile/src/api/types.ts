@@ -237,3 +237,41 @@ export type Progress = {
   reviewDue: string[];
   trend: TrendPoint[];
 };
+
+export type SessionAnswer = {
+  attemptId: string;
+  questionId: string;
+  questionText: string;
+  followUp: boolean;
+  status: AttemptStatus;
+  failureReason: string | null;
+  total: number | null;
+};
+
+export type SessionWeakness = {
+  criterion: Criterion;
+  average: number;
+  belowPass: number;
+  measured: number;
+  lowestAttemptId: string;
+  /** Advice from the lowest answer; null when that answer's own advice is about something else. */
+  fix: PriorityFix | null;
+};
+
+/** All answers of one prova together. */
+export type SessionReport = {
+  sessionId: string;
+  startedAt: string;
+  beta: boolean;
+  /** Answers still being analysed; the rest of the report may change until this is 0. */
+  pendingCount: number;
+  averageTotal: number | null;
+  answers: SessionAnswer[];
+  weakness: SessionWeakness | null;
+  lesson: { lessonId: string; title: string } | null;
+  bestAttemptId: string | null;
+  retryQuestionId: string | null;
+};
+
+/** The newest scored answer to one question of the bank. */
+export type QuestionHistoryItem = { questionId: string; lastTotal: number; lastAnsweredAt: string };

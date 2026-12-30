@@ -29,6 +29,7 @@ Kararlar: `docs/DECISIONS.md` (her küçük karar tek satır). Puanlama: `docs/S
 - `mobile/` Expo SDK 58 + Expo Router + TanStack Query + Zustand. Tüm kullanıcı metinleri `mobile/src/i18n/tr.ts`.
   - `mobile/modules/prova-face` yerel Expo modülü (Swift, Apple Vision): kamera önizlemesi + yüz örnekleri; görüntü saklanmaz. Expo Go/Jest/Android'de yok sayılır (`faceTrackingAvailable`).
   - Web sürümü aynı ekranları kullanır; tarayıcıda çalışmayan parçaların karşılığı `X.web.ts(x)` dosyasında (kayıt, saklama, onay penceresi, satın alma, hatırlatma). Jest `.web` dosyalarını kendisi seçmez, testte açıkça içe aktarılır.
+  - Prova raporu: `api` `progress/SessionReview` (saf) + `mobile` `components/SessionReportView`; soru seçimi `lib/interview.ts` `pickQuestions`.
   - Tasarım: renk/yazı `theme/theme.ts`, ortak parçalar `components/ui.tsx`. `fontWeight` kullanma (her ağırlık ayrı font), geniş ekran `useWide()`.
 - Hatalar RFC 9457 Problem Details. Tüm uç noktalar `/v1`.
 

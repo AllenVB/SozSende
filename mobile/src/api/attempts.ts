@@ -80,6 +80,7 @@ export function useDeleteAttempt() {
     mutationFn: (id: string) => apiFetch<void>(`/v1/attempts/${id}`, { method: 'DELETE' }),
     onSuccess: (_data, id) => {
       client.removeQueries({ queryKey: ['attempt', id] });
+      void client.invalidateQueries({ queryKey: ['session'] });
       return client.invalidateQueries({ queryKey: ['attempts'] });
     },
   });

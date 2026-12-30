@@ -6,6 +6,7 @@ import type { IconName } from '../../components/Icon';
 import { ProgressChart } from '../../components/ProgressChart';
 import { Button, Columns, EmptyState, ErrorState, LinkRow, Loading, Screen, Title } from '../../components/ui';
 import { tr } from '../../i18n/tr';
+import { groupHistory, type HistoryEntry } from '../../lib/history';
 
 const dateFormat = new Intl.DateTimeFormat('tr-TR', { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -29,6 +30,27 @@ function Row({ item }: { item: AttemptSummary }) {
   );
 }
 
+function SessionRow({ entry }: { entry: Extract<HistoryEntry, { kind: 'session' }> }) {
+  const date = dateFormat.format(new Date(entry.startedAt));
+  const details = [
+    date,
+    entry.answerCount === null ? null : tr.history.answers(entry.answerCount),
+    entry.pending ? tr.report.analysing : null,
+  ].filter(Boolean);
+  const score = entry.average?.toLocaleString('tr-TR');
+  return (
+    <LinkRow
+      from="me"
+      icon="home"
+      title={tr.history.session}
+      subtitle={details.join(' · ')}
+      value={score}
+      accessibilityLabel={[tr.history.session, ...details, score].filter(Boolean).join(', ')}
+      onPress={() => router.push({ pathname: '/session/[id]', params: { id: entry.sessionId } })}
+    />
+  );
+}
+
 export default function HistoryScreen() {
   const history = useAttemptHistory();
   const progress = useProgress();
@@ -44,9 +66,13 @@ export default function HistoryScreen() {
         <Columns
           left={
             <>
-              {items.map((item) => (
-                <Row key={item.id} item={item} />
-              ))}
+              {groupHistory(items, history.hasNextPage).map((entry) =>
+                entry.kind === 'session' ? (
+                  <SessionRow key={entry.sessionId} entry={entry} />
+                ) : (
+                  <Row key={entry.item.id} item={entry.item} />
+                ),
+              )}
               {history.hasNextPage ? (
                 <Button
                   label={tr.history.more}
