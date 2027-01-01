@@ -1,11 +1,10 @@
 import { StyleSheet, Text, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
 import type { AttemptResult, CriterionScore, Evaluation, EvaluationItem } from '../api/types';
 import { tr } from '../i18n/tr';
 import { criterionLabel, fixText, markedWords, transcriptParts, type MarkedWord } from '../lib/feedback';
 import { fonts, spacing, useTheme, useWide } from '../theme/theme';
+import { ScorePebble } from './ScorePebble';
 import { Body, Card, Columns, Heading } from './ui';
-import { PEBBLE_A } from './VoiceShape';
 
 /** Mirrors the lesson pass score: below it a bar takes the warmer colour, never a red alarm (SPEC 6). */
 const WEAK_BELOW = 70;
@@ -141,34 +140,6 @@ function CameraDetails({ camera }: { camera: NonNullable<NonNullable<AttemptResu
   );
 }
 
-function Score({ result, headline }: { result: AttemptResult; headline: string }) {
-  const theme = useTheme();
-  const total = result.total === null ? tr.common.notMeasured : result.total.toLocaleString('tr-TR');
-  return (
-    <View style={styles.score}>
-      <View style={styles.pebble}>
-        <Svg style={StyleSheet.absoluteFill} viewBox="0 0 100 100">
-          <Path d={PEBBLE_A} fill={theme.primary} />
-        </Svg>
-        <Text
-          accessibilityLabel={`${tr.result.total}: ${total}`}
-          adjustsFontSizeToFit
-          numberOfLines={1}
-          style={[result.total === null ? styles.unmeasured : styles.total, { color: theme.onPrimary }]}
-        >
-          {total}
-        </Text>
-      </View>
-      <View style={styles.scoreText}>
-        <Text accessibilityRole="header" style={[styles.headline, { color: theme.text }]}>
-          {headline}
-        </Text>
-        {result.beta ? <Body muted>{tr.result.betaNote}</Body> : null}
-      </View>
-    </View>
-  );
-}
-
 type ResultProps = {
   result: AttemptResult;
   /** Replaces "Toplam puan" when there is something better to say, e.g. progress since the first try. */
@@ -183,7 +154,7 @@ export function ResultView({ result, headline = tr.result.total }: ResultProps) 
 
   const summary = (
     <>
-      <Score result={result} headline={headline} />
+      <ScorePebble score={result.total} label={tr.result.total} headline={headline} beta={result.beta} />
       <Card tone="voice">
         <Body muted color={theme.onVoiceSoft}>{tr.result.priorityTitle}</Body>
         <Text style={[styles.fix, { color: theme.onVoiceSoft }]}>{fixText(result.priorityFix)}</Text>
@@ -231,12 +202,6 @@ export function ResultView({ result, headline = tr.result.total }: ResultProps) 
 const styles = StyleSheet.create({
   stack: { gap: 14 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm },
-  score: { flexDirection: 'row', alignItems: 'center', gap: 20, paddingHorizontal: 6 },
-  pebble: { width: 128, height: 128, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14 },
-  total: { fontFamily: fonts.medium, fontSize: 46 },
-  unmeasured: { fontFamily: fonts.medium, fontSize: 18 },
-  scoreText: { flex: 1, gap: spacing.xs },
-  headline: { fontFamily: fonts.medium, fontSize: 25, lineHeight: 30 },
   fix: { fontFamily: fonts.medium, fontSize: 18, lineHeight: 26 },
   subheading: { fontFamily: fonts.medium, fontSize: 16, marginTop: spacing.sm },
   item: { gap: 2 },

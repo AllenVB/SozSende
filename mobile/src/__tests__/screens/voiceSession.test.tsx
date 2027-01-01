@@ -27,6 +27,14 @@ jest.mock('../../api/content', () => ({
 }));
 jest.mock('../../api/jobQuestions', () => ({ useJobQuestions: () => ({ isPending: false, data: [] }) }));
 const mockWait = jest.fn<Promise<FollowUp>, [string, () => boolean]>();
+const mockReport = {
+  sessionId: 's1', startedAt: '2026-12-30T10:00:00Z', beta: true, pendingCount: 0, averageTotal: 72.5,
+  answers: [], weakness: null, lesson: null, bestAttemptId: null, retryQuestionId: null,
+};
+jest.mock('../../api/sessions', () => ({
+  useQuestionHistory: () => ({ isLoading: false, data: undefined }),
+  useSessionReport: (id?: string) => ({ data: id ? mockReport : undefined, isError: false }),
+}));
 jest.mock('../../api/followUp', () => ({
   waitForFollowUp: (id: string, cancelled: () => boolean) => mockWait(id, cancelled),
 }));
@@ -34,7 +42,6 @@ jest.mock('../../api/attempts', () => ({
   POLL_INTERVAL_MS: 1500,
   isFinal: () => false,
   useAttempt: () => ({ data: undefined }),
-  fetchAttempt: () => Promise.resolve({ attempt: { status: 'PROCESSING' } }),
 }));
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), push: jest.fn(), canGoBack: () => true },
@@ -99,9 +106,8 @@ describe('spoken interview', () => {
 
     await finishAnswer();
 
-    expect(await screen.findByText(tr.interview.summaryTitle)).toBeOnTheScreen();
+    expect(await screen.findByText(tr.report.title)).toBeOnTheScreen();
     expect(mockEnqueue.mock.calls.map(([item]) => item.questionId)).toEqual(['q1', 'f1']);
-    expect(screen.getByText(tr.voice.followUpLabel)).toBeOnTheScreen();
   });
 
   it('shouldAskToRepeatOnlyOnce', async () => {
@@ -115,7 +121,7 @@ describe('spoken interview', () => {
     expect(mockSpeak).toHaveBeenLastCalledWith(tr.voice.repeat);
     await finishAnswer();
 
-    expect(await screen.findByText(tr.interview.summaryTitle)).toBeOnTheScreen();
+    expect(await screen.findByText(tr.report.title)).toBeOnTheScreen();
   });
 
   it('shouldKeepTheReviewStepWhenTheSpokenInterviewIsOff', async () => {

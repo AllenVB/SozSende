@@ -1,4 +1,4 @@
-import type { Question, Role } from '../api/types';
+import type { Question, QuestionHistoryItem, Role } from '../api/types';
 import { average, daysUntil, formatTrDate, parseTrDate, pickQuestions } from '../lib/interview';
 
 function q(id: string, role: Role, difficulty: number): Question {
@@ -14,7 +14,7 @@ const fixedRandom = () => 0.42;
 
 describe('pickQuestions', () => {
   it('shouldMixThreeRoleAndTwoGeneralQuestionsWhenRoleIsSpecific', () => {
-    const picked = pickQuestions(BANK, 'SOFTWARE', 'MID', fixedRandom);
+    const picked = pickQuestions(BANK, 'SOFTWARE', 'MID', [], fixedRandom);
 
     expect(picked).toHaveLength(5);
     expect(picked.filter((x) => x.role === 'SOFTWARE')).toHaveLength(3);
@@ -22,24 +22,57 @@ describe('pickQuestions', () => {
   });
 
   it('shouldPreferEasyQuestionsForNewGraduates', () => {
-    const picked = pickQuestions(BANK, 'SOFTWARE', 'NEW_GRAD', fixedRandom);
+    const picked = pickQuestions(BANK, 'SOFTWARE', 'NEW_GRAD', [], fixedRandom);
 
     expect(picked.filter((x) => x.difficulty === 3)).toHaveLength(0);
     expect(picked.map((x) => x.difficulty)).toEqual([...picked.map((x) => x.difficulty)].sort());
   });
 
   it('shouldUseOnlyGeneralQuestionsWhenRoleIsGeneral', () => {
-    const picked = pickQuestions(BANK, 'GENERAL_HR', null, fixedRandom);
+    const picked = pickQuestions(BANK, 'GENERAL_HR', null, [], fixedRandom);
 
     expect(picked.every((x) => x.role === 'GENERAL_HR')).toBe(true);
     expect(picked).toHaveLength(5);
   });
 
   it('shouldFillWithGeneralQuestionsWhenRoleHasNone', () => {
-    const picked = pickQuestions(BANK, 'SALES', 'JUNIOR', fixedRandom);
+    const picked = pickQuestions(BANK, 'SALES', 'JUNIOR', [], fixedRandom);
 
     expect(picked).toHaveLength(5);
     expect(picked.every((x) => x.role === 'GENERAL_HR')).toBe(true);
+  });
+});
+
+describe('pickQuestions with a history', () => {
+  const now = Date.parse('2026-12-30T12:00:00Z');
+  const answered = (questionId: string, lastTotal: number, daysAgo: number): QuestionHistoryItem => ({
+    questionId, lastTotal, lastAnsweredAt: new Date(now - daysAgo * 86_400_000).toISOString(),
+  });
+  const pick = (history: QuestionHistoryItem[], role: Role = 'GENERAL_HR') =>
+    pickQuestions(BANK, role, 'NEW_GRAD', history, fixedRandom, now).map((x) => x.id);
+
+  it('shouldAskUnseenQuestionsBeforeRepeatingGoodAnswers', () => {
+    // Six general questions, five asked: only the one with a good answer is left out.
+    expect(pick([answered('hr-0', 85, 10)])).not.toContain('hr-0');
+  });
+
+  it('shouldBringBackOneWeakAnswerAfterThreeDays', () => {
+    const history = [answered('sw-4', 40, 5), answered('sw-5', 30, 4)];
+
+    const picked = pick(history, 'SOFTWARE');
+
+    expect(picked).toContain('sw-4');
+    expect(picked).not.toContain('sw-5');
+  });
+
+  it('shouldNotRepeatAWeakAnswerTooSoon', () => {
+    expect(pick([answered('hr-0', 40, 1)])).not.toContain('hr-0');
+  });
+
+  it('shouldFallBackToTheOldestAnswersWhenEverythingWasSeen', () => {
+    const history = [0, 1, 2, 3, 4, 5].map((i) => answered(`hr-${i}`, 90, 10 - i));
+
+    expect(pick(history).sort()).toEqual(['hr-0', 'hr-1', 'hr-2', 'hr-3', 'hr-4']);
   });
 });
 

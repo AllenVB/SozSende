@@ -9,6 +9,7 @@ import com.prova.progress.ProgressDtos.ProgressView;
 import com.prova.progress.ProgressDtos.RecommendationView;
 import com.prova.progress.ProgressDtos.TrendPoint;
 import com.prova.progress.ProgressDtos.UnitView;
+import com.prova.progress.SessionDtos.LessonLink;
 import com.prova.scoring.Criterion;
 import java.math.BigDecimal;
 import java.sql.Date;
@@ -22,6 +23,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -73,10 +75,7 @@ public class ProgressService {
     public ProgressView progress(UUID userId) {
         LocalDate today = LocalDate.now(clock.withZone(attemptProperties.zone()));
         List<Row> rows = lessons(userId);
-        List<LessonState> states = rows.stream().map(r -> new LessonState(r.view().id(), r.view().unitId(),
-                r.unitPosition(), r.view().position(), r.focus(), r.view().status(),
-                r.view().bestScore() == null ? null : r.view().bestScore().doubleValue(), r.view().reviewAt()))
-                .toList();
+        List<LessonState> states = states(rows);
         List<TrendPoint> trend = trend(userId);
         Map<Criterion, Double> averages = recentAverages(trend);
         RecommendationView recommendation = LessonRecommender.recommend(states, averages, today)
@@ -89,6 +88,21 @@ public class ProgressService {
         Set<LocalDate> days = practiceDays(userId);
         return new ProgressView(Streaks.current(days, today), days.contains(today), recommendation, reviewDue,
                 trend);
+    }
+
+    /** The lesson to do next for one criterion, in path order. */
+    @Transactional(readOnly = true)
+    public Optional<LessonLink> lessonFor(UUID userId, Criterion criterion) {
+        List<Row> rows = lessons(userId);
+        return LessonRecommender.forCriterion(states(rows), criterion)
+                .map(l -> new LessonLink(l.lessonId(), titleOf(rows, l.lessonId())));
+    }
+
+    private static List<LessonState> states(List<Row> rows) {
+        return rows.stream().map(r -> new LessonState(r.view().id(), r.view().unitId(),
+                r.unitPosition(), r.view().position(), r.focus(), r.view().status(),
+                r.view().bestScore() == null ? null : r.view().bestScore().doubleValue(), r.view().reviewAt()))
+                .toList();
     }
 
     private static String titleOf(List<Row> rows, String lessonId) {

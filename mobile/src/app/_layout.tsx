@@ -84,6 +84,7 @@ export default function RootLayout() {
           <Stack.Screen name="reading/index" options={{ headerShown: true, title: tr.reading.title, headerBackTitle: tr.common.back }} />
           <Stack.Screen name="reading/[id]" options={{ headerShown: true, title: tr.reading.title, headerBackTitle: tr.common.back }} />
           <Stack.Screen name="attempt/[id]" options={{ headerShown: true, title: tr.result.title, headerBackTitle: tr.common.back }} />
+          <Stack.Screen name="session/[id]" options={{ headerShown: true, title: tr.report.title, headerTitle: '', headerBackTitle: tr.common.back }} />
           <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
           <Stack.Screen name="setup" options={{ headerShown: true, title: tr.setup.title, headerTitle: '', headerBackTitle: tr.common.back }} />
           <Stack.Screen name="level-test" options={{ headerShown: true, title: tr.levelTest.title, headerTitle: '', headerBackTitle: tr.common.back }} />

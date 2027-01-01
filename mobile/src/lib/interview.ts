@@ -1,4 +1,4 @@
-import type { ContentScores, ExperienceLevel, Question, Role } from '../api/types';
+import type { ContentScores, ExperienceLevel, Question, QuestionHistoryItem, Role } from '../api/types';
 
 export const QUESTIONS_PER_PROVA = 5;
 /** SPEC 3.3: an interview answer lasts at most 2 minutes. */
@@ -23,25 +23,53 @@ function shuffled<T>(items: readonly T[], random: () => number): T[] {
   return copy;
 }
 
+/** Mirrors the lesson pass score: an answer below it is worth another try. */
+const WEAK_BELOW = 70;
+/** Long enough to forget the exact words, short enough to matter before the interview. */
+const RETRY_AFTER_MS = 3 * 86_400_000;
+
 function closestFirst(pool: readonly Question[], target: number, random: () => number): Question[] {
   return shuffled(pool, random).sort((a, b) => Math.abs(a.difficulty - target) - Math.abs(b.difficulty - target));
 }
 
 /**
+ * Order in which one pool is asked: at most one weak answer that is due again, then questions never answered
+ * (nearest to the level first), then the ones answered longest ago.
+ */
+function askingOrder(
+  pool: readonly Question[],
+  target: number,
+  history: ReadonlyMap<string, QuestionHistoryItem>,
+  random: () => number,
+  now: number,
+): Question[] {
+  const answeredAt = (q: Question) => Date.parse(history.get(q.id)?.lastAnsweredAt ?? '');
+  const seen = pool.filter((q) => history.has(q.id)).sort((a, b) => answeredAt(a) - answeredAt(b));
+  const due = seen
+    .filter((q) => (history.get(q.id)?.lastTotal ?? 100) < WEAK_BELOW && now - answeredAt(q) >= RETRY_AFTER_MS)
+    .slice(0, 1);
+  const unseen = closestFirst(pool.filter((q) => !history.has(q.id)), target, random);
+  return [...due, ...unseen, ...seen.filter((q) => !due.includes(q))];
+}
+
+/**
  * Five questions for one prova: three from the target role and two general ones (all five from the
- * general pool when that is the role), nearest to the user's level first. Order is easy → hard.
+ * general pool when that is the role), picked by {@link askingOrder}. Order is easy → hard.
  */
 export function pickQuestions(
   questions: readonly Question[],
   role: Role | null,
   level: ExperienceLevel | null,
+  history: readonly QuestionHistoryItem[] = [],
   random: () => number = Math.random,
+  now: number = Date.now(),
 ): Question[] {
+  const answered = new Map(history.map((h) => [h.questionId, h]));
   const target = TARGET_DIFFICULTY[level ?? 'JUNIOR'];
   const general = questions.filter((q) => q.role === 'GENERAL_HR');
   const own = role && role !== 'GENERAL_HR' ? questions.filter((q) => q.role === role) : [];
-  const fromRole = closestFirst(own, target, random).slice(0, own.length > 0 ? 3 : 0);
-  const fromGeneral = closestFirst(general, target, random).slice(0, QUESTIONS_PER_PROVA - fromRole.length);
+  const fromRole = askingOrder(own, target, answered, random, now).slice(0, own.length > 0 ? 3 : 0);
+  const fromGeneral = askingOrder(general, target, answered, random, now).slice(0, QUESTIONS_PER_PROVA - fromRole.length);
   return [...fromRole, ...fromGeneral].sort((a, b) => a.difficulty - b.difficulty);
 }
 

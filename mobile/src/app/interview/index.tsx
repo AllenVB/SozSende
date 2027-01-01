@@ -1,15 +1,17 @@
-import { useQueries, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { fetchAttempt, isFinal, POLL_INTERVAL_MS, useAttempt } from '../../api/attempts';
+import { isFinal, useAttempt } from '../../api/attempts';
 import { hasCurrentConsent, useConsentRequirements, useMe } from '../../api/consents';
 import { useQuestion, useQuestions } from '../../api/content';
 import { waitForFollowUp } from '../../api/followUp';
 import { useJobQuestions } from '../../api/jobQuestions';
+import { useQuestionHistory, useSessionReport } from '../../api/sessions';
 import type { Question } from '../../api/types';
 import { Icon } from '../../components/Icon';
 import { RecordStage } from '../../components/RecordStage';
+import { SessionReportView } from '../../components/SessionReportView';
 import { TopBar } from '../../components/TopBar';
 import { Body, Button, Card, Columns, EmptyState, ErrorState, Heading, Loading, Screen, Title } from '../../components/ui';
 import { LimitAction } from '../../components/LimitAction';
@@ -20,7 +22,7 @@ import { summarizeCamera, type CameraSummary, type FaceSample } from '../../lib/
 import { queuedOfflineText } from '../../lib/deviceText';
 import { failureText, fixText, newIdempotencyKey, newSessionId, seededRandom } from '../../lib/feedback';
 import { goBack } from '../../lib/navigation';
-import { average, MAX_ANSWER_MS, pickQuestions } from '../../lib/interview';
+import { MAX_ANSWER_MS, pickQuestions } from '../../lib/interview';
 import { discardRecording } from '../../lib/recordings';
 import { useRecorder, type Finished } from '../../lib/useRecorder';
 import { speak, stopSpeaking } from '../../lib/voice';
@@ -58,43 +60,24 @@ function AnswerScore({ answer }: { answer: Answer }) {
   );
 }
 
-/** Follow-ups that were asked, by the id of the main question they belong to. */
-type FollowUps = Record<string, Question[]>;
-
-function Summary({ main, followUps, answers }: { main: Question[]; followUps: FollowUps; answers: Answer[] }) {
-  const questions = main.flatMap((q, i) => [
-    { ...q, label: tr.interview.questionLabel(i + 1) },
-    ...(followUps[q.id] ?? []).map((f) => ({ ...f, label: tr.voice.followUpLabel })),
-  ]);
-  const sent = answers.filter((a): a is Answer & { attemptId: string } => a.attemptId !== null);
-  const results = useQueries({
-    queries: sent.map((a) => ({
-      queryKey: ['attempt', a.attemptId],
-      queryFn: () => fetchAttempt(a.attemptId),
-      refetchInterval: (q: { state: { data: Awaited<ReturnType<typeof fetchAttempt>> | undefined } }) =>
-        isFinal(q.state.data) ? false : POLL_INTERVAL_MS,
-    })),
-  });
-  const totalOf = (questionId: string): number | null => {
-    const i = sent.findIndex((a) => a.questionId === questionId);
-    return i < 0 ? null : (results[i]?.data?.result?.total ?? null);
-  };
-  const avg = average(questions.map((q) => totalOf(q.id)));
+function Summary({ sessionId, answers }: { sessionId: string; answers: Answer[] }) {
+  const sent = answers.filter((a) => a.attemptId !== null);
+  const kept = [...new Set(answers.filter((a) => a.attemptId === null).map(noticeFor))];
+  const report = useSessionReport(sent.length > 0 ? sessionId : undefined);
   return (
     <>
       <TopBar />
-      <Title>{tr.interview.summaryTitle}</Title>
-      {avg !== null ? <Body strong>{tr.interview.summaryAverage(avg.toLocaleString('tr-TR'))}</Body> : null}
-      {questions.map((q) => {
-        const total = totalOf(q.id);
-        return (
-          <Card key={q.id} from="me">
-            <Body muted>{q.label}</Body>
-            <Body>{q.text}</Body>
-            <Body strong>{total !== null ? total.toLocaleString('tr-TR') : tr.interview.pendingScore}</Body>
-          </Card>
-        );
-      })}
+      <Title>{tr.report.title}</Title>
+      {kept.map((text) => <Card key={text}><Body>{text}</Body></Card>)}
+      {report.data ? (
+        <SessionReportView report={report.data} />
+      ) : sent.length === 0 ? (
+        <EmptyState message={tr.report.nothingSent} />
+      ) : report.isError ? (
+        <ErrorState onRetry={() => void report.refetch()} />
+      ) : (
+        <Loading />
+      )}
       <Button label={tr.common.close} onPress={goBack} />
     </>
   );
@@ -121,7 +104,6 @@ function Session({ questions }: { questions: Question[] }) {
   const [finished, setFinished] = useState(false);
   const [voice, setVoice] = useState(false);
   const [followUp, setFollowUp] = useState<Question | null>(null);
-  const [followUps, setFollowUps] = useState<FollowUps>({});
   const [repeated, setRepeated] = useState(false);
   const [prepPaused, setPrepPaused] = useState(false);
   const mainQuestion = questions[index];
@@ -271,7 +253,6 @@ function Session({ questions }: { questions: Question[] }) {
     let say: string;
     if (reply.status === 'READY' && mainQuestion) {
       const asked = reply.question;
-      setFollowUps((all) => ({ ...all, [mainQuestion.id]: [...(all[mainQuestion.id] ?? []), asked] }));
       setFollowUp(asked);
       setRepeated(false);
       say = asked.text;
@@ -334,7 +315,7 @@ function Session({ questions }: { questions: Question[] }) {
     );
   }
 
-  if (finished) return <Summary main={questions} followUps={followUps} answers={answers} />;
+  if (finished) return <Summary sessionId={sessionId} answers={answers} />;
 
   const answer = answers.find((a) => a.questionId === question.id);
   const prepLeft = Math.max(0, Math.ceil((prepEndsAt - now) / 1000));
@@ -482,6 +463,7 @@ export default function InterviewScreen() {
   const all = jobSet ? jobQuestions : bank;
   const source = questionId ? single : all;
   const [seed] = useState(() => Math.floor(Math.random() * 2 ** 31));
+  const history = useQuestionHistory(seed, !questionId && !jobSet);
   const role = me.data?.profile?.targetRole ?? null;
   const level = me.data?.profile?.experienceLevel ?? null;
 
@@ -490,10 +472,10 @@ export default function InterviewScreen() {
     if (questionId) return single.data ? [single.data] : [];
     if (!all.data) return [];
     if (jobSet) return all.data;
-    return pickQuestions(all.data, role, level, seededRandom(seed));
-  }, [all.data, single.data, role, level, questionId, seed, jobSet]);
+    return pickQuestions(all.data, role, level, history.data, seededRandom(seed));
+  }, [all.data, single.data, history.data, role, level, questionId, seed, jobSet]);
 
-  if (me.isPending || requirements.isPending || source.isPending) return <Screen><TopBar /><Loading /></Screen>;
+  if (me.isPending || requirements.isPending || source.isPending || history.isLoading) return <Screen><TopBar /><Loading /></Screen>;
   if (source.isError || me.isError) {
     return (
       <Screen>

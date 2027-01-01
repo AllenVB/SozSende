@@ -56,8 +56,7 @@ public final class LessonRecommender {
 
         Optional<Criterion> weak = weakest(recentAverages);
         if (weak.isPresent()) {
-            List<LessonState> unit = path.stream().filter(l -> weak.get().name().equals(l.focus())).toList();
-            Optional<LessonState> pick = nextIn(unit);
+            Optional<LessonState> pick = forCriterion(path, weak.get());
             if (pick.isPresent()) {
                 return pick.map(l -> new Recommendation(l.lessonId(), l.unitId(), Reason.WEAK_CRITERION, weak.get()));
             }
@@ -65,6 +64,11 @@ public final class LessonRecommender {
 
         return path.stream().filter(l -> l.status() == Status.OPEN).findFirst()
                 .map(l -> new Recommendation(l.lessonId(), l.unitId(), Reason.NEXT_IN_PATH, null));
+    }
+
+    /** The next lesson of the unit that trains this criterion; empty when no unit does (camera). */
+    static Optional<LessonState> forCriterion(List<LessonState> path, Criterion criterion) {
+        return nextIn(path.stream().filter(l -> criterion.name().equals(l.focus())).toList());
     }
 
     /** First open lesson of the unit; when all are done, the one with the lowest best score. */

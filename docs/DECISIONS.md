@@ -97,3 +97,7 @@ Her satır tek karar. Tarih: YYYY-MM-DD.
 - 2026-12-29 Web'de yenileme anahtarı `localStorage`'da, gönderilmemiş ses IndexedDB'de durur. Aynı adreste çalışan bir betik anahtarı okuyabilir; bu yüzden web sayfasına üçüncü taraf betik eklenmez. Sekmeler anahtarı ortak kilitle yeniler.
 - 2026-12-29 API'ye tarayıcıdan yalnız `PROVA_WEB_ORIGINS` listesindeki tam adresler erişir; üretimde http adresi verilirse API açılmaz. Ses deposunun CORS kuralı ayrıca gerekir (MinIO varsayılanı her adrese açık).
 - 2026-12-29 Web kaydı mp4/AAC ister; WebM iPhone'da çalmaz.
+- 2026-12-30 Prova raporu (kullanıcı onaylı): `GET /v1/sessions/{id}` bir provanın cevaplarını birlikte değerlendirir. Zayıf ölçüt tek cevaptaki kuralla seçilir, `(100 - ortalama) × ağırlık` en yüksek olan; ortalama 90 ve üstüyse zayıf nokta gösterilmez. Yapay zekâ çağrısı yoktur, rapor kayıtlı puanlardan her açılışta hesaplanır ve saklanmaz.
+- 2026-12-30 Raporda yeniden deneme önerisi yalnız 70 altı ana soru için çıkar; takip sorusu ilk cevabı olmadan anlamsızdır. Aynı provada tekrarlanan sorunun son cevabı sayılır.
+- 2026-12-30 Geçmişte birden çok cevaplı prova tek satırdır; sayfa sınırına denk gelen provanın sayısı ve ortalaması, kalanı yüklenene kadar gösterilmez.
+- 2026-12-30 Soru seçimi (kullanıcı onaylı): önce hiç cevaplanmamış sorular; 70 altı kalanlardan rol ve genel havuz başına en çok biri 3 gün sonra geri gelir; hepsi görüldüyse en eski cevaplananlar. Geçmiş (`GET /v1/me/question-history`) yüklenemezse prova onsuz başlar. Eşikler `mobile/src/lib/interview.ts` içinde.
