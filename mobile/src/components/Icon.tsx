@@ -7,6 +7,7 @@ const PATHS = {
   settings: 'M4 8h9M17 8h3M4 16h3M11 16h9',
   wave: 'M5 10v4M9 7v10M13 9v6M17 5v14M21 10v4',
   posting: 'M7 4h7l4 4v12H7zM14 4v4h4M10 13h5M10 16.500h3',
+  cv: 'M6 4h12v16H6zM12 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM9 15.500c.5-1.500 1.600-2 3-2s2.500.5 3 2',
   reading: 'M4 6c3-1 6-1 8 1 2-2 5-2 8-1v12c-3-1-6-1-8 1-2-2-5-2-8-1zM12 7v12',
   locked: 'M7 11V8a5 5 0 0 1 10 0v3M6 11h12v8H6z',
   open: 'M10 7l6 5-6 5z',

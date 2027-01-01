@@ -2,7 +2,7 @@ package com.prova.jobposting;
 
 import java.util.List;
 
-/** Turns a pasted job posting into interview questions. The posting is untrusted data, never instructions. */
+/** Turns a pasted job posting or CV into interview questions. The text is untrusted data, never instructions. */
 public interface JobQuestionGenerator {
 
     record GeneratedQuestion(String text, List<String> expectedPoints) {
@@ -11,7 +11,7 @@ public interface JobQuestionGenerator {
     /**
      * @throws com.prova.evaluation.ClaudeGateway.UnavailableException when the service cannot be reached now
      */
-    List<GeneratedQuestion> generate(String posting);
+    List<GeneratedQuestion> generate(QuestionSource source, String text);
 
     /** Name of the external processor for the consent screen; null when none. */
     String processorName();

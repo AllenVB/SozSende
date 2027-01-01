@@ -6,7 +6,7 @@ import { isFinal, useAttempt } from '../../api/attempts';
 import { hasCurrentConsent, useConsentRequirements, useMe } from '../../api/consents';
 import { useQuestion, useQuestions } from '../../api/content';
 import { waitForFollowUp } from '../../api/followUp';
-import { useJobQuestions } from '../../api/jobQuestions';
+import { useLatestOwnQuestions } from '../../api/ownQuestions';
 import { useQuestionHistory, useSessionReport } from '../../api/sessions';
 import type { Question } from '../../api/types';
 import { Icon } from '../../components/Icon';
@@ -453,17 +453,17 @@ function Session({ questions }: { questions: Question[] }) {
 
 export default function InterviewScreen() {
   const { questionId, set } = useLocalSearchParams<{ questionId?: string; set?: string }>();
-  const jobSet = set === 'job';
+  const own = set === 'job' || set === 'cv' ? set : null;
   const me = useMe();
   const requirements = useConsentRequirements();
   const bank = useQuestions(null);
   const single = useQuestion(questionId);
-  const jobQuestions = useJobQuestions(true);
-  // The job set is the newest posting's questions, already in order; the bank is the default.
-  const all = jobSet ? jobQuestions : bank;
+  const ownQuestions = useLatestOwnQuestions(own);
+  // An own set is the questions from the newest posting or CV, already in order; the bank is the default.
+  const all = own ? ownQuestions : bank;
   const source = questionId ? single : all;
   const [seed] = useState(() => Math.floor(Math.random() * 2 ** 31));
-  const history = useQuestionHistory(seed, !questionId && !jobSet);
+  const history = useQuestionHistory(seed, !questionId && !own);
   const role = me.data?.profile?.targetRole ?? null;
   const level = me.data?.profile?.experienceLevel ?? null;
 
@@ -471,9 +471,9 @@ export default function InterviewScreen() {
   const questions = useMemo(() => {
     if (questionId) return single.data ? [single.data] : [];
     if (!all.data) return [];
-    if (jobSet) return all.data;
+    if (own) return all.data;
     return pickQuestions(all.data, role, level, history.data, seededRandom(seed));
-  }, [all.data, single.data, history.data, role, level, questionId, seed, jobSet]);
+  }, [all.data, single.data, history.data, role, level, questionId, seed, own]);
 
   if (me.isPending || requirements.isPending || source.isPending || history.isLoading) return <Screen><TopBar /><Loading /></Screen>;
   if (source.isError || me.isError) {

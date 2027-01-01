@@ -23,8 +23,8 @@ public class ProcessorRegistry {
                 .filter(java.util.Objects::nonNull).distinct().toList();
     }
 
-    /** Services that receive a pasted job posting. */
-    public List<String> jobPostingNames() {
+    /** Services that receive a pasted job posting or CV. */
+    public List<String> ownQuestionNames() {
         return single(jobQuestions.processorName());
     }
 

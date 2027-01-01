@@ -41,6 +41,7 @@ export default function SettingsScreen() {
   const consented = hasCurrentConsent(account, audio);
   const jobPosting = requirements.data?.find((r) => r.type === 'JOB_POSTING');
   const jobConsented = hasCurrentConsent(account, jobPosting);
+  const cvConsented = hasCurrentConsent(account, requirements.data?.find((r) => r.type === 'CV'));
   const followUpConsented = hasCurrentConsent(
     account,
     requirements.data?.find((r) => r.type === 'FOLLOW_UP'),
@@ -216,6 +217,17 @@ export default function SettingsScreen() {
               variant="secondary"
               disabled={revoke.isPending}
               onPress={() => revoke.mutate('JOB_POSTING')}
+            />
+          </>
+        ) : null}
+        {cvConsented ? (
+          <>
+            <Body>{tr.settings.cvConsentActive}</Body>
+            <Button
+              label={tr.settings.cvRevokeConsent}
+              variant="secondary"
+              disabled={revoke.isPending}
+              onPress={() => revoke.mutate('CV')}
             />
           </>
         ) : null}

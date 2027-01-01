@@ -25,7 +25,7 @@ Kararlar: `docs/DECISIONS.md` (her küçük karar tek satır). Puanlama: `docs/S
   - `analysis` iş kuyruğu (`analysis_jobs`, `FOR UPDATE SKIP LOCKED`), ses dönüştürme (ffmpeg), STT, ölçüm çıkarımı.
   - `stt` `SpeechToTextProvider` (`mock` varsayılan, `azure`). `evaluation` `AnswerEvaluator` (`mock` varsayılan, `claude`).
   - `storage` `ObjectStorage` (S3/MinIO, testte bellek içi).
-  - `auth`, `consent`, `content` (seed JSON → DB), `attempt`, `progress`, `privacy`, `subscription`, `jobposting` (ilandan soru), `followup` (cevaba göre takip sorusu).
+  - `auth`, `consent`, `content` (seed JSON → DB), `attempt`, `progress`, `privacy`, `subscription`, `jobposting` (ilandan ve özgeçmişten soru), `followup` (cevaba göre takip sorusu).
 - `mobile/` Expo SDK 58 + Expo Router + TanStack Query + Zustand. Tüm kullanıcı metinleri `mobile/src/i18n/tr.ts`.
   - `mobile/modules/prova-face` yerel Expo modülü (Swift, Apple Vision): kamera önizlemesi + yüz örnekleri; görüntü saklanmaz. Expo Go/Jest/Android'de yok sayılır (`faceTrackingAvailable`).
   - Web sürümü aynı ekranları kullanır; tarayıcıda çalışmayan parçaların karşılığı `X.web.ts(x)` dosyasında (kayıt, saklama, onay penceresi, satın alma, hatırlatma). Jest `.web` dosyalarını kendisi seçmez, testte açıkça içe aktarılır.

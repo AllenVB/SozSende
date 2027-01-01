@@ -146,6 +146,19 @@ public class AccountService {
                     row.put("evaluation", tree(rs.getString("evaluation")));
                     return row;
                 }).list());
+        // Written for this user from their own posting, CV or answers.
+        out.put("ownQuestions", jdbc.sql("""
+                select id, source, text, expected_points::text as points, created_at from questions
+                where owner_user_id = :id order by created_at, position
+                """).param("id", userId).query((rs, i) -> {
+                    Map<String, Object> row = new LinkedHashMap<>();
+                    row.put("id", rs.getString("id"));
+                    row.put("source", rs.getString("source"));
+                    row.put("text", rs.getString("text"));
+                    row.put("expectedPoints", tree(rs.getString("points")));
+                    row.put("createdAt", rs.getTimestamp("created_at").toInstant().toString());
+                    return row;
+                }).list());
         out.put("lessonProgress", jdbc.sql("""
                 select lesson_id, best_score, completed_at, review_at from lesson_progress where user_id = :id
                 """).param("id", userId).query((rs, i) -> {
