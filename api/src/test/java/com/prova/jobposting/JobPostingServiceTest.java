@@ -45,6 +45,15 @@ class JobPostingServiceTest {
     }
 
     @Test
+    void shouldDropModelOutputThatRepeatsContactDetails() {
+        List<GeneratedQuestion> out = service.sanitize(List.of(
+                q("ayse@ornek.com adresini neden kullanıyorsun?"),
+                q("Son görevinde neleri değiştirdin?", "0532 111 22 33", "somut örnek")), "SOFTWARE");
+
+        assertThat(out).singleElement().satisfies(x -> assertThat(x.expectedPoints()).containsExactly("somut örnek"));
+    }
+
+    @Test
     void shouldTolerateMissingLists() {
         assertThat(service.sanitize(null, "SOFTWARE")).isEmpty();
         assertThat(service.sanitize(List.of(new GeneratedQuestion("Kendini kısaca tanıtır mısın?", null)), "SOFTWARE"))

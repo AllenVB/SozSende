@@ -9,6 +9,7 @@ Son güncelleme: [tarih] · Veri sorumlusu: [ünvan, adres, e-posta]
 ## Ne topluyoruz
 - **Hesap:** e-posta adresin ya da Apple kimliğin; profil bilgilerin (hedef rol, seviye, mülakat tarihi, hatırlatma saati).
 - **Kayıtlar:** okuma ve cevap ses kayıtların, yazıya dökülmüş metinler, puanlar ve geri bildirimler.
+- **İlan ve özgeçmiş (isteğe bağlı):** yapıştırdığın metni saklamayız; yalnızca ondan hazırlanan soruları saklarız.
 - **Kamera (isteğe bağlı):** yalnızca dört sayısal oran. Görüntü kaydedilmez, gönderilmez.
 - **Abonelik:** plan ve bitiş tarihi (ödeme bilgilerin Apple'dadır, bize gelmez).
 - **Hata raporları:** uygulama çökerse kimliksiz teknik rapor (kullanıcı, metin, ses içermez).
@@ -17,10 +18,10 @@ Son güncelleme: [tarih] · Veri sorumlusu: [ünvan, adres, e-posta]
 Uygulamayı çalıştırmak, kayıtlarını puanlamak, ders önermek, ilerlemeni göstermek, aboneliği yönetmek ve hizmeti güvenli tutmak için. Verilerini satmayız, reklam için kullanmayız, seni başka uygulamalarda izlemeyiz.
 
 ## Kimlerle paylaşıyoruz
-Microsoft Azure AI Speech (yazıya dökme), Anthropic Claude (cevap içeriği değerlendirme), RevenueCat ve Apple (abonelik), Sentry (hata raporu), barındırma sağlayıcımız [ad]. Yapay zekâ ve konuşma tanıma sağlayıcılarına gönderim **yalnızca açık rızanla** yapılır ve rızayı istediğin an geri alabilirsin. Sağlayıcıların verini kendi modellerini eğitmek için kullanmaması sözleşmeyle [sağlanacak/sağlanmıştır — hukukçu + sağlayıcı koşulları kontrol edilecek].
+Microsoft Azure AI Speech (yazıya dökme), Anthropic Claude (cevap içeriği değerlendirme; istersen ilandan, özgeçmişinden ve cevabından soru hazırlama), RevenueCat ve Apple (abonelik), Sentry (hata raporu), barındırma sağlayıcımız [ad]. Yapay zekâ ve konuşma tanıma sağlayıcılarına gönderim **yalnızca açık rızanla** yapılır ve rızayı istediğin an geri alabilirsin. Sağlayıcıların verini kendi modellerini eğitmek için kullanmaması sözleşmeyle [sağlanacak/sağlanmıştır — hukukçu + sağlayıcı koşulları kontrol edilecek].
 
 ## Ne kadar saklıyoruz
-Ham ses: 30 gün. Metin, puan, ilerleme: hesabını silene kadar. Bir denemeyi sildiğinde içeriği silinir; yalnızca o gün kaç analiz kullandığının sayısı, hesabını silene kadar kalır. Hesap silindiğinde depodaki ses kayıtları dahil tüm verilerin silinir.
+Ham ses: 30 gün. Metin, puan, ilerleme, sana özel sorular: hesabını silene kadar. Bir denemeyi sildiğinde içeriği silinir; yalnızca o gün kaç analiz kullandığının sayısı, hesabını silene kadar kalır. Hesap silindiğinde depodaki ses kayıtları dahil tüm verilerin silinir.
 
 ## Haklarına nasıl ulaşırsın
 Ayarlar'da: Verilerimi indir · Kayıtlarımı sil · Ses işleme onayını geri çek · Hesabımı ve tüm verilerimi sil. Bir aboneliğin varsa hesabı silmek ödemeyi durdurmaz; aboneliği App Store hesap ayarlarından iptal etmelisin. Diğer sorular: [e-posta].

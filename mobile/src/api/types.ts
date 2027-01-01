@@ -8,7 +8,7 @@ export type TokenPair = {
   guest: boolean;
 };
 
-export type ConsentType = 'AUDIO_PROCESSING' | 'JOB_POSTING' | 'FOLLOW_UP';
+export type ConsentType = 'AUDIO_PROCESSING' | 'JOB_POSTING' | 'CV' | 'FOLLOW_UP';
 
 export type ConsentView = {
   type: ConsentType;

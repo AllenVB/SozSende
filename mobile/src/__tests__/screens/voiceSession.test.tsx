@@ -25,7 +25,7 @@ jest.mock('../../api/content', () => ({
   useQuestions: () => ({ isPending: false, isError: false, data: [] }),
   useQuestion: () => ({ isPending: false, isError: false, data: mockMain }),
 }));
-jest.mock('../../api/jobQuestions', () => ({ useJobQuestions: () => ({ isPending: false, data: [] }) }));
+jest.mock('../../api/ownQuestions', () => ({ useLatestOwnQuestions: () => ({ isPending: false, data: [] }) }));
 const mockWait = jest.fn<Promise<FollowUp>, [string, () => boolean]>();
 const mockReport = {
   sessionId: 's1', startedAt: '2026-12-30T10:00:00Z', beta: true, pendingCount: 0, averageTotal: 72.5,

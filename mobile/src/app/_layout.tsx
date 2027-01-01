@@ -88,6 +88,7 @@ export default function RootLayout() {
           <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
           <Stack.Screen name="setup" options={{ headerShown: true, title: tr.setup.title, headerTitle: '', headerBackTitle: tr.common.back }} />
           <Stack.Screen name="level-test" options={{ headerShown: true, title: tr.levelTest.title, headerTitle: '', headerBackTitle: tr.common.back }} />
+          <Stack.Screen name="cv" options={{ headerShown: true, title: tr.cv.title, headerTitle: '', headerBackTitle: tr.common.back }} />
           <Stack.Screen name="job-posting" options={{ headerShown: true, title: tr.jobPosting.title, headerTitle: '', headerBackTitle: tr.common.back }} />
           <Stack.Screen name="interview/index" options={{ title: tr.interview.title }} />
           <Stack.Screen name="compare/[questionId]" options={{ headerShown: true, title: tr.compare.title, headerTitle: '', headerBackTitle: tr.common.back }} />

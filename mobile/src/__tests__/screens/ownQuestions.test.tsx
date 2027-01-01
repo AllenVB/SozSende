@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, userEvent, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
+import CvScreen from '../../app/cv';
 import JobPostingScreen from '../../app/job-posting';
 import type { ConsentRequirement, Me } from '../../api/types';
 import { tr } from '../../i18n/tr';
@@ -10,7 +11,7 @@ let mockConsented = false;
 const mockGrant = jest.fn();
 jest.mock('../../api/consents', () => ({
   useMe: () => ({ isPending: false, isError: false, data: { consents: [] } as unknown as Me, refetch: jest.fn() }),
-  useConsentRequirements: () => ({ isPending: false, isError: false, data: [requirement], refetch: jest.fn() }),
+  useConsentRequirements: () => ({ isPending: false, isError: false, data: [requirement, { ...requirement, type: 'CV', currentVersion: 'v2' }], refetch: jest.fn() }),
   useGrantConsent: () => ({ mutate: mockGrant, isPending: false, isError: false }),
   hasCurrentConsent: () => mockConsented,
 }));
@@ -33,7 +34,7 @@ function wrapper({ children }: { children: ReactNode }) {
 
 const POSTING = 'Satış temsilcisi arıyoruz. '.repeat(12);
 
-describe('job posting screen', () => {
+describe('own questions from a posting or a CV', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockConsented = false;
@@ -70,6 +71,27 @@ describe('job posting screen', () => {
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith({ pathname: '/interview', params: { set: 'job' } }));
     expect(seen.paths).toContain('/v1/me/job-questions');
     expect(seen.bodies[0]).toEqual({ posting: POSTING.trim() });
+  });
+
+  it('shouldAskForTheCvConsentSeparately', async () => {
+    await render(<CvScreen />, { wrapper });
+
+    expect(screen.getByText(tr.cv.consentTitle)).toBeOnTheScreen();
+    await userEvent.setup().press(screen.getByRole('button', { name: tr.consent.accept }));
+    expect(mockGrant).toHaveBeenCalledWith({ type: 'CV', textVersion: 'v2' });
+  });
+
+  it('shouldSendTheCvAndOpenTheInterviewWithTheCvSet', async () => {
+    mockConsented = true;
+    const seen = serve(201, [{ id: 'u-1' }]);
+    await render(<CvScreen />, { wrapper });
+
+    await fireEvent.changeText(screen.getByLabelText(tr.cv.inputLabel), POSTING);
+    await userEvent.setup().press(screen.getByRole('button', { name: tr.cv.generate }));
+
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith({ pathname: '/interview', params: { set: 'cv' } }));
+    expect(seen.paths).toEqual(['/v1/me/cv-questions']);
+    expect(seen.bodies[0]).toEqual({ cv: POSTING.trim() });
   });
 
   it('shouldShowTheServerReasonWhenTheDailyLimitIsReached', async () => {

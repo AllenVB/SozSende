@@ -112,6 +112,12 @@ export default function HomeScreen() {
               subtitle={tr.jobPosting.homeBody}
               onPress={() => router.push('/job-posting')}
             />
+            <LinkRow
+              icon="cv"
+              title={tr.cv.homeTitle}
+              subtitle={tr.cv.homeBody}
+              onPress={() => router.push('/cv')}
+            />
             {rec ? (
               <LinkRow
                 icon="lessons"
